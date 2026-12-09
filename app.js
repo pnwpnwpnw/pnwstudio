@@ -5,6 +5,7 @@
 //   #/relaxation[/tab]  #/gift[/tab]  #/festive[/tab]
 //   #/play/<game>       a playable game from games/*.js
 //   #/games[/<group>]   Mini games: every short game, filterable (minigames.js)
+//   #/room              My room: stand inside your 3D room (myroom.js, 3d/room.js). Phones open here.
 //   #/mystudio          My studio: berries, gift shop, gift box (mystudio.js)
 //   #/shop, #/opengift/<code>, #/quiz[/<result>]   views from shop.js and quiz.js (window.VIEWS)
 
@@ -129,9 +130,24 @@ function setNav(name) {
   });
 }
 
+// Bottom tab bar on phones
+function setTab(page) {
+  const tab = page === 'room' ? 'room'
+    : ['games', 'quiz', 'play'].includes(page) ? 'games'
+    : page === 'shop' || page === 'opengift' ? 'shop'
+    : page === 'mystudio' ? 'mystudio'
+    : PAGES[page] ? '' : 'home';
+  document.querySelectorAll('[data-tab]').forEach((a) => {
+    const on = a.dataset.tab === tab;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+}
+
 function route() {
   closeMenu();
   const [, page = '', tab, ...rest] = location.hash.split('/');
+  setTab(page);
 
   const game = page === 'play' && window.GAMES?.[tab];
   const view = window.VIEWS?.[page];
@@ -139,7 +155,7 @@ function route() {
     homeView.hidden = true;
     subView.hidden = false;
     view.mount(subView, [tab, ...rest].filter(Boolean));
-    setNav(page === 'games' || page === 'quiz' ? 'games' : page === 'mystudio' || page === 'shop' ? 'mystudio' : '');
+    setNav(page === 'games' || page === 'quiz' ? 'games' : page === 'mystudio' || page === 'shop' ? 'mystudio' : page === 'room' ? 'room' : '');
     document.title = `${view.title} · pnw studio`;
     window.scrollTo(0, 0);
   } else if (game) {
@@ -232,4 +248,7 @@ if (window.WALLET && walletCount) {
 }
 
 window.addEventListener('hashchange', route);
+// On a phone, or when opened from the home screen, the app starts in your room. Shared links keep their own page.
+const phoneApp = matchMedia('(max-width: 760px)').matches || matchMedia('(display-mode: standalone)').matches;
+if (!location.hash && phoneApp && window.VIEWS?.room) history.replaceState(null, '', '#/room');
 route();

@@ -94,7 +94,7 @@ function makeShadow() {
   return m;
 }
 
-function makeBunny() {
+export function makeBunny() {
   const fur = plush(COLORS.fur);
   const bunny = new Group();
   const body = new Group();
