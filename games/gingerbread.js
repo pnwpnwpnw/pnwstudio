@@ -598,6 +598,6 @@
   }
 
   window.GAMES = Object.assign(window.GAMES || {}, {
-    gingerbread: { title: 'Gingerbread fortune cookie', mount },
+    gingerbread: { title: 'Gingerbread fortune cookie', back: { href: '#/festive', label: 'Festive activities' }, mount },
   });
 })();

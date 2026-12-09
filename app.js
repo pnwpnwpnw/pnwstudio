@@ -22,7 +22,7 @@ const PAGES = {
       { meta: 'Cooking', tab: 'cooking', title: 'Cooking game', text: 'Pick ingredients and cook a dish', img: 'assets/game-cooking.png' },
       { meta: 'Baking', tab: 'baking', title: 'Bakery game', text: 'Bake and decorate sweet treats', img: 'assets/game-bakery.png' },
       { meta: 'Cooking', tab: 'cooking', title: 'Som tam game', text: 'Pound your own papaya salad', img: 'assets/game-somtam.png' },
-      { meta: 'Home and decor', tab: 'home', title: 'Home decor game', text: 'Decorate and arrange a room', img: 'assets/game-homedecor.png' },
+      { meta: 'Home and decor', tab: 'home', title: 'Cozy room', text: 'Pick a wall and floor, arrange furniture, then turn the lights off', img: 'assets/game-homedecor.png', play: 'cozyroom' },
     ],
   },
   gift: {
@@ -134,7 +134,7 @@ function route() {
   if (game) {
     homeView.hidden = true;
     subView.hidden = false;
-    game.mount(subView, { backHref: '#/festive', backLabel: 'Festive activities' });
+    game.mount(subView, { backHref: game.back.href, backLabel: game.back.label });
     setNav('activities');
     document.title = `${game.title} · pnw studio`;
     window.scrollTo(0, 0);

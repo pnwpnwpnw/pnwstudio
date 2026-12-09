@@ -13,6 +13,7 @@ Clickable mockup of the pnw studio website, built from the Canva design.
 - Gift (`#/gift`)
 - Festive Activities (`#/festive`)
 - Game: Gingerbread fortune cookie (`#/play/gingerbread`): decorate, bake, break it open for a December fortune. Fortunes are listed at the top of `games/gingerbread.js`.
+- Game: Cozy room (`#/play/cozyroom`): pick a wall and floor, arrange furniture, turn the lights off, save a picture. Items are listed at the top of `games/cozyroom.js`.
 
 ## Run locally
 
