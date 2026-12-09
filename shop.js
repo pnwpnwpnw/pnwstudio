@@ -1,5 +1,6 @@
 // Gift shop and gift links.
 //   #/shop               buy gifts with berries, see your gift box, send a gift as a link
+//   #/shop/to/<name>     the same, sending one back to a friend: their name is filled in
 //   #/opengift/<code>    what the friend sees: a wrapped box to open
 // Views register in window.VIEWS; app.js mounts them into #sub-view.
 
@@ -20,7 +21,7 @@
   }
 
   // ---------- Shop ----------
-  function mountShop(root) {
+  function mountShop(root, backTo = '') {
     const W = window.WALLET;
     const G = window.GIFTS;
     let sending = null; // gift id being sent
@@ -38,6 +39,13 @@
             <h1>Gift shop</h1>
             <p class="shop-sub">Buy a gift with berries, then send it to someone as a link.</p>
           </div>
+
+          ${backTo && !link ? `
+            <div class="panel back-note">
+              <p><strong>Sending one back to ${esc(backTo)}.</strong> ${owned.length
+                ? 'Pick a gift from your box below, or buy a new one.'
+                : 'Buy a gift, then send it from your gift box.'}</p>
+            </div>` : ''}
 
           <div class="wallet-bar">
             <div class="wallet-total">${W.ICON}<span><strong>${bal}</strong> ${bal === 1 ? 'berry' : 'berries'}</span></div>
@@ -81,7 +89,7 @@
           ${sending ? `
             <form class="send-form panel" data-form>
               <h3>Send ${esc(G[sending].label.toLowerCase())}</h3>
-              <label>To<input name="to" maxlength="40" required placeholder="Their name" /></label>
+              <label>To<input name="to" maxlength="40" required placeholder="Their name" value="${esc(backTo)}" /></label>
               <label>From<input name="from" maxlength="40" required placeholder="Your name" value="${esc(localStorage.getItem(NAME_KEY) || '')}" /></label>
               <label>Note<textarea name="note" maxlength="280" rows="3" placeholder="A few kind words"></textarea></label>
               <div class="tool-row">
@@ -116,7 +124,8 @@
         sending = b.dataset.send;
         link = '';
         render();
-        root.querySelector('[data-form] input[name="to"]')?.focus();
+        const to = root.querySelector('[data-form] input[name="to"]');
+        (to?.value ? root.querySelector('[data-form] textarea') : to)?.focus();
       }));
       root.querySelector('[data-act="cancel"]')?.addEventListener('click', () => { sending = null; render(); });
       root.querySelector('[data-form]')?.addEventListener('submit', (e) => {
@@ -125,9 +134,10 @@
         const from = String(f.get('from')).trim();
         try { localStorage.setItem(NAME_KEY, from); } catch { /* ignore */ }
         if (!W.takeFromBox(sending)) return;
-        const code = W.giftCode({ gift: sending, to: String(f.get('to')).trim(), from, note: String(f.get('note')).trim() });
+        const code = W.giftCode({ gift: sending, to: String(f.get('to')).trim(), from, note: String(f.get('note')).trim(), color: window.ACCOUNT?.profile().color });
         link = `${location.origin}${location.pathname}#/opengift/${code}`;
         sending = null;
+        backTo = '';
         render();
         root.querySelector('.link-ready')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
@@ -185,22 +195,45 @@
     root.querySelector('.present-box').addEventListener('click', () => {
       if (wrap.dataset.state !== 'wrapped') return;
       wrap.dataset.state = 'open';
+      const kept = W.keepGift(gift);
+      const from = gift.from || 'a friend';
+      const backHref = gift.from ? `#/shop/to/${encodeURIComponent(gift.from)}` : '#/shop';
       const inside = root.querySelector('.present-inside');
       inside.appendChild(giftCanvas(gift.gift, 360));
+      let after;
+      if (kept.mine) {
+        after = `
+          <p class="panel-text">This is the gift you sent. ${esc(gift.to || 'Your friend')} sees it like this, and it goes on their gift shelf when they open it.</p>
+          <div class="tool-row"><a class="btn btn-secondary btn-sm" href="#/shop">Gift shop</a></div>`;
+      } else {
+        after = `
+          <div class="kept-note">
+            ${kept.isNew
+              ? `<p>It's on your gift shelf now, tagged from ${esc(from)}.</p><p class="kept-berries">${W.ICON}<span>+${kept.berries} berries for opening it</span></p>`
+              : `<p>This gift is already on your gift shelf.</p>`}
+          </div>
+          <div class="tool-row">
+            <a class="btn btn-primary btn-sm" href="${backHref}">Send one back${gift.from ? ` to ${esc(gift.from)}` : ''}</a>
+            <a class="btn btn-secondary btn-sm" href="#/mystudio/shelf">See your shelf</a>
+          </div>`;
+      }
       inside.insertAdjacentHTML('beforeend', `
         <h2 class="gift-name">${esc(g.label)}</h2>
         ${gift.note ? `<p class="gift-note">“${esc(gift.note)}”</p>` : ''}
-        <p class="panel-text">Earn berries in a game to send one back.</p>
-        <div class="tool-row">
-          <a class="btn btn-primary btn-sm" href="#/play/berrybasket">Play Berry basket</a>
-          <a class="btn btn-secondary btn-sm" href="#/shop">Gift shop</a>
-        </div>`);
+        ${after}`);
       root.querySelector('.present-hint').textContent = '';
     });
   }
 
   window.VIEWS = Object.assign(window.VIEWS || {}, {
-    shop: { title: 'Gift shop', mount: (root) => mountShop(root) },
+    shop: {
+      title: 'Gift shop',
+      mount: (root, rest) => {
+        let to = '';
+        if (rest[0] === 'to' && rest[1]) { try { to = decodeURIComponent(rest[1]).slice(0, 40); } catch { /* bad link */ } }
+        mountShop(root, to);
+      },
+    },
     opengift: { title: 'A gift for you', mount: (root, rest) => mountOpen(root, rest[0]) },
   });
 })();

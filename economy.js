@@ -9,6 +9,8 @@
 //   WALLET.takeFromBox(giftId)  use one gift from the box (when you send it)
 //   WALLET.claimDaily()         daily bonus, once per local day; returns the amount or 0
 //   WALLET.onChange(fn)         called after every change
+//   WALLET.received()           gifts friends sent you, newest first (the gift shelf)
+//   WALLET.keepGift(gift)       keep an opened gift and give OPEN_BERRIES, once per link
 //
 // GIFTS lists what the shop sells. Each gift draws itself on a 120 x 120 canvas space.
 
@@ -100,20 +102,55 @@
   };
 
   // ---------- Gift links ----------
-  // A sent gift is a link: #/opengift/<code>. The code holds the gift, names and note, so it
-  // works without accounts. It is a picture of a gift, not berries, so copying it gives nothing away.
+  // A sent gift is a link: #/opengift/<code>. The code holds the gift, names, note, the sender's
+  // avatar colour and a random id, so it works without accounts. Opening it keeps the gift on the
+  // receiver's shelf and gives them OPEN_BERRIES once per link. The berries come from opening, not
+  // from the sender's wallet, so copying a link gives nothing away beyond one small reward.
   const b64 = {
     enc: (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
     dec: (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))),
   };
-  WALLET.giftCode = ({ gift, to, from, note }) => b64.enc(JSON.stringify({ g: gift, t: to, f: from, m: note }));
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 10);
+  // Links made before gifts had ids: a short hash of the code stands in
+  const hashId = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return `h${(h >>> 0).toString(36)}`; };
+
+  const RECEIVED_KEY = 'pnw.gifts.received.v1';
+  const SENT_KEY = 'pnw.gifts.sent.v1';
+  const OPEN_BERRIES = 10;
+  const readList = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const writeList = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
+
+  WALLET.OPEN_BERRIES = OPEN_BERRIES;
+  WALLET.giftCode = ({ gift, to, from, note, color }) => {
+    const id = newId();
+    writeList(SENT_KEY, [id, ...readList(SENT_KEY)].slice(0, 300));
+    return b64.enc(JSON.stringify({ g: gift, t: to, f: from, m: note, c: color, i: id }));
+  };
   WALLET.readGift = (code) => {
     try {
       const o = JSON.parse(b64.dec(code));
       if (!GIFTS[o.g]) return null;
       const clip = (s, n) => String(s || '').slice(0, n);
-      return { gift: o.g, to: clip(o.t, 40), from: clip(o.f, 40), note: clip(o.m, 280) };
+      return {
+        id: /^[a-z0-9]{4,12}$/.test(o.i || '') ? o.i : hashId(code),
+        gift: o.g, to: clip(o.t, 40), from: clip(o.f, 40), note: clip(o.m, 280), color: clip(o.c, 12),
+      };
     } catch { return null; }
+  };
+
+  // Gifts you were sent. Each entry: { id, gift, from, color, to, note, at, spot }.
+  // `gift` draws with WALLET.drawGift; `spot` is null until the 3D room places it somewhere.
+  WALLET.received = () => readList(RECEIVED_KEY);
+  WALLET.isMine = (g) => readList(SENT_KEY).includes(g.id);
+  // Called when a gift box is opened. Returns { mine, isNew, berries }.
+  WALLET.keepGift = (g) => {
+    if (WALLET.isMine(g)) return { mine: true, isNew: false, berries: 0 };
+    const list = readList(RECEIVED_KEY);
+    if (list.some((x) => x.id === g.id)) return { mine: false, isNew: false, berries: 0 };
+    list.unshift({ id: g.id, gift: g.gift, from: g.from, color: g.color, to: g.to, note: g.note, at: Date.now(), spot: null });
+    writeList(RECEIVED_KEY, list);
+    const berries = WALLET.earn(OPEN_BERRIES, `Opened a gift from ${g.from || 'a friend'}`);
+    return { mine: false, isNew: true, berries };
   };
 
   // ---------- Gift catalogue ----------

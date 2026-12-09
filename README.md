@@ -41,3 +41,11 @@ Open `index.html` in a browser. To make a single shareable file, run `python3 bu
 The home hero shows a 3D bunny made with Three.js (`3d/hero-bunny.js`). The site loads the prebuilt `3d/hero-bunny.min.js` (about 140 KB gzipped) only on the home page, after the page has painted. Visitors with reduced motion turned on, low-memory or 2-core devices, data saver, or no WebGL keep the still hero picture instead. To change the bunny, edit `3d/hero-bunny.js`, then run `npm i three@0.187.0 esbuild` once and `npx esbuild 3d/hero-bunny.js --bundle --minify --format=esm --outfile=3d/hero-bunny.min.js`, and bump `?v=` on its import in `app.js`. The 3D bunny needs a web server (GitHub Pages or `python3 -m http.server`); opening `index.html` or the single-file preview straight from disk shows the still picture.
 
 Images go in `assets/` (see `assets/README.md`); missing ones show a placeholder.
+
+## My room (3D, phone first)
+
+`#/room` puts you inside your own 3D room. Drag to look around (or tap Tilt on a phone to look by moving it), tap the floor to walk, pinch to zoom, and tap things to see them. On a computer, arrow keys or WASD also walk. Things you own stand in the room as little cut-outs: items from Which room are you?, gifts friends sent (on the wall shelf first) and adopted pets. Arrange switches to a dollhouse view where you drag things around, put them away or move them to the shelf. The TV opens Mini games, the gift boxes open the Gift shop, and the doors to the living room, kitchen and balcony say "coming soon".
+
+- Page and data: `myroom.js`. Room size and owned spaces live in `pnw.home.v1` through `window.HOME` (`HOME.set({ size: 'medium', spaces: ['bedroom', 'kitchen'] })`); sizes are small 5 m, medium 6.5 m, large 8 m. Where things stand is `pnw.room.layout.v1`.
+- 3D: edit `3d/room.js` (it reuses the bunny from `3d/hero-bunny.js`), then `npx esbuild 3d/room.js --bundle --minify --format=esm --outfile=3d/room.min.js` and bump `?v=` on its import in `myroom.js`. About 145 KB gzipped, loaded only on this page. No WebGL means a flat list of your things instead.
+- Phones get a bottom tab bar (Home, My room, Games, Gift shop, Studio) and open in the room when there is no link path. `manifest.webmanifest` and the `assets/icon-*.png` icons let people add it to their home screen.
