@@ -9,9 +9,11 @@
   // Mini games on this page. art: a gift drawing from economy.js used as the card picture.
   const GAMES = [
     { title: 'Berry basket', text: 'Catch falling strawberries for 45 seconds. Every berry goes to your wallet.', href: '#/play/berrybasket', art: 'cake', earn: 'Up to ~60 berries a round', cta: 'Play' },
-    { title: 'Tarot bunny draw', text: 'Pick three cards for love, work and luck, then save your reading card.', href: '#/play/tarot', art: 'globe', earn: '+8 berries a day', cta: 'Draw cards' },
     { title: 'Which little gift are you?', text: 'Seven cozy questions and a result card to save and share.', href: '#/quiz', art: 'globe', earn: '+10 berries the first time', cta: 'Take the quiz' },
-    { title: 'Float a lantern', text: 'Decorate a little lantern, write a wish, and float it on the river.', art: 'lamp', soon: true },
+    { title: 'Which room are you?', text: 'Six questions. Your result unlocks a decoration for your own room.', href: '#/play/roomquiz', art: 'plush', earn: '+10 berries and a room item', cta: 'Take the quiz' },
+    { title: 'Bestie test', text: 'Answer eight questions, send the link to a friend, and get your bestie score card.', href: '#/play/bestie', art: 'bouquet', earn: '+10 berries per friend', cta: 'Play' },
+    { title: 'Wish lantern', text: 'Decorate a paper lantern, write a wish, and watch it float up with the other wishes.', href: '#/play/wishlantern', art: 'lamp', earn: '+10 berries the first time', cta: 'Make a wish' },
+    { title: 'Tarot bunny draw', text: 'Pick three cards for love, work and luck, then save your reading card.', href: '#/play/tarot', art: 'globe', earn: '+8 berries a day', cta: 'Draw cards' },
   ];
 
   function mount(root) {
