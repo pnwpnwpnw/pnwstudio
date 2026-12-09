@@ -9,6 +9,7 @@
   // Mini games on this page. art: a gift drawing from economy.js used as the card picture.
   const GAMES = [
     { title: 'Berry basket', text: 'Catch falling strawberries for 45 seconds. Every berry goes to your wallet.', href: '#/play/berrybasket', art: 'cake', earn: 'Up to ~60 berries a round', cta: 'Play' },
+    { title: 'Tarot bunny draw', text: 'Pick three cards for love, work and luck, then save your reading card.', href: '#/play/tarot', art: 'globe', earn: '+8 berries a day', cta: 'Draw cards' },
     { title: 'Which little gift are you?', text: 'Seven cozy questions and a result card to save and share.', href: '#/quiz', art: 'globe', earn: '+10 berries the first time', cta: 'Take the quiz' },
     { title: 'Float a lantern', text: 'Decorate a little lantern, write a wish, and float it on the river.', art: 'lamp', soon: true },
   ];

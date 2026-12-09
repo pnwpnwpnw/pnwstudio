@@ -15,6 +15,7 @@ Clickable mockup of the pnw studio website, built from the Canva design.
 - Game: Gingerbread fortune cookie (`#/play/gingerbread`): decorate, bake, break it open for a December fortune. Fortunes are listed at the top of `games/gingerbread.js`.
 - My studio (`#/mystudio`): your own page with your berries, the mini games below, the gift shop and your gift box. Linked from the top bar and the berry count.
 - Game: Berry basket (`#/play/berrybasket`): catch falling strawberries for 45 seconds. Every berry caught goes to your wallet.
+- Game: Tarot bunny draw (`#/play/tarot`): pick three face-down cards for love, work and luck, then save a reading card or share a link (`#/play/tarot/<love>-<work>-<luck>`). +8 berries for the first reading each day. The twelve cards and their words are at the top of `games/tarot.js`.
 - Quiz: Which little gift are you? (`#/quiz`): seven questions, a result card to save, and a share link (`#/quiz/<result>`). Questions and results are at the top of `quiz.js`.
 - Gift shop (`#/shop`): spend berries on gifts, keep them in your gift box, and send one to a friend as a link (`#/opengift/<code>`).
 - Game: Cozy room (`#/play/cozyroom`): pick a wall and floor, arrange furniture, turn the lights off, save a picture. Items are listed at the top of `games/cozyroom.js`.
