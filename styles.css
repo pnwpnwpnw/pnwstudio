@@ -159,14 +159,17 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* ---------- Image slots ---------- */
-/* Empty until the Canva artwork is saved in /assets (names in assets/README.md) */
+/* Shows a placeholder bunny until the Canva artwork is saved in /assets (names in assets/README.md) */
 .img-slot {
   background-color: var(--raised);
-  background-size: cover;
-  background-position: center;
+  /* Placeholder bunny (assets/placeholder-bunny.svg), inlined so the single-file preview shows it too */
+  background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"%3E%3Cg stroke="%23221d33" stroke-opacity=".1" stroke-width="1"%3E%3Cellipse cx="45" cy="38" rx="9" ry="25" fill="%23fff" transform="rotate(-14 45 38)"/%3E%3Cellipse cx="75" cy="38" rx="9" ry="25" fill="%23fff" transform="rotate(14 75 38)"/%3E%3C/g%3E%3Cellipse cx="45" cy="40" rx="4" ry="16" fill="%23f4c6d9" transform="rotate(-14 45 40)"/%3E%3Cellipse cx="75" cy="40" rx="4" ry="16" fill="%23f4c6d9" transform="rotate(14 75 40)"/%3E%3Cellipse cx="60" cy="76" rx="32" ry="27" fill="%23fff" stroke="%23221d33" stroke-opacity=".1"/%3E%3Cellipse cx="66" cy="52" rx="22" ry="8.5" fill="%238f96e0"/%3E%3Ccircle cx="71" cy="43.5" r="3" fill="%238f96e0"/%3E%3Ccircle cx="49" cy="75" r="3.2" fill="%23221d33"/%3E%3Ccircle cx="71" cy="75" r="3.2" fill="%23221d33"/%3E%3Ccircle cx="50" cy="74" r="1" fill="%23fff"/%3E%3Ccircle cx="72" cy="74" r="1" fill="%23fff"/%3E%3Cellipse cx="42" cy="84" rx="5" ry="3" fill="%23f2a7c3" opacity=".8"/%3E%3Cellipse cx="78" cy="84" rx="5" ry="3" fill="%23f2a7c3" opacity=".8"/%3E%3Cpath d="M57 82 q3 3 6 0" fill="none" stroke="%23221d33" stroke-width="1.5" stroke-linecap="round"/%3E%3C/svg%3E');
+  background-repeat: no-repeat;
+  background-position: center 58%;
+  background-size: auto 52%;
   overflow: hidden;
 }
-.img-slot.has-img { background-image: var(--img); }
+.img-slot.has-img { background-image: var(--img); background-size: cover; background-position: center; }
 
 /* ---------- New this season ---------- */
 .new { padding: 32px 0 64px; border-top: 1px solid var(--line); }
