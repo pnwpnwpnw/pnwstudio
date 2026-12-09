@@ -54,6 +54,7 @@
                 ? `<button class="btn btn-primary btn-sm" data-act="daily">Collect daily ${W.DAILY}</button>`
                 : '<span class="muted wallet-note">Daily berries collected. Come back tomorrow</span>'}
               <a class="btn btn-secondary btn-sm" href="#/play/berrybasket">Play Berry basket</a>
+              <a class="btn btn-secondary btn-sm" href="#/berries">Get berries</a>
             </div>
           </div>
 

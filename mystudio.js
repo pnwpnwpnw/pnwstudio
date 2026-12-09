@@ -41,6 +41,7 @@
               ${W.canClaimDaily()
                 ? `<button class="btn btn-primary btn-sm" data-act="daily">Collect daily ${W.DAILY}</button>`
                 : '<span class="muted wallet-note">Daily berries collected. Come back tomorrow</span>'}
+              <a class="btn btn-secondary btn-sm" href="#/berries">Get berries</a>
               ${name ? '' : `
                 <form class="name-form" data-name>
                   <input name="name" maxlength="40" placeholder="Your name" aria-label="Your name" />

@@ -68,6 +68,26 @@ Owned by [DATABASE_PLAN.md](DATABASE_PLAN.md). How it connects to this stack:
 - Load the room scene only on the room page, the same way the hero bunny loads only on home.
 - A room snapshot (render to PNG) is the room's share card.
 
+### 3D art: where the models come from
+
+The plan is to start with free packs so the room looks 3D this week, then hire one artist for a signature set: the bunny and the room.
+
+Options, cheapest first:
+
+1. **Free ready-made low-poly packs.** [Kenney](https://kenney.nl) and [Quaternius](https://quaternius.com) are free, and cozy room packs are on itch.io and Sketchfab. Check each pack's licence allows commercial use (CC0 is safest) and keep a credits list in `assets/README.md`. This is the fastest way to a big jump in look, but the style won't be unique.
+2. **AI 3D tools** such as Meshy or Tripo. They turn a drawing into a model quickly, but the results usually need cleanup in Blender and can look uneven next to each other. Check their terms for commercial use too.
+3. **A freelance 3D artist** for our own style. Look on Fastwork.co (Thai), ArtStation, X and Instagram (search #lowpoly, #cozyroom, #blender), and Fiverr. Simple props from Thai artists may run about 500 to 3,000 THB each, but that is a rough guess, so get quotes.
+4. **Blender ourselves.** Free and slow, but useful for small tweaks later.
+
+**Brief for a hired artist:**
+
+- Low-poly Blender source files, exported as glTF (.glb).
+- Under about 5,000 triangles per item, with simple colour textures, so phones stay fast.
+- A style test first: the bunny plus 3 to 5 sample items, before ordering the full set.
+- Ownership of the files and the right to use them commercially, in writing. The work must also be original, with no copied characters.
+
+Hiring a paid artist is a cost, so it follows the "nothing paid until launch" rule unless pnw decides otherwise. Free packs fill the room until then.
+
 ### Payments, later
 
 Only once people return on their own (see GOAL.md). In order:
