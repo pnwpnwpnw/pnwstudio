@@ -155,7 +155,7 @@ Assume the goal is met and about 2,000 people play on a busy day.
 
 So the free plan fits even at the goal. The catch is that on Free, hitting a daily limit stops queries until 00:00 UTC (7 AM in Bangkok) instead of billing a little extra, and Email Service on Free can only send to addresses verified in our own account, which means magic links don't work for visitors.
 
-**Recommendation: Workers Paid, $5 a month, once sign-in goes live.** It includes 10 million requests, 25 billion row reads, 50 million row writes and 3,000 emails a month, so 10,000 players stay at $5 flat, with nothing ever switched off. Before that, while building, Free is enough.
+**Workers Paid, $5 a month, from launch day.** It includes 10 million requests, 25 billion row reads, 50 million row writes and 3,000 emails a month, so 10,000 players stay at $5 flat, with nothing ever switched off. Until launch everything runs on Free.
 
 For comparison, Supabase would be $0 until the project pauses on a quiet week, and $25 a month once we want it never to pause.
 
@@ -167,14 +167,15 @@ Backups: D1 Time Travel restores the database to any minute in the last 7 days (
 2. Anonymous sign-in with Turnstile, `/api/import`, and `economy.js` calling the server.
 3. Real wish sky with reports.
 4. Short share links (`/s/<id>`); old long links keep working.
-5. "Keep your studio" with Google and email links, privacy page, delete button. Switch to Workers Paid here.
-6. Payments, as a separate plan.
+5. "Keep your studio" with Google and email links, privacy page, delete button.
+6. Launch: switch to Workers Paid, then open sign-in to everyone.
+7. Payments, as a separate plan.
 
-Steps 1 to 5 depend on the hosting move to Workers in [TECH_STACK.md](TECH_STACK.md), so the API and the site share one domain.
+Steps 1 to 6 depend on the hosting move to Workers in [TECH_STACK.md](TECH_STACK.md), so the API and the site share one domain.
 
-## What pnw decides
+## Decided
 
-1. **Paying $5 a month when sign-in launches.** Recommended, for email sign-in and no daily cut-off. Without it: Google sign-in only, and a hard stop if a busy day hits the free limits.
+- **Cost (pnw, Dec 9):** nothing is paid until launch. Everything is built and tested on Workers Free. Email links work during building for addresses verified in our Cloudflare account, which is enough to test. Workers Paid ($5 a month) is switched on at launch, together with sign-in going public.
 
 Everything else here (anonymous accounts first, wishes shown straight away with reports, the berry limits, the 1,000 import cap) is a default we can change while building.
 
