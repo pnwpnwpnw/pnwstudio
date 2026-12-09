@@ -4,7 +4,7 @@
 //   #/about             home, scrolled to the footer
 //   #/relaxation[/tab]  #/gift[/tab]  #/festive[/tab]
 //   #/play/<game>       a playable game from games/*.js
-//   #/shop, #/opengift/<code>   views from shop.js (window.VIEWS)
+//   #/shop, #/opengift/<code>, #/quiz[/<result>]   views from shop.js and quiz.js (window.VIEWS)
 
 const PAGES = {
   relaxation: {
@@ -19,11 +19,13 @@ const PAGES = {
       { id: 'baking', label: 'Baking' },
       { id: 'home', label: 'Home and decor' },
       { id: 'arcade', label: 'Arcade' },
+      { id: 'quiz', label: 'Quizzes' },
     ],
     items: [
       { meta: 'Cooking', tab: 'cooking', title: 'Cooking game', text: 'Pick ingredients and cook a dish', img: 'assets/game-cooking.png' },
       { meta: 'Baking', tab: 'baking', title: 'Bakery game', text: 'Bake and decorate sweet treats', img: 'assets/game-bakery.png' },
       { meta: 'Cooking', tab: 'cooking', title: 'Som tam game', text: 'Pound your own papaya salad', img: 'assets/game-somtam.png' },
+      { meta: 'Quiz', tab: 'quiz', title: 'Which little gift are you?', text: 'Seven cozy questions and a result card to save and share', img: 'assets/quiz-gift.png', go: '#/quiz' },
       { meta: 'Arcade', tab: 'arcade', title: 'Berry basket', text: 'Catch falling strawberries and earn berries to spend on gifts', img: 'assets/game-berrybasket.png', play: 'berrybasket' },
       { meta: 'Home and decor', tab: 'home', title: 'Cozy room', text: 'Pick a wall and floor, arrange furniture, then turn the lights off', img: 'assets/game-homedecor.png', play: 'cozyroom' },
     ],
