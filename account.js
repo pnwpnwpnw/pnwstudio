@@ -185,6 +185,7 @@
         <a href="#/berries"><span>Get berries</span></a>
         <a href="#/shop"><span>Gift box</span><span class="muted">${box ? `${box} ${box === 1 ? 'gift' : 'gifts'}` : 'Empty'}</span></a>
         <a href="#/games"><span>Mini games</span></a>
+        <a href="#/about"><span>About Cute Studio</span><span class="muted">Contact, privacy</span></a>
       </nav>
 
       <div class="acct-move">

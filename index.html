@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#f7f5fa" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -33,7 +33,6 @@
       <a href="#/games" data-nav="games">Mini games</a>
       <a href="#/room" data-nav="room">My room</a>
       <a href="#/mystudio" data-nav="mystudio">My studio</a>
-      <a href="#/about" data-nav="about">About</a>
       <a href="#/activities" class="nav-search">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
         Search
@@ -120,8 +119,14 @@
 
   <main id="sub-view" hidden></main>
 
-  <footer class="footer" id="about">
+  <footer class="footer">
     <p>Cute Studio<span class="heart" aria-hidden="true">♡</span> A little digital happiness for everyone</p>
+    <nav class="footer-links" aria-label="About Cute Studio">
+      <a href="#/about">About</a>
+      <a href="#/about/contact">Contact</a>
+      <a href="#/about/privacy">Privacy</a>
+      <a href="#/about/terms">Terms</a>
+    </nav>
     <p class="muted">© 2026</p>
   </footer>
 
@@ -177,7 +182,8 @@
   <script src="decor.js?v=2"></script>
   <script src="berries.js?v=1"></script>
   <script src="myroom.js?v=5"></script>
-  <script src="account.js?v=2"></script>
-  <script src="app.js?v=14"></script>
+  <script src="about.js?v=1"></script>
+  <script src="account.js?v=3"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
