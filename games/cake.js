@@ -61,6 +61,7 @@
       .cake-layers { display: flex; gap: 6px; min-height: 28px; flex-wrap: wrap; }
       .cake-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 6px; border-radius: 999px; background: var(--raised); font-size: 12px; color: var(--text-2); }
       .cake-chip i { width: 16px; height: 16px; border-radius: 50%; background: var(--c); border: 1px solid var(--line-strong); }
+      .cake-empty { font-size: 13px; line-height: 28px; }
       .cake-tray { grid-template-columns: repeat(4, 1fr); }
       .tray-item[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--text); }
       .cake-tray .tray-item canvas { width: 44px; height: 44px; }
@@ -589,7 +590,7 @@
               </div>
             </div>
             <div class="tool-group">
-              <span class="tool-label">Toppings: pick one, then tap the cake</span>
+              <span class="tool-label">Toppings</span>
               <div class="tray cake-tray">
                 ${TOPPINGS.map((p, i) => `<button class="tray-item" data-top="${i}" aria-pressed="${i === 0}"><canvas width="88" height="88" aria-hidden="true"></canvas>${p.label.split(' ')[0]}</button>`).join('')}
               </div>
@@ -614,7 +615,7 @@
             <form class="cake-form" data-form>
               <label>To<input name="to" maxlength="40" required placeholder="Birthday star's name" /></label>
               <label>From<input name="from" maxlength="40" required placeholder="Your name" value="${esc(name)}" /></label>
-              <label>Note<textarea name="note" maxlength="280" rows="3" placeholder="Happy birthday! ..."></textarea></label>
+              <label>Note<textarea name="note" maxlength="280" rows="3" placeholder="Happy birthday. See you Saturday"></textarea></label>
               <div class="tool-row">
                 <button type="button" class="btn btn-secondary btn-sm" data-act="back-frost">Back</button>
                 <button type="submit" class="btn btn-primary btn-sm">Box it up</button>
@@ -670,7 +671,7 @@
       });
       hint.textContent = {
         stack: cake.tiers.length ? 'Up to three layers. Pick a sponge for each one' : 'Pick a sponge, then add a layer',
-        frost: 'Pick a topping, then tap the cake to place it',
+        frost: 'Pick a topping, then tap the cake to put it there',
         send: 'Choose candles and who it is for',
         done: '',
       }[next];
@@ -684,7 +685,7 @@
     function updateLayers() {
       $('[data-layers]').innerHTML = cake.tiers.length
         ? cake.tiers.map((s, i) => `<span class="cake-chip"><i style="--c:${SPONGES[s].c}"></i>${i + 1}. ${SPONGES[s].label}</span>`).join('')
-        : '<span class="muted" style="font-size:13px">No layers yet</span>';
+        : '<span class="muted cake-empty">No layers yet</span>';
       $('[data-act="add"]').disabled = cake.tiers.length >= MAX_TIERS;
       $('[data-act="remove"]').disabled = !cake.tiers.length;
       $('[data-act="to-frost"]').disabled = !cake.tiers.length;
@@ -746,7 +747,7 @@
       if (phase !== 'frost') return;
       const p = toLocal(e);
       if (!onCake(cake, p.x, p.y)) { hint.textContent = 'Tap on the cake to place it'; return; }
-      if (cake.tops.length >= MAX_TOPPINGS) { hint.textContent = 'That is a lot of toppings! Undo one to add more'; return; }
+      if (cake.tops.length >= MAX_TOPPINGS) { hint.textContent = `${MAX_TOPPINGS} toppings is the most a cake can hold. Undo one to add another`; return; }
       undo.push(cake.tops.slice());
       cake.tops.push([topping, Math.round(p.x), Math.round(p.y)]);
       hint.textContent = `${cake.tops.length} ${cake.tops.length === 1 ? 'topping' : 'toppings'}. Keep going, or tap Next`;
@@ -809,7 +810,7 @@
     });
     $('[data-act="share"]').addEventListener('click', async (e) => {
       if (navigator.share) {
-        try { await navigator.share({ title: 'A cake for you', text: `${toName}, I made you a cake 🎂`, url: link }); return; } catch { return; }
+        try { await navigator.share({ title: 'A cake for you', text: `${toName}, I made you a cake`, url: link }); return; } catch { return; }
       }
       $('[data-act="copy"]').click();
       e.currentTarget.textContent = 'Link copied';
@@ -858,7 +859,7 @@
           <p class="stage-hint" aria-live="polite">${hasCandles ? 'Make a wish, then tap the cake to blow out the candles' : 'Tap the cake'}</p>
         </div>
         <div class="cake-after" hidden>
-          ${note ? `<p class="fortune-text">“${esc(note)}”</p>` : '<p class="fortune-text">Happy birthday!</p>'}
+          ${note ? `<p class="fortune-text">“${esc(note)}”</p>` : '<p class="fortune-text">Happy birthday</p>'}
           <div class="tool-row">
             <button class="btn btn-secondary btn-sm" data-act="save">Save picture</button>
             <a class="btn btn-primary btn-sm" href="#/play/cake">Make one back</a>
@@ -897,7 +898,7 @@
       confetti = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : makeConfetti();
       last = performance.now();
       requestAnimationFrame(loop);
-      hint.textContent = hasCandles ? 'Your wish is on its way ♡' : 'Happy birthday ♡';
+      hint.textContent = hasCandles ? 'Candles out. Hope the wish comes true' : '';
       root.querySelector('.cake-after').hidden = false;
     }
     canvas.addEventListener('pointerdown', blow);
