@@ -1,14 +1,18 @@
 // My studio (#/mystudio): your own corner of the site.
-// Berries wallet, a way into the mini games (minigames.js), the gift shop and your gift box.
+// Berries wallet, a way into the mini games (minigames.js), the gift shop, your gift box,
+// and the gift shelf: gifts friends sent you (WALLET.received()), each tagged with who it's from.
+// #/mystudio/shelf scrolls to the shelf.
 
 (() => {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const NAME_KEY = 'pnw.name';
   const ARROW = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>';
 
-  function mount(root) {
+  function mount(root, rest = []) {
     const W = window.WALLET;
     const G = window.GIFTS;
+    let picked = null; // received gift id shown in detail
+    const avatar = (c) => window.ACCOUNT?.avatar(c || 'pink', 20) || '';
 
     function render() {
       let name = '';
@@ -21,6 +25,8 @@
       const games = window.MINIGAMES || [];
       const daily = games.filter((g) => g.group === 'daily');
       const cheapest = Math.min(...Object.values(G).map((g) => g.price));
+      const got = W.received().filter((x) => G[x.gift]);
+      const pick = got.find((x) => x.id === picked);
 
       root.innerHTML = `
         <section class="game studio">
@@ -85,12 +91,35 @@
             </a>
           </div>
 
+          <h2 class="shop-title" id="shelf">Your gift shelf</h2>
+          ${got.length ? `
+            <p class="shelf-sub">${got.length} ${got.length === 1 ? 'gift' : 'gifts'} from friends. They move into your room when it opens.</p>
+            <div class="shelf">
+              ${got.map((x, i) => `
+                <button class="shelf-item ${picked === x.id ? 'active' : ''}" data-pick="${esc(x.id)}" aria-label="${esc(G[x.gift]?.label || 'Gift')} from ${esc(x.from || 'a friend')}">
+                  <canvas data-gift="${esc(x.gift)}" width="240" height="240" aria-hidden="true"></canvas>
+                  <span class="shelf-tag">${avatar(x.color)}<span>from ${esc(x.from || 'a friend')}</span></span>
+                </button>`).join('')}
+            </div>
+            ${pick ? `
+              <div class="panel shelf-detail">
+                <div>
+                  <h3>${esc(G[pick.gift]?.label || 'Gift')} from ${esc(pick.from || 'a friend')}</h3>
+                  <p class="muted">${new Date(pick.at).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                  ${pick.note ? `<p class="shelf-note">“${esc(pick.note)}”</p>` : ''}
+                </div>
+                ${pick.from ? `<a class="btn btn-primary btn-sm" href="#/shop/to/${encodeURIComponent(pick.from)}">Send one back</a>` : ''}
+              </div>` : ''}` : `
+            <div class="shelf shelf-empty">
+              <p class="muted">Gifts friends send you sit here, each with a tag saying who it's from. Opening one also gives you ${W.OPEN_BERRIES} berries.</p>
+            </div>`}
+
           <h2 class="shop-title">Your room</h2>
           <div class="studio-tile soon">
             <div class="studio-peek"><canvas data-gift="plush" width="120" height="120" aria-hidden="true"></canvas></div>
             <div>
               <h3>A 3D room of your own</h3>
-              <p>Coming soon: spend berries on furniture and decorations for your own little room.</p>
+              <p>Coming soon: spend berries on furniture, and the gifts on your shelf move in with you.</p>
             </div>
           </div>
 
@@ -111,6 +140,11 @@
         try { localStorage.setItem(NAME_KEY, v); } catch { /* ignore */ }
         render();
       });
+      root.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+        picked = picked === b.dataset.pick ? null : b.dataset.pick;
+        render();
+        root.querySelector(`[data-pick="${CSS.escape(b.dataset.pick)}"]`)?.focus({ preventScroll: true });
+      }));
     }
 
     const token = {};
@@ -125,6 +159,7 @@
       render();
     });
     render();
+    if (rest[0] === 'shelf') root.querySelector('#shelf')?.scrollIntoView({ block: 'start' });
   }
 
   window.VIEWS = Object.assign(window.VIEWS || {}, {
