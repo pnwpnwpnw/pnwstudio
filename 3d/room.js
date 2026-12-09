@@ -8,7 +8,7 @@
 // "Arrange" lifts the camera into a dollhouse view where things can be dragged around.
 import {
   Scene, PerspectiveCamera, WebGLRenderer, Group, Mesh, Vector2, Vector3, Quaternion, Euler, Box3, Plane, Raycaster, Color,
-  BoxGeometry, PlaneGeometry, CylinderGeometry, SphereGeometry, CircleGeometry, RingGeometry, ConeGeometry, TorusGeometry,
+  BoxGeometry, PlaneGeometry, CylinderGeometry, SphereGeometry, RingGeometry,
   MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, PointLight, CanvasTexture, RepeatWrapping,
   SRGBColorSpace, DoubleSide, MathUtils,
 } from 'three';
@@ -19,9 +19,7 @@ const WALL_H = 2.7;
 const BODY_R = 0.28; // how close you can get to walls and furniture
 const C = {
   wall: 0xfcf3f5, wallTrim: 0xeadde3, floor: '#e8cfb4', plank: '#dcbf9f', ceiling: 0xfbf7f8,
-  rug: 0xf4c6d9, wood: 0xd9b99b, woodDark: 0xc29d7c, bed: 0xfffaf6, blanket: 0xc9b8e8, pillow: 0xf4c6d9,
-  door: 0xe9d4c2, glass: 0xcfe6f5, tv: 0x2d2840, cushion: 0xf3d98b, cushion2: 0xb5dcc0, pot: 0xe7a98d, leaf: 0x7fae74,
-  accent: 0xc2386f, box1: 0xf4a6c0, box2: 0xc9b8e8, box3: 0xa9cbe8, ribbon: 0xffffff, sky: 0xbfe0f6,
+  wood: 0xd9b99b, woodDark: 0xc29d7c, door: 0xe9d4c2, tv: 0x2d2840, accent: 0xc2386f,
 };
 
 const mat = (color, roughness = 0.9) => new MeshStandardMaterial({ color, roughness, metalness: 0 });
@@ -84,39 +82,6 @@ function onWall(obj, wall, along, h) {
 }
 
 // ---------- Furniture (each built facing +z, with its back against z = 0) ----------
-function makeBed() {
-  const g = new Group();
-  g.add(box(1.3, 0.3, 2.0, mat(C.wood), 0, 0.15, 1.0));
-  g.add(box(1.24, 0.18, 1.94, mat(C.bed), 0, 0.39, 1.0));
-  g.add(box(1.28, 0.08, 1.2, mat(C.blanket), 0, 0.5, 1.38));
-  const pillow = new Mesh(new SphereGeometry(0.5, 20, 12), mat(C.pillow));
-  pillow.scale.set(0.9, 0.22, 0.45);
-  pillow.position.set(0, 0.55, 0.32);
-  g.add(pillow);
-  g.add(box(1.3, 0.9, 0.08, mat(C.woodDark), 0, 0.45, 0.04));
-  g.add(blobShadow(1.8, 2.5));
-  return g;
-}
-function makeWindow(w = 1.1, hgt = 1.0) {
-  const g = new Group();
-  const frame = mat(0xffffff, 0.6);
-  const sky = canvasTex(256, 256, (ctx) => {
-    const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, '#a9d2f0'); grad.addColorStop(1, '#e4f2fb');
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, 256, 256);
-    ctx.fillStyle = '#ffffff';
-    [[70, 90, 30], [100, 80, 38], [135, 92, 28], [180, 170, 22], [205, 162, 30]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); });
-  });
-  const pane = new Mesh(new PlaneGeometry(w, hgt), new MeshBasicMaterial({ map: sky }));
-  pane.position.set(0, 1.55, 0.012);
-  g.add(pane);
-  g.add(box(w + 0.1, 0.06, 0.06, frame, 0, 1.55 + hgt / 2, 0.03), box(w + 0.1, 0.06, 0.12, frame, 0, 1.55 - hgt / 2, 0.05));
-  g.add(box(0.06, hgt, 0.06, frame, -w / 2, 1.55, 0.03), box(0.06, hgt, 0.06, frame, w / 2, 1.55, 0.03), box(0.04, hgt, 0.04, frame, 0, 1.55, 0.03));
-  // Curtains
-  const curtain = mat(0xf9d4e0);
-  [-1, 1].forEach((s) => g.add(box(0.22, hgt + 0.3, 0.04, curtain, s * (w / 2 + 0.12), 1.5, 0.08)));
-  return g;
-}
 // A doorway to a space you don't have yet: a closed door with a "coming soon" sign
 function makeDoor(label, glass) {
   const g = new Group();
@@ -177,111 +142,12 @@ function makeTV() {
   g.add(pad, blobShadow(1.6, 0.9));
   return g;
 }
-function makeGiftStack() {
-  const g = new Group();
-  const one = (w, color, x, y, z, r) => {
-    const b = new Group();
-    b.add(box(w, w * 0.8, w, mat(color), 0, w * 0.4, 0));
-    b.add(box(w + 0.01, w * 0.8 + 0.01, 0.06, mat(C.ribbon, 0.6), 0, w * 0.4, 0));
-    b.add(box(0.06, w * 0.8 + 0.01, w + 0.01, mat(C.ribbon, 0.6), 0, w * 0.4, 0));
-    b.position.set(x, y, z); b.rotation.y = r;
-    g.add(b);
-  };
-  one(0.55, C.box1, 0, 0, 0, 0.2);
-  one(0.4, C.box2, 0.42, 0, 0.18, -0.3);
-  one(0.34, C.box3, 0.05, 0.44, 0.02, 0.6);
-  const sign = new Mesh(new PlaneGeometry(0.56, 0.28), new MeshBasicMaterial({ map: signTex('Gift shop'), transparent: true }));
-  sign.position.set(0.1, 1.02, 0.1);
-  sign.name = 'face-player';
-  g.add(sign, blobShadow(1.3, 1.1));
-  return g;
-}
-function makeTable() {
-  const g = new Group();
-  const top = new Mesh(new CylinderGeometry(0.45, 0.45, 0.05, 32), mat(C.wood));
-  top.position.y = 0.36;
-  const leg = new Mesh(new CylinderGeometry(0.06, 0.08, 0.34, 12), mat(C.woodDark));
-  leg.position.y = 0.17;
-  const cup = new Mesh(new CylinderGeometry(0.05, 0.045, 0.09, 16), mat(0xffffff, 0.5));
-  cup.position.set(0.12, 0.43, 0.05);
-  g.add(top, leg, cup, blobShadow(1.2, 1.2));
-  [[-0.75, 0.1, C.cushion], [0.7, -0.25, C.cushion2]].forEach(([x, z, c]) => {
-    const cu = new Mesh(new CylinderGeometry(0.28, 0.3, 0.12, 24), mat(c));
-    cu.position.set(x, 0.06, z);
-    g.add(cu);
-  });
-  return g;
-}
-function makeRug(r) {
-  const t = canvasTex(256, 256, (ctx) => {
-    ctx.fillStyle = '#f4c6d9'; ctx.beginPath(); ctx.arc(128, 128, 128, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#fbe3ec'; ctx.lineWidth = 10;
-    [100, 70].forEach((rr) => { ctx.beginPath(); ctx.arc(128, 128, rr, 0, 7); ctx.stroke(); });
-  });
-  const m = new Mesh(new CircleGeometry(r, 48), new MeshStandardMaterial({ map: t, roughness: 1, transparent: true }));
-  m.rotation.x = -Math.PI / 2;
-  m.position.y = 0.006;
-  return m;
-}
-function makePlant() {
-  const g = new Group();
-  const pot = new Mesh(new CylinderGeometry(0.2, 0.15, 0.34, 20), mat(C.pot));
-  pot.position.y = 0.17;
-  g.add(pot);
-  const leaf = mat(C.leaf);
-  for (let i = 0; i < 7; i++) {
-    const l = new Mesh(new SphereGeometry(0.16, 12, 8), leaf);
-    const a = i * 0.9;
-    l.scale.set(0.6, 1.6, 0.35);
-    l.position.set(Math.cos(a) * 0.12, 0.55 + (i % 3) * 0.12, Math.sin(a) * 0.12);
-    l.rotation.set(Math.sin(a) * 0.5, a, Math.cos(a) * 0.5);
-    g.add(l);
-  }
-  g.add(blobShadow(0.7, 0.7));
-  return g;
-}
-function makeLamp() {
-  const g = new Group();
-  const cord = new Mesh(new CylinderGeometry(0.008, 0.008, 0.6, 6), mat(0xffffff));
-  cord.position.y = WALL_H - 0.15;
-  cord.scale.y = 0.5;
-  const shade = new Mesh(new ConeGeometry(0.2, 0.18, 24, 1, true), new MeshStandardMaterial({ color: 0xf3d98b, roughness: 0.8, side: DoubleSide }));
-  shade.position.y = WALL_H - 0.36;
-  const bulb = new Mesh(new SphereGeometry(0.06, 12, 8), new MeshBasicMaterial({ color: 0xfff4d6 }));
-  bulb.position.y = WALL_H - 0.44;
-  g.add(cord, shade, bulb);
-  return g;
-}
-function makeShelf(n) {
-  const g = new Group();
-  const w = 0.42 * n + 0.1;
-  [1.05, 1.55].forEach((y) => g.add(box(w, 0.04, 0.26, mat(C.wood), 0, y, 0.13)));
-  [-1, 1].forEach((s) => [1.05, 1.55].forEach((y) => g.add(box(0.03, 0.14, 0.18, mat(C.woodDark), s * (w / 2 - 0.1), y - 0.09, 0.09))));
-  return g;
-}
-function makePoster() {
-  const t = canvasTex(256, 340, (ctx) => {
-    roundRect(ctx, 0, 0, 256, 340, 8, '#ffffff');
-    roundRect(ctx, 16, 16, 224, 308, 4, '#fbe7ef');
-    ctx.fillStyle = '#ec5a6f';
-    ctx.beginPath(); ctx.moveTo(128, 250); ctx.bezierCurveTo(60, 200, 66, 110, 128, 110); ctx.bezierCurveTo(190, 110, 196, 200, 128, 250); ctx.fill();
-    ctx.fillStyle = '#7cc48a';
-    [[-26, 0], [0, -10], [26, 0]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.ellipse(128 + dx, 104 + dy, 18, 9, dx / 40, 0, 7); ctx.fill(); });
-    ctx.fillStyle = '#ffe9a8';
-    [[110, 150], [146, 160], [124, 190], [150, 205], [106, 205]].forEach(([x, y]) => { ctx.beginPath(); ctx.ellipse(x, y, 4, 6, 0, 0, 7); ctx.fill(); });
-  });
-  const m = new Mesh(new PlaneGeometry(0.6, 0.8), new MeshBasicMaterial({ map: t }));
-  m.position.set(0, 1.6, 0.012);
-  const g = new Group();
-  g.add(m);
-  return g;
-}
 
 // ---------- Your things: little acrylic-stand style cut-outs that always face you ----------
 function makeStandee(item) {
   const g = new Group();
   const isPet = item.kind === 'pet';
-  const size = item.kind === 'gift' ? 0.42 : isPet ? 0.6 : 0.62;
+  const size = (item.kind === 'gift' ? 0.42 : isPet ? 0.6 : 0.62) * (item.size || 1);
   const tex = new CanvasTexture(item.canvas);
   tex.colorSpace = SRGBColorSpace;
   tex.anisotropy = 4;
@@ -371,36 +237,14 @@ export function mount(stage, opts) {
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.y = WALL_H;
   shell.add(ceiling);
-  const lamp = makeLamp();
-  shell.add(lamp);
-  shell.add(makeRug(Math.min(1.3, h * 0.55)));
 
-  // ---------- Furniture, placed from the corners so it works at any room size ----------
+  // ---------- A new room starts empty: just the TV (Mini games) and the doors. Everything else is yours. ----------
   const blockers = [];
   const solid = (obj) => { obj.updateMatrixWorld(true); blockers.push(new Box3().setFromObject(obj)); return obj; };
   const tagged = (obj, pick) => { obj.traverse((o) => { if (o.isMesh) o.userData.pick = pick; }); return obj; };
-
-  shell.add(solid(onWall(makeBed(), 'back', -h + 0.8, h)));
   const wallStuff = { back: [walls.back], front: [walls.front], left: [walls.left], right: [walls.right] };
   const flat = (obj, wall) => { wallStuff[wall].push(obj); return obj; };
-  shell.add(flat(onWall(makeWindow(1.0, 0.95), 'back', -h + 2.05, h), 'back'));
-  const shelfN = 3;
-  const shelf = onWall(makeShelf(shelfN), 'left', h - 0.95 - (shelfN * 0.42) / 2, h);
-  shell.add(shelf);
   shell.add(solid(tagged(onWall(makeTV(), 'right', -h + 1.25, h), { type: 'spot', id: 'games' })));
-  const giftStack = tagged(makeGiftStack(), { type: 'spot', id: 'shop' });
-  giftStack.position.set(h - 0.6, 0, h - 0.6);
-  giftStack.rotation.y = -Math.PI * 0.75;
-  shell.add(solid(giftStack));
-  const plant = makePlant();
-  plant.position.set(-h + 0.4, 0, h - 0.4);
-  shell.add(solid(plant));
-  const table = makeTable();
-  table.position.set(0, 0, 0.1);
-  shell.add(table);
-  blockers.push(new Box3(new Vector3(-0.45, 0, -0.35), new Vector3(0.45, 0.5, 0.55)));
-  const poster = flat(onWall(makePoster(), 'front', -0.2, h), 'front');
-  shell.add(poster);
 
   // Doors to the spaces you can add later. Each goes on its own wall.
   const doorSpots = { living: ['left', -h + 0.9], kitchen: ['right', h - 2.15], balcony: ['back', h - 0.9] };
@@ -410,10 +254,9 @@ export function mount(stage, opts) {
     shell.add(door);
   }
 
-  // Things hidden in the dollhouse view so you can see in
   // Things hidden in the dollhouse view so you can see in. Walls (and what hangs on them) hide when the
   // camera is on their side of the room, so you can turn the room all the way round.
-  const dollhouseHide = [ceiling, lamp];
+  const dollhouseHide = [ceiling];
   const OUT = { back: [0, -1], front: [0, 1], left: [-1, 0], right: [1, 0] };
   function cutaway() {
     for (const [wall, list] of Object.entries(wallStuff)) {
@@ -423,15 +266,6 @@ export function mount(stage, opts) {
     }
   }
 
-  // Shelf slots: 2 planks × shelfN spots, in world space
-  const shelfSlots = [];
-  shelf.updateMatrixWorld(true);
-  [1.07, 1.57].forEach((y) => {
-    for (let i = 0; i < shelfN; i++) {
-      const local = new Vector3((i - (shelfN - 1) / 2) * 0.42, y, 0.15);
-      shelfSlots.push(shelf.localToWorld(local));
-    }
-  });
 
   // ---------- Studio bunny who lives here ----------
   const pal = makeBunny();
@@ -457,16 +291,8 @@ export function mount(stage, opts) {
     return { x: 0.6, z: 1 };
   }
   function placeAt(g, spot) {
-    if (spot.s != null && shelfSlots[spot.s]) {
-      g.position.copy(shelfSlots[spot.s]);
-      g.scale.setScalar(0.8);
-      g.userData.base.visible = true;
-    } else {
-      g.position.set(clampX(spot.x), 0, clampX(spot.z));
-      g.scale.setScalar(1);
-    }
+    g.position.set(clampX(spot.x), 0, clampX(spot.z));
   }
-  function usedShelf() { return new Set(Object.values(layout).filter((s) => s && s.s != null).map((s) => s.s)); }
   function addItem(item, spot) {
     const g = makeStandee(item);
     items3d.set(item.key, g);
@@ -477,10 +303,9 @@ export function mount(stage, opts) {
   items.forEach((item, i) => {
     let spot = layout[item.key];
     if (spot && spot.away) return;
-    if (!spot) {
-      const used = usedShelf();
-      const free = shelfSlots.findIndex((_, n) => !used.has(n));
-      spot = item.kind === 'gift' && free >= 0 ? { s: free } : freeFloorSpot(i * 3);
+    if (!spot || spot.x == null) {
+      // New things (and things that sat on the old wall shelf) get a free spot on the floor
+      spot = freeFloorSpot(i * 3);
       layout[item.key] = spot;
       changed = true;
     }
@@ -527,7 +352,7 @@ export function mount(stage, opts) {
     return new Quaternion().setFromEuler(new Euler(me.pitch, me.yaw, 0, 'YXZ'));
   }
   function walkCamera() {
-    const bob = me.target && !reduceMotion ? Math.sin(me.walkT * 9) * 0.015 : 0;
+    const bob = (me.target || gesture?.walking) && !reduceMotion ? Math.sin(me.walkT * 9) * 0.015 : 0;
     return { pos: new Vector3(me.pos.x, EYE + bob, me.pos.z), quat: eyeQuat() };
   }
   const orbit = { az: 0, el: 0.87, zoom: 1 }; // Arrange camera: turn with a drag, zoom with a pinch
@@ -601,7 +426,7 @@ export function mount(stage, opts) {
       gesture = { kind: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), fov: camera.fov, zoom: orbit.zoom };
       return;
     }
-    gesture = { kind: 'tap', moved: 0 };
+    gesture = { kind: 'tap', moved: 0, at: performance.now() };
     if (mode === 'arrange') {
       const hit = hitAt(e.clientX, e.clientY);
       if (hit && hit.pick.type === 'item') gesture = { kind: 'drag', key: hit.pick.key, moved: 0 };
@@ -621,12 +446,12 @@ export function mount(stage, opts) {
       return;
     }
     gesture.moved += Math.abs(dx) + Math.abs(dy);
+    if (gesture.walking) return;
     if (gesture.kind === 'drag') {
       const fp = floorPoint(e.clientX, e.clientY);
       const g = items3d.get(gesture.key);
       if (fp && g && gesture.moved > 4) {
         g.position.set(clampX(fp.x), 0, clampX(fp.z));
-        g.scale.setScalar(1);
         layout[gesture.key] = { x: +g.position.x.toFixed(2), z: +g.position.z.toFixed(2) };
         select(gesture.key);
       }
@@ -659,7 +484,7 @@ export function mount(stage, opts) {
       if (g.moved > 4) { onLayout?.(layout); onPick?.({ type: 'item', key: g.key, moved: true }); } else { select(g.key); onPick?.({ type: 'item', key: g.key }); }
       return;
     }
-    if (g.kind !== 'tap' || g.moved > 8) return;
+    if (g.walking || g.kind !== 'tap' || g.moved > 8) return;
     const hit = hitAt(e.clientX, e.clientY);
     if (mode === 'arrange') { select(null); onPick?.(null); return; }
     if (!hit) return;
@@ -691,6 +516,22 @@ export function mount(stage, opts) {
   };
   window.addEventListener('keydown', onKey);
   window.addEventListener('keyup', onKey);
+  // While looking by tilting: touch and hold the screen to walk forward, let go to stop
+  function holdWalk(dt, now) {
+    const g = gesture;
+    if (!g || g.kind !== 'tap' || mode !== 'walk' || !(tilt && tilt.ready) || pointers.size !== 1) return;
+    if (!g.walking && (now - g.at < 280 || g.moved > 12)) return;
+    g.walking = true;
+    const dir = new Vector3(0, 0, -1).applyQuaternion(eyeQuat());
+    dir.y = 0;
+    if (dir.lengthSq() < 0.01) return;
+    dir.normalize();
+    const next = me.pos.clone().addScaledVector(dir, dt * 1.3);
+    next.x = MathUtils.clamp(next.x, -h + BODY_R, h - BODY_R);
+    next.z = MathUtils.clamp(next.z, -h + BODY_R, h - BODY_R);
+    if (!insideBlocker(next.x, next.z, BODY_R)) { me.pos.copy(next); me.walkT += dt; }
+    me.target = null; marker.visible = false;
+  }
   function keyWalk(dt) {
     if (!keys.size || mode !== 'walk') return;
     const turn = (keys.has('arrowleft') || keys.has('a') ? 1 : 0) - (keys.has('arrowright') || keys.has('d') ? 1 : 0);
@@ -758,6 +599,7 @@ export function mount(stage, opts) {
     const t = now / 1000;
     step(dt);
     keyWalk(dt);
+    holdWalk(dt, now);
 
     // Camera
     const goal = mode === 'walk' ? walkCamera() : dollhouseCamera();
@@ -778,7 +620,6 @@ export function mount(stage, opts) {
       u.card.rotation.y = Math.atan2(camera.position.x - g.position.x, camera.position.z - g.position.z);
       if (u.isPet && !reduceMotion) u.card.position.y = Math.abs(Math.sin(t * 2.2 + u.phase)) * 0.05;
     }
-    scene.traverse((o) => { if (o.name === 'face-player') o.parent && (o.rotation.y = Math.atan2(camera.position.x - o.parent.position.x, camera.position.z - o.parent.position.z) - o.parent.rotation.y); });
 
     // The bunny: hops over to keep you company, then looks up at you
     const toMe = new Vector3(me.pos.x - bunny.position.x, 0, me.pos.z - bunny.position.z);
@@ -847,16 +688,6 @@ export function mount(stage, opts) {
       if (selected === key) selected = null;
       layout[key] = { away: true };
       onLayout?.(layout);
-    },
-    toShelf(key) {
-      const used = usedShelf();
-      const free = shelfSlots.findIndex((_, n) => !used.has(n));
-      const g = items3d.get(key);
-      if (free < 0 || !g) return false;
-      layout[key] = { s: free };
-      placeAt(g, layout[key]);
-      onLayout?.(layout);
-      return true;
     },
     destroy() {
       visible = false;
