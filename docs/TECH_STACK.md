@@ -19,7 +19,7 @@ That has been right for shipping ten games in a day. It starts to pinch on three
 | Build | **Vite**, plain JavaScript, no UI framework | hand-bumped `?v=` tags; Next.js, React |
 | Routes | **Path routes** (`/play/tarot/...`), old `#/` links redirect | hash routes |
 | Share previews | **Worker renders an Open Graph image per result** | one static preview for everything |
-| Database and sign-in | **Supabase**, see [DATABASE_PLAN.md](DATABASE_PLAN.md) | |
+| Database and sign-in | **Cloudflare D1 + Better Auth** in the same Worker, see [DATABASE_PLAN.md](DATABASE_PLAN.md) | Supabase |
 | 3D | **Three.js**, room models as glTF from Blender, compressed | React Three Fiber, Babylon.js |
 | Files (3D models, share images, uploads) | **Cloudflare R2** (no download fees) | storing models in the repo |
 | Bot and abuse check | **Cloudflare Turnstile** on sign-in, berry claims, gift sends | reCAPTCHA |
@@ -50,15 +50,15 @@ Why move: a static host can't answer `/play/tarot/star-moon-sun` with a preview 
 - For share paths, the Worker adds Open Graph tags and an image of that result (lantern, cake, tarot reading, bestie score), so a link pasted into LINE, Instagram DMs or X shows the actual card. Images are rendered at the edge with an SVG-to-PNG library and cached.
 - This is the single biggest growth lever in the stack: the goal measures success by shares.
 
-### Database and sign-in: the one place Cloudflare isn't clearly best
+### Database and sign-in: Cloudflare D1
 
-Cloudflare's database is **D1** (SQLite). It is cheap and fast, but Cloudflare has no built-in sign-in and D1 has no row-level security, so with D1 we would run our own auth library (such as Better Auth) in the Worker and check every query's owner by hand. **Supabase** gives Google and email-link sign-in plus Postgres row-level security out of the box, and its free plan (50,000 monthly users, 500 MB) comfortably covers 10k users. So for sign-in and player data Supabase is the better tool even with a Cloudflare-first rule; everything else stays on Cloudflare. If pnw would rather keep it all on one bill, D1 plus Better Auth works too, at the cost of more code to own. The final call is in DATABASE_PLAN.md.
+Everything is on Cloudflare, database included. The database is **D1** (SQLite) with **Better Auth** running in the same Worker for sign-in (anonymous guest first, then Google or an email link sent through Cloudflare Email Service). Supabase was the other option: it has sign-in and Postgres row-level security built in. But every berry and gift write goes through the Worker anyway, so row-level security would add little, and D1 keeps one vendor, one bill and a database that never pauses. Full details in DATABASE_PLAN.md.
 
-Owned by [DATABASE_PLAN.md](DATABASE_PLAN.md) (Supabase: Postgres, Google and email-link sign-in, row-level security). How it connects to this stack:
+Owned by [DATABASE_PLAN.md](DATABASE_PLAN.md). How it connects to this stack:
 
-- The browser talks to Supabase directly with the public anon key for normal reads and writes, under row-level security.
-- Anything that must not be trusted to the browser goes through a Worker holding the Supabase service key: awarding berries within the daily limits, redeeming a gift code once, and recording a purchase from the payment webhook.
-- The Worker and Supabase keys live in Cloudflare secrets, never in the repo.
+- The API lives at `/api/*` in the same Worker that serves the static files, with D1 as a binding. The browser never talks to the database directly.
+- The Worker checks the signed-in player on every call and does all writes: awarding berries within the daily limits, redeeming a gift code once, and recording a purchase from the payment webhook.
+- Secrets (auth secret, Google client secret, Stripe keys) live in Cloudflare secrets, never in the repo. This is why the hosting move comes first: the API can't run on GitHub Pages.
 
 ### 3D
 
@@ -73,7 +73,7 @@ Owned by [DATABASE_PLAN.md](DATABASE_PLAN.md) (Supabase: Postgres, Google and em
 Only once people return on their own (see GOAL.md). In order:
 
 1. **Tip button** linking to a Ko-fi or Stripe Payment Link. No code, no database change.
-2. **Paid seasonal item packs** with **Stripe Checkout**: a Worker creates the checkout session, Stripe's webhook hits a Worker that records the purchase in Supabase and unlocks the items on the account. Stripe works in Thailand and supports PromptPay and cards ([Stripe PromptPay](https://docs.stripe.com/payments/promptpay)).
+2. **Paid seasonal item packs** with **Stripe Checkout**: a Worker creates the checkout session, Stripe's webhook hits a Worker that records the purchase in D1 and unlocks the items on the account. Stripe works in Thailand and supports PromptPay and cards ([Stripe PromptPay](https://docs.stripe.com/payments/promptpay)).
 3. If selling to buyers in many countries makes sales tax work heavy, switch the checkout to a merchant of record (Paddle, Lemon Squeezy) that files the tax for you, at a higher fee.
 
 Purchases need accounts, so this step comes after the database plan's sign-in.
@@ -94,25 +94,22 @@ Rough load at the goal: 10,000 people who have ever played, maybe 500 to 1,500 o
 | KV | 100,000 reads a day | small |
 | Turnstile | free | |
 | Web Analytics | free | |
-| Supabase | 50,000 monthly users, 500 MB | 10,000 users, a few MB each at most |
+| D1 | 5 GB, 5 million rows read and 100,000 rows written a day | well under 1 GB, a few thousand writes a day |
 
 ## Cost
 
 | Stage | Cost |
 |---|---|
-| Up to the 10k goal | **$0 a month** |
+| Up to the 10k goal | **$0 a month** on the free plans |
 | Optional custom domain | about $10 a year |
-| Well past the goal (over 100k Worker requests a day, or a viral spike) | $5 a month Cloudflare Workers Paid |
-| If Supabase free limits are hit, or to avoid its pause after 7 idle days | $25 a month Supabase Pro |
+| Once sign-in launches (recommended headroom for CPU time, requests and viral spikes) | $5 a month Workers Paid |
 | Payments | Stripe fees per sale only |
-
-A note on the Supabase free plan: a project with no activity for a week gets paused. A live site with daily players never idles, so this only matters before launch.
 
 ## Order of work
 
 1. Vite build and Cloudflare Workers hosting, same site, same hash routes. Keep GitHub Pages live until the new URL is checked.
 2. Path routes with hash redirects, then Open Graph share images for the most shared games.
-3. Supabase sign-in and data, per [DATABASE_PLAN.md](DATABASE_PLAN.md), with the berry and gift endpoints in the Worker.
+3. Sign-in and player data on D1, per [DATABASE_PLAN.md](DATABASE_PLAN.md), with the berry and gift endpoints in the Worker.
 4. The 3D room with glTF items.
 5. Tip button, then paid packs.
 
