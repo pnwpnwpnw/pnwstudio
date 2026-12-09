@@ -7,6 +7,7 @@
 //   #/games[/<group>]   Mini games: every short game, filterable (minigames.js)
 //   #/room              My room: stand inside your 3D room (myroom.js, 3d/room.js). Phones open here.
 //   #/mystudio          My studio: berries, gift shop, gift box (mystudio.js)
+//   #/berries           Get berries: berry packs, a mock-up with no payment (berries.js)
 //   #/shop, #/opengift/<code>, #/quiz[/<result>]   views from shop.js and quiz.js (window.VIEWS)
 
 const PAGES = {
@@ -135,7 +136,7 @@ function setTab(page) {
   const tab = page === 'room' ? 'room'
     : ['games', 'quiz', 'play'].includes(page) ? 'games'
     : page === 'shop' || page === 'opengift' || page === 'decor' ? 'shop'
-    : page === 'mystudio' ? 'mystudio'
+    : page === 'mystudio' || page === 'berries' ? 'mystudio'
     : PAGES[page] ? '' : 'home';
   document.querySelectorAll('[data-tab]').forEach((a) => {
     const on = a.dataset.tab === tab;
@@ -155,7 +156,7 @@ function route() {
     homeView.hidden = true;
     subView.hidden = false;
     view.mount(subView, [tab, ...rest].filter(Boolean));
-    setNav(page === 'games' || page === 'quiz' ? 'games' : page === 'mystudio' || page === 'shop' ? 'mystudio' : page === 'room' || page === 'decor' ? 'room' : '');
+    setNav(page === 'games' || page === 'quiz' ? 'games' : page === 'mystudio' || page === 'shop' || page === 'berries' ? 'mystudio' : page === 'room' || page === 'decor' ? 'room' : '');
     document.title = `${view.title} · Cute Studio`;
     window.scrollTo(0, 0);
   } else if (game) {
