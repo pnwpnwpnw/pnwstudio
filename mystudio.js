@@ -14,6 +14,7 @@
     { title: 'Bestie test', text: 'Answer eight questions, send the link to a friend, and get your bestie score card.', href: '#/play/bestie', art: 'bouquet', earn: '+10 berries per friend', cta: 'Play' },
     { title: 'Cake for a friend', text: 'Stack and frost a tiny cake, then send it as a birthday link.', href: '#/play/cake', art: 'cake', earn: '+15 berries for your first cake each day', cta: 'Bake' },
     { title: 'Wish lantern', text: 'Decorate a paper lantern, write a wish, and watch it float up with the other wishes.', href: '#/play/wishlantern', art: 'lamp', earn: '+10 berries the first time', cta: 'Make a wish' },
+    { title: 'Pet name generator', text: 'Spin the reels for a name, hatch a little pet, and let it move into your studio.', href: '#/play/petname', art: 'cocoa', earn: '+10 berries for your first pet each day', cta: 'Spin' },
   ];
 
   function mount(root) {
