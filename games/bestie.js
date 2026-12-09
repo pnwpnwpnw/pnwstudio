@@ -7,22 +7,23 @@
 (() => {
   // ---- Edit the questions here (keep exactly 4 answers each) ----
   const QUESTIONS = [
-    { q: 'Your perfect Saturday', a: [['🛋️', 'Cozy at home'], ['☕', 'Café hopping'], ['🎡', 'A big day out'], ['🛍️', 'Shopping']] },
-    { q: 'Midnight snack', a: [['🍜', 'Noodles'], ['🍓', 'Fruit'], ['🍫', 'Chocolate'], ['🧋', 'Bubble tea']] },
-    { q: 'How you text', a: [['💌', 'Long messages'], ['🤪', 'Only stickers'], ['🎙️', 'Voice notes'], ['👌', 'One word']] },
-    { q: 'Pick a pet', a: [['🐰', 'Bunny'], ['🐱', 'Cat'], ['🐶', 'Dog'], ['🐹', 'Hamster']] },
-    { q: 'On a trip you are', a: [['🗺️', 'The planner'], ['📸', 'The photographer'], ['🍡', 'The snack finder'], ['😴', 'The napper']] },
-    { q: 'Favourite weather', a: [['☀️', 'Sunny'], ['🌧️', 'Rainy'], ['❄️', 'Chilly'], ['🌸', 'Spring breeze']] },
-    { q: 'Bedtime', a: [['🌙', 'Before 11'], ['🦉', 'After 1 am'], ['🎲', 'It depends'], ['🫠', 'What is sleep']] },
-    { q: 'When you feel sad', a: [['🤗', 'A big hug'], ['🍰', 'Something sweet'], ['🎧', 'Music alone'], ['💬', 'Talk it out']] },
+    { q: 'Your ideal Saturday', a: ['Staying in', 'Café hopping', 'A long day out', 'Shopping'] },
+    { q: 'Midnight snack', a: ['Instant noodles', 'Fruit', 'Chocolate', 'Bubble tea'] },
+    { q: 'How you text', a: ['Long messages', 'Mostly stickers', 'Voice notes', 'One word'] },
+    { q: 'Pick a pet', a: ['Bunny', 'Cat', 'Dog', 'Hamster'] },
+    { q: 'On a trip, you are', a: ['The planner', 'The photographer', 'The one who finds snacks', 'The one who naps'] },
+    { q: 'Favourite weather', a: ['Sunny', 'Rainy', 'Cool and cloudy', 'A breezy spring day'] },
+    { q: 'Usual bedtime', a: ['Before 11', 'After 1 am', 'It changes', 'What is a bedtime'] },
+    { q: 'On a bad day, you want', a: ['A hug', 'Something sweet', 'Music, alone', 'To talk it through'] },
   ];
 
+  // Picked by how many answers match (out of 8)
   const TIERS = [
-    { min: 100, title: 'Same brain, two bodies', line: 'You answered everything the same. Are you sure you are two people?' },
-    { min: 80, title: 'Soul besties', line: 'You just get each other. Keep this one forever.' },
-    { min: 60, title: 'Cozy besties', line: 'Lots in common and just enough to talk about.' },
-    { min: 40, title: 'Opposites attract', line: 'Different in all the fun ways. You never get bored together.' },
-    { min: 0, title: 'Chaos duo', line: 'Nothing matches and somehow it works. That is real friendship.' },
+    { min: 8, title: 'Matched on everything', line: 'Eight out of eight. That almost never happens.' },
+    { min: 6, title: 'Close besties', line: 'You agree on nearly everything.' },
+    { min: 4, title: 'A good match', line: 'Plenty in common, and a few things to argue about.' },
+    { min: 2, title: 'Different, in a good way', line: 'You would plan very different Saturdays.' },
+    { min: 0, title: 'Opposites', line: 'Almost nothing matched. Now you know what to ask each other.' },
   ];
 
   const REWARD = 10;
@@ -45,8 +46,8 @@
   function score(a, b) {
     const same = a.answers.map((x, i) => x === b.answers[i]);
     const matches = same.filter(Boolean).length;
-    const pct = Math.round(20 + (80 * matches) / N);
-    return { pct, matches, same, tier: TIERS.find((t) => pct >= t.min) };
+    const pct = Math.round((100 * matches) / N);
+    return { pct, matches, same, tier: TIERS.find((t) => matches >= t.min) };
   }
 
   function linkFor(a, b) {
@@ -85,22 +86,22 @@
       .bestie-bar { height: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; }
       .bestie-bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width 300ms var(--ease); }
       .bestie-q { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; }
-      .bestie-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-      .bestie-opt { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px 14px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--card); font-size: 14px; font-weight: 500; transition: transform var(--fast) var(--ease), background-color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
-      .bestie-opt span { font-size: 34px; line-height: 40px; }
-      .bestie-opt:hover { background: #fdeef4; border-color: #f2b6cc; }
-      .bestie-opt:active { transform: scale(0.97); }
+      .bestie-opts { display: grid; gap: 8px; }
+      .bestie-opt { display: flex; align-items: center; min-height: 52px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card); font-size: 15px; font-weight: 500; text-align: left; transition: transform var(--fast) var(--ease), background-color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
+      @media (hover: hover) { .bestie-opt:hover { background: var(--raised); } }
+      .bestie-opt:active { transform: scale(0.99); }
       .bestie-opt[aria-pressed=true] { background: #fdeef4; border-color: var(--accent); }
       .bestie-count { font-size: 13px; color: var(--text-3); }
-      .bestie-card { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 16px; border: 1px solid var(--line); background: #fbe9f0; }
+      .bestie-card { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 16px; border: 1px solid var(--line); background: #f7f5fa; }
       .bestie-link { display: flex; gap: 8px; }
       .bestie-link input { flex: 1; min-width: 0; font-size: 13px !important; color: var(--text-2) !important; }
       .bestie-list { list-style: none; display: grid; gap: 6px; font-size: 14px; }
       .bestie-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 10px; background: var(--raised); }
       .bestie-list li.same { background: #fdeef4; }
-      .bestie-list b { font-weight: 500; }
+      .bestie-list b { font-weight: 500; text-align: right; }
+      .bestie-list li span { color: var(--text-2); }
       .bestie-earn { font-size: 14px; color: var(--accent); font-weight: 500; text-align: center; }
-      @media (max-width: 480px) { .bestie-q { font-size: 24px; } .bestie-opt span { font-size: 30px; } }
+      @media (max-width: 480px) { .bestie-q { font-size: 24px; } }
     `;
     document.head.appendChild(css);
   }
@@ -165,70 +166,65 @@
     const W = 1080, H = 1350;
     const serif = '"Playfair Display", Georgia, serif';
     const sans = 'Montserrat, system-ui, sans-serif';
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#fde3ec'); g.addColorStop(1, '#efe4fb');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-
-    // confetti hearts and dots, same every time for the same pair
-    let seed = [...a.code + b.code].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-    for (let i = 0; i < 26; i++) {
-      const x = rnd() * W, y = rnd() * 560 + 20, s = 8 + rnd() * 14;
-      ctx.fillStyle = ['#f7a8c6', '#c9b6f2', '#ffd98a', '#a9dcc8'][i % 4];
-      ctx.globalAlpha = 0.7;
-      if (i % 3) { heart(ctx, x, y, s); ctx.fill(); } else { ctx.beginPath(); ctx.arc(x, y, s / 2, 0, Math.PI * 2); ctx.fill(); }
-    }
-    ctx.globalAlpha = 1;
-
+    ctx.fillStyle = '#f7f5fa';
+    ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#8a5a74';
-    ctx.font = `600 30px ${sans}`;
-    ctx.fillText('BESTIE TEST', W / 2, 96);
+
+    ctx.fillStyle = '#6f6884';
+    ctx.font = `500 30px ${sans}`;
+    ctx.fillText('Bestie test', W / 2, 96);
 
     bunny(ctx, 300, 420, 1.15, false, '#f7a8c6');
-    bunny(ctx, 780, 420, 1.15, true, '#b9a6ef');
+    bunny(ctx, 780, 420, 1.15, true, '#c9bdf0');
 
-    // score heart between them
-    ctx.save();
-    ctx.shadowColor = 'rgba(194, 56, 111, 0.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
-    ctx.fillStyle = '#e0406e'; heart(ctx, W / 2, 470, 150); ctx.fill();
-    ctx.restore();
+    ctx.fillStyle = '#c2386f';
+    heart(ctx, W / 2, 470, 150); ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.font = `600 96px ${sans}`;
+    ctx.font = `600 92px ${sans}`;
     ctx.fillText(`${r.pct}%`, W / 2, 500);
 
-    // names
     ctx.fillStyle = '#221d33';
-    fitText(ctx, `${a.name} & ${b.name}`, 920, 64, 500, serif);
-    ctx.fillText(`${a.name} & ${b.name}`, W / 2, 760);
+    fitText(ctx, `${a.name} & ${b.name}`, 920, 68, 400, serif);
+    ctx.fillText(`${a.name} & ${b.name}`, W / 2, 770);
     ctx.fillStyle = '#c2386f';
-    ctx.font = `italic 500 52px ${serif}`;
-    ctx.fillText(r.tier.title, W / 2, 836);
+    ctx.font = `600 40px ${sans}`;
+    ctx.fillText(r.tier.title, W / 2, 840);
     ctx.fillStyle = '#59526b';
     ctx.font = `500 30px ${sans}`;
-    wrap(ctx, r.tier.line, W / 2, 900, 820, 42);
+    wrap(ctx, r.tier.line, W / 2, 898, 820, 42);
 
-    // what you share
-    const shared = QUESTIONS.map((q, i) => (r.same[i] ? q.a[a.answers[i]] : null)).filter(Boolean);
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.beginPath(); ctx.roundRect(90, 1010, 900, 220, 36); ctx.fill();
+    // The answers you share, as plain chips
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(90, 990, 900, 250, 32); ctx.fill();
     ctx.fillStyle = '#59526b';
-    ctx.font = `600 26px ${sans}`;
-    ctx.fillText(`YOU MATCHED ON ${r.matches} OF ${N}`, W / 2, 1066);
-    if (shared.length) {
-      ctx.font = `64px ${sans}`;
-      const icons = shared.map(([e]) => e);
-      const gap = Math.min(104, 820 / icons.length);
-      icons.forEach((e, i) => ctx.fillText(e, W / 2 + (i - (icons.length - 1) / 2) * gap, 1170));
-    } else {
-      ctx.font = `500 34px ${sans}`;
-      ctx.fillStyle = '#221d33';
-      ctx.fillText('Nothing. A perfect opposite pair', W / 2, 1160);
-    }
+    ctx.font = `500 28px ${sans}`;
+    ctx.fillText(`Matched on ${r.matches} of ${N}`, W / 2, 1046);
+    const shared = QUESTIONS.map((q, i) => (r.same[i] ? q.a[a.answers[i]] : null)).filter(Boolean);
+    if (!shared.length) shared.push('Nothing yet');
+    ctx.font = `500 28px ${sans}`;
+    const rows = [[]];
+    let rowW = 0;
+    shared.forEach((t) => {
+      const w = ctx.measureText(t).width + 44;
+      if (rowW + w > 820 && rows[rows.length - 1].length) { rows.push([]); rowW = 0; }
+      rows[rows.length - 1].push([t, w]); rowW += w + 12;
+    });
+    rows.slice(0, 3).forEach((row, ri) => {
+      const total = row.reduce((s, [, w]) => s + w, 0) + 12 * (row.length - 1);
+      let x = W / 2 - total / 2;
+      const y = 1078 + ri * 58;
+      row.forEach(([t, w]) => {
+        ctx.fillStyle = '#eeebf4';
+        ctx.beginPath(); ctx.roundRect(x, y, w, 46, 23); ctx.fill();
+        ctx.fillStyle = '#221d33';
+        ctx.fillText(t, x + w / 2, y + 33);
+        x += w + 12;
+      });
+    });
 
-    ctx.fillStyle = '#8a5a74';
+    ctx.fillStyle = '#6f6884';
     ctx.font = `500 26px ${sans}`;
-    ctx.fillText('pnw studio  ♡  try it with your bestie', W / 2, 1300);
+    ctx.fillText('pnw studio', W / 2, 1300);
   }
 
   function wrap(ctx, text, x, y, max, lh) {
@@ -307,7 +303,7 @@
          <span class="bestie-count">Question ${i + 1} of ${N}</span>
          <h2 class="bestie-q">${q.q}</h2>
          <div class="bestie-opts">
-           ${q.a.map(([e, t], n) => `<button class="bestie-opt" data-n="${n}" aria-pressed="${answers[i] === n}"><span aria-hidden="true">${e}</span>${t}</button>`).join('')}
+           ${q.a.map((t, n) => `<button class="bestie-opt" data-n="${n}" aria-pressed="${answers[i] === n}">${t}</button>`).join('')}
          </div>
          ${i ? '<button class="btn btn-secondary btn-sm" data-act="prev">Back</button>' : ''}`,
       );
@@ -345,7 +341,7 @@
       );
       root.querySelector('.bestie-link input').addEventListener('focus', (e) => e.target.select());
       root.querySelector('[data-act="share"]').addEventListener('click', (e) =>
-        shareOrCopy(url, `How well do we match? Take my bestie test 💕`, e.currentTarget));
+        shareOrCopy(url, `I answered 8 questions. Answer the same ones and see how well we match`, e.currentTarget));
       root.querySelector('[data-act="redo"]').addEventListener('click', () => {
         history.replaceState(null, '', location.pathname + '#/play/bestie');
         start(null);
@@ -368,7 +364,7 @@
       const url = linkFor(a.code, b.code);
       root.innerHTML = `
         <section class="game bestie">
-          ${head(`${esc(a.name)} and ${esc(b.name)} got ${r.pct}%`)}
+          ${head(`${esc(a.name)} and ${esc(b.name)} matched on ${r.matches} of ${N}`)}
           <div class="panel">
             <canvas class="bestie-card" width="1080" height="1350" role="img" aria-label="Bestie score card: ${esc(a.name)} and ${esc(b.name)}, ${r.pct} percent, ${esc(r.tier.title)}"></canvas>
             ${earned ? `<p class="bestie-earn">+${earned} berries</p>` : ''}
@@ -376,7 +372,7 @@
             <button class="btn btn-secondary btn-block" data-act="send">${iAmA ? 'Copy result link' : `Send the result to ${esc(other.name)}`}</button>
             <span class="tool-label">Answer by answer</span>
             <ul class="bestie-list">
-              ${QUESTIONS.map((q, i) => `<li class="${r.same[i] ? 'same' : ''}"><span>${q.q}</span><b>${r.same[i] ? `${q.a[a.answers[i]][0]} both` : `${q.a[a.answers[i]][0]} ${q.a[b.answers[i]][0]}`}</b></li>`).join('')}
+              ${QUESTIONS.map((q, i) => `<li class="${r.same[i] ? 'same' : ''}"><span>${q.q}</span><b>${r.same[i] ? `${q.a[a.answers[i]]}, both` : `${q.a[a.answers[i]]} / ${q.a[b.answers[i]]}`}</b></li>`).join('')}
             </ul>
             <a class="btn btn-secondary btn-block" href="${location.pathname}#/play/bestie" data-act="own">Make my own bestie link</a>
           </div>
@@ -399,7 +395,7 @@
         btn.textContent = 'Saved'; setTimeout(() => { btn.textContent = 'Save picture'; }, 1600);
       });
       root.querySelector('[data-act="send"]').addEventListener('click', (e) =>
-        shareOrCopy(url, `We got ${r.pct}% on the bestie test 💕`, e.currentTarget));
+        shareOrCopy(url, `We got ${r.pct}% on the bestie test`, e.currentTarget));
       // Leave the query string behind when starting fresh
       root.querySelector('[data-act="own"]').addEventListener('click', (e) => {
         e.preventDefault();
