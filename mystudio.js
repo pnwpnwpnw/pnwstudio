@@ -15,6 +15,7 @@
     { title: 'Cake for a friend', text: 'Stack and frost a tiny cake, then send it as a birthday link.', href: '#/play/cake', art: 'cake', earn: '+15 berries for your first cake each day', cta: 'Bake' },
     { title: 'Wish lantern', text: 'Decorate a paper lantern, write a wish, and watch it float up with the other wishes.', href: '#/play/wishlantern', art: 'lamp', earn: '+10 berries the first time', cta: 'Make a wish' },
     { title: 'Pet name generator', text: 'Spin the reels for a name, hatch a little pet, and let it move into your studio.', href: '#/play/petname', art: 'cocoa', earn: '+10 berries for your first pet each day', cta: 'Spin' },
+    { title: 'Tarot bunny draw', text: 'Pick three face-down cards for love, work and luck. Save the card or send the link.', href: '#/play/tarot', art: 'globe', earn: '+8 berries a day', cta: 'Draw cards' },
   ];
 
   function mount(root) {
