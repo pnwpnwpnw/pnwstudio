@@ -367,7 +367,7 @@
   }
 
   // ---------- Game ----------
-  function mount(root, { backHref = '#/mystudio', backLabel = 'My studio' } = {}) {
+  function mount(root, { backHref = '#/games', backLabel = 'Mini games' } = {}) {
     injectStyles();
     const code = location.hash.split('/')[3];
     const shared = code ? decode(code) : null;
@@ -712,6 +712,6 @@
   }
 
   window.GAMES = Object.assign(window.GAMES || {}, {
-    wishlantern: { title: 'Wish lantern', back: { href: '#/mystudio', label: 'My studio' }, mount },
+    wishlantern: { title: 'Wish lantern', back: { href: '#/games', label: 'Mini games' }, mount },
   });
 })();

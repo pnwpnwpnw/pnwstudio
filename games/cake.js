@@ -906,7 +906,7 @@
   }
 
   window.GAMES = Object.assign(window.GAMES || {}, {
-    cake: { title: 'Cake for a friend', back: { href: '#/mystudio', label: 'My studio' }, mount },
+    cake: { title: 'Cake for a friend', back: { href: '#/games', label: 'Mini games' }, mount },
   });
   window.VIEWS = Object.assign(window.VIEWS || {}, {
     cake: { title: 'A cake for you', mount: (root, rest) => mountOpen(root, rest[0]) },

@@ -723,6 +723,6 @@
   }
 
   window.GAMES = Object.assign(window.GAMES || {}, {
-    tarot: { title: 'Tarot bunny draw', back: { href: '#/mystudio', label: 'My studio' }, mount },
+    tarot: { title: 'Tarot bunny draw', back: { href: '#/games', label: 'Mini games' }, mount },
   });
 })();

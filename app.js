@@ -4,7 +4,8 @@
 //   #/about             home, scrolled to the footer
 //   #/relaxation[/tab]  #/gift[/tab]  #/festive[/tab]
 //   #/play/<game>       a playable game from games/*.js
-//   #/mystudio          My studio: berries, mini games, quiz, gift shop (mystudio.js)
+//   #/games[/<group>]   Mini games: every short game, filterable (minigames.js)
+//   #/mystudio          My studio: berries, gift shop, gift box (mystudio.js)
 //   #/shop, #/opengift/<code>, #/quiz[/<result>]   views from shop.js and quiz.js (window.VIEWS)
 
 const PAGES = {
@@ -138,14 +139,14 @@ function route() {
     homeView.hidden = true;
     subView.hidden = false;
     view.mount(subView, [tab, ...rest].filter(Boolean));
-    setNav(page === 'opengift' ? '' : 'mystudio');
+    setNav(page === 'games' || page === 'quiz' ? 'games' : page === 'mystudio' || page === 'shop' ? 'mystudio' : '');
     document.title = `${view.title} · pnw studio`;
     window.scrollTo(0, 0);
   } else if (game) {
     homeView.hidden = true;
     subView.hidden = false;
     game.mount(subView, { backHref: game.back.href, backLabel: game.back.label });
-    setNav(game.back.href === '#/mystudio' ? 'mystudio' : 'activities');
+    setNav(game.back.href === '#/games' ? 'games' : 'activities');
     document.title = `${game.title} · pnw studio`;
     window.scrollTo(0, 0);
   } else if (PAGES[page]) {

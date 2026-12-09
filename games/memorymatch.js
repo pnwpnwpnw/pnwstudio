@@ -762,6 +762,6 @@
   }
 
   window.GAMES = Object.assign(window.GAMES || {}, {
-    memorymatch: { title: 'Seasonal memory', back: { href: '#/mystudio', label: 'My studio' }, mount },
+    memorymatch: { title: 'Seasonal memory', back: { href: '#/games', label: 'Mini games' }, mount },
   });
 })();

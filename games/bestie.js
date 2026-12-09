@@ -249,7 +249,7 @@
   }
 
   // ---------- Game ----------
-  function mount(root, { backHref = '#/mystudio', backLabel = 'My studio' } = {}) {
+  function mount(root, { backHref = '#/games', backLabel = 'Mini games' } = {}) {
     addStyles();
     const params = new URLSearchParams(location.search);
     const store = load();
@@ -407,6 +407,6 @@
   }
 
   window.GAMES = Object.assign(window.GAMES || {}, {
-    bestie: { title: 'Bestie test', back: { href: '#/mystudio', label: 'My studio' }, mount },
+    bestie: { title: 'Bestie test', back: { href: '#/games', label: 'Mini games' }, mount },
   });
 })();

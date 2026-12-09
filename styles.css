@@ -649,6 +649,18 @@ a.studio-card:hover, a.studio-tile:hover { border-color: var(--line-strong); }
   .studio .wallet-actions { width: 100%; }
 }
 
+/* Mini games */
+.nav-links a { white-space: nowrap; }
+@media (max-width: 1080px) { .nav-cta { display: none; } }
+@media (min-width: 761px) and (max-width: 960px) { .nav-search { display: none !important; } .logo { white-space: nowrap; } }
+.minigames .tabs { margin-top: 32px; }
+.minigames .studio-grid { padding-bottom: 64px; }
+@media (max-width: 760px) {
+  .minigames .tabs { flex-wrap: nowrap; overflow-x: auto; margin: 24px -20px 0; padding: 16px 20px; scrollbar-width: none; }
+  .minigames .tabs::-webkit-scrollbar { display: none; }
+  .minigames .tab { flex: none; }
+}
+
 [hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
