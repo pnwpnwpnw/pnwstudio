@@ -218,6 +218,7 @@ const menuBtn = document.getElementById('menu-btn');
 const navLinks = document.getElementById('nav-links');
 function closeMenu() { navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
 menuBtn.addEventListener('click', () => {
+  window.ACCOUNT?.closeMenu?.();
   const open = navLinks.classList.toggle('open');
   menuBtn.setAttribute('aria-expanded', String(open));
 });

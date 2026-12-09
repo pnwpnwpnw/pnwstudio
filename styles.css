@@ -714,3 +714,97 @@ a.studio-card:hover, a.studio-tile:hover { border-color: var(--line-strong); }
   .steps { gap: 16px; font-size: 13px; }
   .oven { padding: 8px; }
 }
+
+/* ---------- Profile menu (account.js) ---------- */
+.account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color var(--fast) var(--ease);
+}
+.account-btn:hover, .account-btn[aria-expanded="true"] { background: var(--raised); }
+.account-btn .avatar { display: block; }
+.account-btn-name { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-menu {
+  position: absolute;
+  top: 64px;
+  right: 32px;
+  z-index: 45;
+  width: 340px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  animation: rise 200ms var(--ease) both;
+}
+.acct-head { display: flex; align-items: center; gap: 12px; }
+.acct-head .avatar { flex-shrink: 0; }
+.acct-head div { display: flex; flex-direction: column; min-width: 0; }
+.acct-head strong { font-family: var(--serif); font-weight: 500; font-size: 20px; line-height: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-head span { font-size: 13px; line-height: 18px; color: var(--text-3); }
+.acct-name { margin-top: 16px; }
+.acct-name label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.acct-name div { display: flex; gap: 8px; }
+.acct-name input, .acct-move textarea {
+  min-width: 0;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+.acct-name input { flex: 1; height: 36px; padding: 0 12px; }
+.acct-colors { display: flex; gap: 8px; margin-top: 12px; }
+.acct-colors button {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.acct-colors button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--text); }
+.acct-links { display: flex; flex-direction: column; margin: 16px -8px 0; padding-top: 8px; border-top: 1px solid var(--line); }
+.acct-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.acct-links a:hover { background: var(--raised); }
+.acct-links .muted { font-weight: 400; font-size: 13px; }
+.acct-berries { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.acct-move { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.acct-move h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
+.acct-move p { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--text-2); }
+.acct-move textarea { display: block; width: 100%; margin-top: 12px; padding: 8px 10px; resize: vertical; font-size: 12px; line-height: 16px; word-break: break-all; }
+.acct-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.acct-move .acct-confirm { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--text); }
+.acct-move .acct-note { margin-top: 10px; color: var(--text); }
+
+@media (max-width: 960px) { .account-btn-name { display: none; } .account-btn { padding: 0 3px; height: 40px; } }
+@media (max-width: 760px) {
+  .account-btn { height: 36px; padding: 0 1px; }
+  .account-btn .avatar { width: 32px; height: 32px; }
+  .account-menu { top: 64px; left: 20px; right: 20px; width: auto; max-height: calc(100vh - 80px); }
+}
+@media (min-width: 761px) { .nav-cta, .account-btn { margin-left: -28px; } }
+@media (max-width: 760px) {
+  .account-menu { position: fixed; top: 64px; max-height: calc(100dvh - 80px); overscroll-behavior: contain; }
+}
