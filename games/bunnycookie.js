@@ -657,6 +657,6 @@
   }
 
   window.GAMES = Object.assign(window.GAMES || {}, {
-    bunnycookie: { title: 'Bunny fortune cookie', back: { href: '#/mystudio', label: 'My studio' }, mount },
+    bunnycookie: { title: 'Bunny fortune cookie', back: { href: '#/games', label: 'Mini games' }, mount },
   });
 })();

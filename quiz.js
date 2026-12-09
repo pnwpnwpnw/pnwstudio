@@ -198,7 +198,7 @@
     function head(sub) {
       return `
         <div class="game-head">
-          <a class="back-link" href="#/mystudio">${ARROW_LEFT}My studio</a>
+          <a class="back-link" href="#/games">${ARROW_LEFT}Mini games</a>
           <h1>Which little gift are you?</h1>
           ${sub}
         </div>`;

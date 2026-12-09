@@ -721,6 +721,6 @@
   window.ROOM_UNLOCKED = unlocked;
 
   window.GAMES = Object.assign(window.GAMES || {}, {
-    roomquiz: { title: 'Which room are you?', back: { href: '#/mystudio', label: 'My studio' }, mount },
+    roomquiz: { title: 'Which room are you?', back: { href: '#/games', label: 'Mini games' }, mount },
   });
 })();

@@ -859,6 +859,6 @@
     SPECIES,
   };
   window.GAMES = Object.assign(window.GAMES || {}, {
-    petname: { title: 'Pet name generator', back: { href: '#/mystudio', label: 'My studio' }, mount },
+    petname: { title: 'Pet name generator', back: { href: '#/games', label: 'Mini games' }, mount },
   });
 })();

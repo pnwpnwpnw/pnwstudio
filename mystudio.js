@@ -1,24 +1,10 @@
 // My studio (#/mystudio): your own corner of the site.
-// Berries wallet, mini games that earn berries, the quiz, the gift shop and your gift box.
+// Berries wallet, a way into the mini games (minigames.js), the gift shop and your gift box.
 
 (() => {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const NAME_KEY = 'pnw.name';
   const ARROW = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>';
-
-  // Mini games on this page. art: a gift drawing from economy.js used as the card picture.
-  const GAMES = [
-    { title: 'Berry basket', text: 'Catch falling strawberries for 45 seconds. Every berry goes to your wallet.', href: '#/play/berrybasket', art: 'cake', earn: '1 berry per catch', cta: 'Play' },
-    { title: 'Bunny fortune cookie', text: 'Crack one cookie a day for a cute fortune, a lucky colour and a lucky number.', href: '#/play/bunnycookie', art: 'cocoa', earn: '+5 berries a day, more on a streak', cta: 'Crack today\'s cookie' },
-    { title: 'Which little gift are you?', text: 'Seven cozy questions and a result card to save and share.', href: '#/quiz', art: 'globe', earn: '+10 berries the first time', cta: 'Take the quiz' },
-    { title: 'Which room are you?', text: 'Six questions about home. Your answer unlocks a decoration for your room.', href: '#/play/roomquiz', art: 'plush', earn: '+10 berries and a room item', cta: 'Take the quiz' },
-    { title: 'Bestie test', text: 'Answer eight questions, send the link to a friend, and get your bestie score card.', href: '#/play/bestie', art: 'bouquet', earn: '+10 berries per friend', cta: 'Play' },
-    { title: 'Cake for a friend', text: 'Stack and frost a tiny cake, then send it as a birthday link.', href: '#/play/cake', art: 'cake', earn: '+15 berries for your first cake each day', cta: 'Bake' },
-    { title: 'Wish lantern', text: 'Decorate a paper lantern, write a wish, and watch it float up with the other wishes.', href: '#/play/wishlantern', art: 'lamp', earn: '+10 berries the first time', cta: 'Make a wish' },
-    { title: 'Pet name generator', text: 'Spin the reels for a name, hatch a little pet, and let it move into your studio.', href: '#/play/petname', art: 'cocoa', earn: '+10 berries for your first pet each day', cta: 'Spin' },
-    { title: 'Tarot bunny draw', text: 'Pick three face-down cards for love, work and luck. Save the card or send the link.', href: '#/play/tarot', art: 'globe', earn: '+8 berries a day', cta: 'Draw cards' },
-    { title: 'Seasonal memory', text: 'Find 8 pairs in Christmas, Loy Krathong or Songkran tiles, then send a friend your score to beat.', href: '#/play/memorymatch', art: 'globe', earn: '10 to 20 berries a round', cta: 'Play' },
-  ];
 
   function mount(root) {
     const W = window.WALLET;
@@ -32,6 +18,8 @@
       const boxIds = Object.keys(box);
       const boxCount = boxIds.reduce((a, id) => a + box[id], 0);
       const history = W.history().slice(0, 5);
+      const games = window.MINIGAMES || [];
+      const daily = games.filter((g) => g.group === 'daily');
       const cheapest = Math.min(...Object.values(G).map((g) => g.price));
 
       root.innerHTML = `
@@ -56,17 +44,23 @@
           </div>
 
           <h2 class="shop-title">Mini games</h2>
-          <div class="studio-grid">
-            ${GAMES.map((g) => `
-              <${g.soon ? 'div' : `a href="${g.href}"`} class="studio-card ${g.soon ? 'soon' : ''}">
-                <div class="gift-art"><canvas data-gift="${g.art}" width="240" height="240" aria-hidden="true"></canvas></div>
-                <div class="gift-body">
-                  <span class="item-meta">${g.soon ? 'Coming soon' : g.earn}</span>
-                  <h3>${g.title}</h3>
-                  <p>${g.text}</p>
-                  ${g.soon ? '' : `<span class="studio-cta">${g.cta}${ARROW}</span>`}
-                </div>
-              </${g.soon ? 'div' : 'a'}>`).join('')}
+          <div class="studio-row">
+            <a href="#/games" class="studio-tile">
+              <div class="studio-peek">${games.slice(0, 4).map((g) => `<canvas data-art="${g.art}" width="120" height="120" aria-hidden="true"></canvas>`).join('')}</div>
+              <div>
+                <h3>All mini games</h3>
+                <p>${games.length} short games. Every one earns berries.</p>
+              </div>
+              ${ARROW}
+            </a>
+            <a href="#/games/daily" class="studio-tile">
+              <div class="studio-peek">${daily.slice(0, 4).map((g) => `<canvas data-art="${g.art}" width="120" height="120" aria-hidden="true"></canvas>`).join('')}</div>
+              <div>
+                <h3>Once a day</h3>
+                <p>${daily.map((g) => esc(g.title)).join(' and ')}. New every day.</p>
+              </div>
+              ${ARROW}
+            </a>
           </div>
 
           <h2 class="shop-title">Gifts</h2>
@@ -108,6 +102,7 @@
         </section>
       `;
       root.querySelectorAll('canvas[data-gift]').forEach((c) => W.drawGift(c, c.dataset.gift));
+      if (window.MINIGAMES?.draw) root.querySelectorAll('canvas[data-art]').forEach(window.MINIGAMES.draw);
       root.querySelector('[data-act="daily"]')?.addEventListener('click', () => W.claimDaily());
       root.querySelector('[data-name]')?.addEventListener('submit', (e) => {
         e.preventDefault();
