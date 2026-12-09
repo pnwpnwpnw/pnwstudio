@@ -1065,3 +1065,28 @@ body.room-mode #sub-view { max-width: none; padding: 0; margin: 0; }
   /* Home: a shorter hero picture so the first games show sooner */
   .hero-img { aspect-ratio: 16 / 11; }
 }
+
+/* ---------- About (#/about, about.js) and footer links ---------- */
+.footer-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.footer-links a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+.footer-links a:hover { color: var(--text); }
+.about-tabs { margin-top: 32px; }
+.about-body { max-width: 40rem; padding-bottom: 32px; }
+.about-body section { scroll-margin-top: 16px; padding: 8px 0 32px; }
+.about-body section + section { border-top: 1px solid var(--line); padding-top: 32px; }
+.about-body h2 { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 36px; margin-bottom: 12px; }
+.about-body h3 { margin: 20px 0 4px; font-size: 16px; line-height: 24px; font-weight: 600; }
+.about-body p, .about-points li { font-size: 16px; line-height: 26px; color: var(--text-2); }
+.about-body p + p { margin-top: 12px; }
+.about-draft { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--raised); font-size: 14px !important; line-height: 20px !important; }
+.about-list { display: grid; gap: 8px; margin-top: 16px; }
+.about-list div { display: grid; grid-template-columns: 7rem 1fr; gap: 12px; font-size: 16px; line-height: 24px; }
+.about-list dt { color: var(--text); font-weight: 500; }
+.about-points { display: grid; gap: 8px; margin-top: 16px; padding-left: 20px; }
+@media (max-width: 760px) {
+  .footer-links a { display: inline-block; padding: 10px 0; }
+  .about-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 24px -20px 0; padding: 16px 20px; scrollbar-width: none; }
+  .about-tabs::-webkit-scrollbar { display: none; }
+  .about-tabs .tab { flex: none; }
+  .about-body h2 { font-size: 26px; line-height: 32px; }
+}

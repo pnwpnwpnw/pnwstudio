@@ -1,7 +1,7 @@
 // Cute Studio: hash routes for the inner pages.
 //   #/                  home
 //   #/activities        home, scrolled to the activity categories
-//   #/about             home, scrolled to the footer
+//   #/about[/<section>] About: story, contact, privacy, terms (about.js). Linked from the footer and profile menu.
 //   #/relaxation[/tab]  #/gift[/tab]  #/festive[/tab]
 //   #/play/<game>       a playable game from games/*.js
 //   #/games[/<group>]   Mini games: every short game, filterable (minigames.js)
@@ -76,7 +76,6 @@ const ARROW_LEFT = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><pa
 
 const homeView = document.getElementById('home-view');
 const subView = document.getElementById('sub-view');
-const footer = document.querySelector('.footer');
 
 const slot = (img, cls, alt = '') =>
   `<div class="img-slot ${cls}" style="--img: url('${img}')"${alt ? ` role="img" aria-label="${alt}"` : ''}></div>`;
@@ -149,6 +148,7 @@ function setTab(page) {
     : page === 'decor' ? 'room'
     : page === 'shop' || page === 'opengift' ? 'shop'
     : page === 'mystudio' || page === 'berries' ? 'mystudio'
+    : page === 'about' ? ''
     : PAGES[page] ? '' : 'home';
   document.querySelectorAll('[data-tab]').forEach((a) => {
     const on = a.dataset.tab === tab;
@@ -188,10 +188,9 @@ function route() {
   } else {
     homeView.hidden = false;
     subView.hidden = true;
-    setNav(page === 'activities' || page === 'about' ? page : 'home');
+    setNav(page === 'activities' ? page : 'home');
     document.title = 'Cute Studio · Cozy games, gifts and festival crafts';
-    const target = page === 'activities' ? document.getElementById('activities')
-      : page === 'about' ? footer : null;
+    const target = page === 'activities' ? document.getElementById('activities') : null;
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else window.scrollTo(0, 0);
   }
