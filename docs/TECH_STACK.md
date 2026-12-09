@@ -107,7 +107,7 @@ Rough load at the goal: 10,000 people who have ever played, maybe 500 to 1,500 o
 
 ## Order of work
 
-1. Vite build and Cloudflare Workers hosting, same site, same hash routes. Keep GitHub Pages live until the new URL is checked.
+1. Vite build and Cloudflare Workers hosting, done together with the database work (pnw's pick, Dec 9): same site, same hash routes. Keep GitHub Pages live until the new URL is checked.
 2. Path routes with hash redirects, then Open Graph share images for the most shared games.
 3. Sign-in and player data on D1, per [DATABASE_PLAN.md](DATABASE_PLAN.md), with the berry and gift endpoints in the Worker.
 4. The 3D room with glTF items.
@@ -115,5 +115,5 @@ Rough load at the goal: 10,000 people who have ever played, maybe 500 to 1,500 o
 
 ## Choices for pnw
 
-- **Move hosting to Cloudflare** (recommended, free), or stay on GitHub Pages until the database lands.
+- **Hosting move:** decided Dec 9. Stay on GitHub Pages for now and move to Cloudflare together with the database and sign-in work.
 - **At launch:** whether to buy a custom domain and turn on Workers Paid. Nothing is paid before then.
