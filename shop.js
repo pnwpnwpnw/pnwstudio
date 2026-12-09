@@ -30,14 +30,13 @@
       const bal = W.balance();
       const box = W.box();
       const owned = Object.keys(box);
-      const history = W.history().slice(0, 5);
 
       root.innerHTML = `
         <section class="game shop">
           <div class="game-head">
             <a class="back-link" href="#/mystudio">${ARROW_LEFT}My studio</a>
             <h1>Gift shop</h1>
-            <p class="shop-sub">Spend the berries you earn playing on little gifts, then send one to a friend as a link.</p>
+            <p class="shop-sub">Buy a gift with berries, then send it to someone as a link.</p>
           </div>
 
           <div class="wallet-bar">
@@ -94,7 +93,7 @@
           ${link ? `
             <div class="send-form panel link-ready">
               <h3>Your gift is wrapped</h3>
-              <p class="panel-text">Send this link. They'll open the box when they visit it.</p>
+              <p class="panel-text">Send this link. They open the box when they visit it.</p>
               <input class="link-box" readonly value="${esc(link)}" aria-label="Gift link" />
               <div class="tool-row">
                 <button class="btn btn-primary btn-sm" data-act="copy">Copy link</button>
@@ -102,11 +101,6 @@
               </div>
             </div>` : ''}
 
-          ${history.length ? `
-            <h2 class="shop-title">Recent berries</h2>
-            <ul class="ledger">
-              ${history.map((h) => `<li><span>${esc(h.why)}</span><span class="${h.n > 0 ? 'plus' : 'minus'}">${h.n > 0 ? '+' : '−'}${Math.abs(h.n)}</span></li>`).join('')}
-            </ul>` : ''}
         </section>
       `;
       fillCanvases(root);
@@ -195,8 +189,8 @@
       inside.appendChild(giftCanvas(gift.gift, 360));
       inside.insertAdjacentHTML('beforeend', `
         <h2 class="gift-name">${esc(g.label)}</h2>
-        ${gift.note ? `<p class="fortune-text gift-note">“${esc(gift.note)}”</p>` : ''}
-        <p class="panel-text">Want to send one back? Catch berries in the game, then pick a gift in the shop.</p>
+        ${gift.note ? `<p class="gift-note">“${esc(gift.note)}”</p>` : ''}
+        <p class="panel-text">Earn berries in a game to send one back.</p>
         <div class="tool-row">
           <a class="btn btn-primary btn-sm" href="#/play/berrybasket">Play Berry basket</a>
           <a class="btn btn-secondary btn-sm" href="#/shop">Gift shop</a>

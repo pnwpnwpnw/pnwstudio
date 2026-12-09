@@ -8,7 +8,7 @@
 
   // Mini games on this page. art: a gift drawing from economy.js used as the card picture.
   const GAMES = [
-    { title: 'Berry basket', text: 'Catch falling strawberries for 45 seconds. Every berry goes to your wallet.', href: '#/play/berrybasket', art: 'cake', earn: 'Up to ~60 berries a round', cta: 'Play' },
+    { title: 'Berry basket', text: 'Catch falling strawberries for 45 seconds. Every berry goes to your wallet.', href: '#/play/berrybasket', art: 'cake', earn: '1 berry per catch', cta: 'Play' },
     { title: 'Which little gift are you?', text: 'Seven cozy questions and a result card to save and share.', href: '#/quiz', art: 'globe', earn: '+10 berries the first time', cta: 'Take the quiz' },
     { title: 'Which room are you?', text: 'Six questions. Your result unlocks a decoration for your own room.', href: '#/play/roomquiz', art: 'plush', earn: '+10 berries and a room item', cta: 'Take the quiz' },
     { title: 'Bestie test', text: 'Answer eight questions, send the link to a friend, and get your bestie score card.', href: '#/play/bestie', art: 'bouquet', earn: '+10 berries per friend', cta: 'Play' },
@@ -33,7 +33,7 @@
         <section class="game studio">
           <div class="game-head">
             <h1>My studio</h1>
-            <p class="shop-sub">${name ? `Hi ${esc(name)}. ` : ''}Play mini games, earn berries, and spend them on little gifts for the people you love.</p>
+            <p class="shop-sub">${name ? `Hi ${esc(name)}. ` : ''}Play a game, earn berries, send someone a gift.</p>
           </div>
 
           <div class="wallet-bar">
