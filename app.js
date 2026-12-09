@@ -1,131 +1,128 @@
-// pnw studio mockup: hash routes for the inner pages.
+// pnw studio: hash routes for the inner pages.
 //   #/                  home
-//   #/activities        home, scrolled to the activity cards
+//   #/activities        home, scrolled to the activity categories
 //   #/about             home, scrolled to the footer
 //   #/relaxation[/tab]  #/gift[/tab]  #/festive[/tab]
 
 const PAGES = {
   relaxation: {
     title: 'Relaxation',
-    sub: 'Relax and unwind with<br>simple, cozy games',
-    back: { label: 'Back to Home', href: '#/' },
+    sub: 'Short, cozy games: cooking, baking and home decor',
+    back: { label: 'All activities', href: '#/activities' },
     banner: 'assets/banner-relaxation.png',
-    bannerEmoji: '😴🐱',
-    heading: 'Relaxation Games',
-    blurb: 'Play fun and easy games to relax your mind ♡',
+    bannerAlt: 'A bunny asleep on a blanket next to a cat',
+    heading: 'Games',
     tabs: [
       { id: 'cooking', label: 'Cooking' },
       { id: 'baking', label: 'Baking' },
-      { id: 'home', label: 'Home &amp; Decor' },
+      { id: 'home', label: 'Home and decor' },
     ],
     items: [
-      { tag: 'Game', tab: 'cooking', title: 'Cooking Game', text: 'Choose ingredients and<br>cook delicious dishes!', img: 'assets/game-cooking.png', emoji: '🍳' },
-      { tag: 'Game', tab: 'baking', title: 'Bakery Game', text: 'Create sweet treats<br>with your own style!', img: 'assets/game-bakery.png', emoji: '🎂' },
-      { tag: 'Game', tab: 'cooking', title: 'Som Tam Game', text: 'Mix, pound, and create<br>your perfect papaya salad!', img: 'assets/game-somtam.png', emoji: '🥗' },
-      { tag: 'Game', tab: 'home', title: 'Home Decor Game', text: 'Decorate and organize<br>your dream home!', img: 'assets/game-homedecor.png', emoji: '🛋️' },
+      { meta: 'Cooking', tab: 'cooking', title: 'Cooking game', text: 'Pick ingredients and cook a dish', img: 'assets/game-cooking.png' },
+      { meta: 'Baking', tab: 'baking', title: 'Bakery game', text: 'Bake and decorate sweet treats', img: 'assets/game-bakery.png' },
+      { meta: 'Cooking', tab: 'cooking', title: 'Som tam game', text: 'Pound your own papaya salad', img: 'assets/game-somtam.png' },
+      { meta: 'Home and decor', tab: 'home', title: 'Home decor game', text: 'Decorate and arrange a room', img: 'assets/game-homedecor.png' },
     ],
   },
   gift: {
     title: 'Gift',
-    sub: 'Special activities<br>create meaningful gifts',
-    back: { label: 'Back to Activities', href: '#/activities' },
+    sub: 'Make something to send someone',
+    back: { label: 'All activities', href: '#/activities' },
     banner: 'assets/banner-gift.png',
-    bannerEmoji: '🐰🎁',
-    heading: 'Gift Activities',
-    blurb: 'Enjoy creative gift-themed activities for someone special ♡',
+    bannerAlt: 'A bunny resting on pink gift boxes',
+    heading: 'Gift activities',
     tabs: [
       { id: 'photo', label: 'Photo' },
       { id: 'video', label: 'Video' },
       { id: 'gift', label: 'Gift' },
     ],
     items: [
-      { tag: 'Activity', tab: 'photo', title: 'Photo Booth', text: 'Customize your photobooth,<br>frames, and backgrounds!', img: 'assets/activity-photobooth.png', emoji: '📸' },
-      { tag: 'Activity', tab: 'video', title: 'Fog Mirror Video', text: 'Write a sweet message on a foggy mirror<br>and turn it into a special video!', img: 'assets/activity-fogmirror.png', emoji: '🪞' },
-      { tag: 'Activity', tab: 'gift', title: 'Unwrapped Gift', text: 'Open a surprise box<br>and see what\'s inside! ♡', img: 'assets/activity-unwrapped.png', emoji: '🎁' },
+      { meta: 'Photo', tab: 'photo', title: 'Photo booth', text: 'Choose frames and backgrounds for your photos', img: 'assets/activity-photobooth.png' },
+      { meta: 'Video', tab: 'video', title: 'Fog mirror video', text: 'Write a message on a foggy mirror and save it as a video', img: 'assets/activity-fogmirror.png' },
+      { meta: 'Gift', tab: 'gift', title: 'Unwrapped gift', text: 'Open a surprise box and see what is inside', img: 'assets/activity-unwrapped.png' },
     ],
   },
   festive: {
-    title: 'Festive<br>Activities',
-    sub: 'Seasonal fun for<br>special moments',
-    back: { label: 'Back to Activities', href: '#/activities' },
+    title: 'Festive activities',
+    sub: 'Christmas, Loy Krathong and Songkran',
+    back: { label: 'All activities', href: '#/activities' },
     banner: 'assets/banner-festive.png',
-    bannerEmoji: '🎄🐰',
-    heading: 'Featured Festive Activities',
-    blurb: 'Enjoy seasonal activities and create special memories ♡',
+    bannerAlt: 'A bunny next to a decorated Christmas tree',
+    heading: 'Festive activities',
     tabs: [
       { id: 'christmas', label: 'Christmas' },
       { id: 'loykrathong', label: 'Loy Krathong' },
       { id: 'songkran', label: 'Songkran' },
     ],
     items: [
-      { tag: 'Christmas', tab: 'christmas', title: 'Decorate<br>Christmas Tree', text: 'Make your perfect holiday tree!', img: 'assets/festive-tree.png', emoji: '🎄' },
-      { tag: 'Christmas', tab: 'christmas', title: 'Build a Snowman', text: 'Create your own cute snowman!', img: 'assets/festive-snowman.png', emoji: '⛄' },
-      { tag: 'Christmas', tab: 'christmas', title: 'Decorate<br>Gingerbread Cookies', text: 'Design and decorate your cookies!', img: 'assets/festive-gingerbread.png', emoji: '🍪' },
-      { tag: 'Loy Krathong', tab: 'loykrathong', title: 'Loy Krathong', text: 'Make and float your own krathong!', img: 'assets/festive-loykrathong.png', emoji: '🪷' },
-      { tag: 'Songkran', tab: 'songkran', title: 'Songkran Splash', text: 'Pour water for blessings and<br>splash your favorite characters!', img: 'assets/festive-songkran.png', emoji: '💦' },
+      { meta: 'Christmas', tab: 'christmas', title: 'Decorate a Christmas tree', text: 'Hang ornaments and lights on your tree', img: 'assets/festive-tree.png' },
+      { meta: 'Christmas', tab: 'christmas', title: 'Build a snowman', text: 'Stack, dress and name your snowman', img: 'assets/festive-snowman.png' },
+      { meta: 'Christmas', tab: 'christmas', title: 'Decorate gingerbread cookies', text: 'Ice and decorate a tray of cookies', img: 'assets/festive-gingerbread.png' },
+      { meta: 'Loy Krathong', tab: 'loykrathong', title: 'Loy Krathong', text: 'Make a krathong and float it', img: 'assets/festive-loykrathong.png' },
+      { meta: 'Songkran', tab: 'songkran', title: 'Songkran', text: 'Pour water for a blessing and splash the characters', img: 'assets/festive-songkran.png' },
     ],
   },
 };
+
+const ARROW_LEFT = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>';
 
 const homeView = document.getElementById('home-view');
 const subView = document.getElementById('sub-view');
 const footer = document.querySelector('.footer');
 
-function slot(img, emoji, cls = '') {
-  return `<div class="img-slot ${cls}" style="--img: url('${img}')"><span class="placeholder">${emoji}</span></div>`;
-}
+const slot = (img, cls, alt = '') =>
+  `<div class="img-slot ${cls}" style="--img: url('${img}')"${alt ? ` role="img" aria-label="${alt}"` : ''}></div>`;
 
 function renderPage(key, tab) {
   const p = PAGES[key];
   const active = p.tabs.some((t) => t.id === tab) ? tab : 'all';
   const items = active === 'all' ? p.items : p.items.filter((i) => i.tab === active);
+  const count = (id) => p.items.filter((i) => i.tab === id).length;
 
   subView.innerHTML = `
     <section class="banner">
       <div class="banner-text">
-        <a class="back-pill" href="${p.back.href}">← ${p.back.label}</a>
-        <h1 class="banner-title"><span class="sparkle-inline" aria-hidden="true">✦</span>${p.title}</h1>
-        <p class="banner-sub">${p.sub}</p>
+        <a class="back-link" href="${p.back.href}">${ARROW_LEFT}${p.back.label}</a>
+        <h1>${p.title}</h1>
+        <p>${p.sub}</p>
       </div>
-      ${slot(p.banner, p.bannerEmoji, 'banner-img')}
+      ${slot(p.banner, 'banner-img', p.bannerAlt)}
     </section>
 
-    <nav class="tabs" aria-label="${p.heading} filters">
-      <a href="#/activities" class="tab tab-white">Overview</a>
-      <a href="#/${key}" class="tab ${active === 'all' ? 'active' : ''}">All Activities</a>
-      ${p.tabs.map((t) => `<a href="#/${key}/${t.id}" class="tab ${active === t.id ? 'active' : ''}">${t.label}</a>`).join('')}
+    <nav class="tabs" aria-label="Filter ${p.heading.toLowerCase()}">
+      <a href="#/${key}" class="tab ${active === 'all' ? 'active' : ''}">All<span class="count">${p.items.length}</span></a>
+      ${p.tabs.map((t) => `<a href="#/${key}/${t.id}" class="tab ${active === t.id ? 'active' : ''}">${t.label}<span class="count">${count(t.id)}</span></a>`).join('')}
     </nav>
-
-    <div class="section-head">
-      <h2>${p.heading}</h2>
-      <p>${p.blurb}</p>
-    </div>
 
     <div class="grid">
       ${items.map((i, n) => `
         <article class="item">
-          <div class="item-media">
-            ${slot(i.img, i.emoji, 'item-img')}
-            <span class="item-tag">${i.tag}</span>
+          ${slot(i.img, 'item-img')}
+          <div class="item-body">
+            <span class="item-meta">${i.meta}</span>
+            <h3>${i.title}</h3>
+            <p>${i.text}</p>
+            <button class="btn btn-secondary btn-sm play" data-n="${n}">Play</button>
           </div>
-          <h3>${i.title}</h3>
-          <p>${i.text}</p>
-          <button class="play" data-n="${n}">Play Now →</button>
         </article>`).join('')}
     </div>
   `;
 
   subView.querySelectorAll('.play').forEach((btn) => {
-    const item = items[Number(btn.dataset.n)];
-    btn.addEventListener('click', () => openModal(item));
+    btn.addEventListener('click', () => openModal(items[Number(btn.dataset.n)]));
   });
 }
 
 function setNav(name) {
-  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === name));
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    const on = a.dataset.nav === name;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
 }
 
 function route() {
+  closeMenu();
   const [, page = '', tab] = location.hash.split('/');
 
   if (PAGES[page]) {
@@ -133,20 +130,22 @@ function route() {
     subView.hidden = false;
     renderPage(page, tab);
     setNav('activities');
+    document.title = `${PAGES[page].title} · pnw studio`;
     window.scrollTo(0, 0);
   } else {
     homeView.hidden = false;
     subView.hidden = true;
     setNav(page === 'activities' || page === 'about' ? page : 'home');
+    document.title = 'pnw studio · Cozy games, gifts and festival crafts';
     const target = page === 'activities' ? document.getElementById('activities')
       : page === 'about' ? footer : null;
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else window.scrollTo(0, 0);
   }
   loadImages();
 }
 
-// Show a real image in each slot once it exists in /assets; otherwise keep the placeholder.
+// Show the real image in each slot once it exists in /assets; until then the slot stays a plain surface.
 function loadImages() {
   document.querySelectorAll('.img-slot:not([data-checked])').forEach((el) => {
     el.dataset.checked = '1';
@@ -158,19 +157,26 @@ function loadImages() {
   });
 }
 
-// "Play Now" is a mockup: show a friendly coming-soon popup.
+// "Play" is a mockup: a small coming-soon dialog.
 const modal = document.getElementById('modal');
 function openModal(item) {
-  document.getElementById('modal-emoji').textContent = item.emoji;
-  document.getElementById('modal-title').innerHTML = `${item.title.replace('<br>', ' ')}`;
-  document.getElementById('modal-text').textContent = 'Coming soon ♡ This activity is still being made. Check back soon!';
+  document.getElementById('modal-title').textContent = `${item.title}: coming soon`;
   modal.hidden = false;
   document.getElementById('modal-close').focus();
 }
 function closeModal() { modal.hidden = true; }
 document.getElementById('modal-close').addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); closeMenu(); } });
+
+// Mobile menu
+const menuBtn = document.getElementById('menu-btn');
+const navLinks = document.getElementById('nav-links');
+function closeMenu() { navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+menuBtn.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', String(open));
+});
 
 window.addEventListener('hashchange', route);
 route();

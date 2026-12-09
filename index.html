@@ -3,115 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>pnw studio · A little happiness for your day</title>
-  <meta name="description" content="A cozy space for fun games, creative activities, and seasonal delights." />
+  <title>pnw studio · Cozy games, gifts and festival crafts</title>
+  <meta name="description" content="Cook, bake, decorate a room, make a gift for someone, or celebrate Christmas, Loy Krathong and Songkran." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,600;1,700;1,800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="page">
-    <header class="nav">
-      <nav class="nav-links" aria-label="Main">
-        <a href="#/" data-nav="home">Home</a>
-        <a href="#/activities" data-nav="activities">Activities</a>
-        <a href="#/about" data-nav="about">About</a>
-      </nav>
+  <header class="nav">
+    <a href="#/" class="logo" aria-label="pnw studio, home">pnw studio<span class="heart" aria-hidden="true">♡</span></a>
 
-      <a href="#/" class="brand">
-        <span class="brand-name">pnw studio<span class="asterisk">*</span></span>
-        <span class="brand-tag">A little happiness<br />for your day</span>
+    <nav class="nav-links" id="nav-links" aria-label="Main">
+      <a href="#/" data-nav="home">Home</a>
+      <a href="#/activities" data-nav="activities">Activities</a>
+      <a href="#/about" data-nav="about">About</a>
+      <a href="#/activities" class="nav-search">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        Search
       </a>
+    </nav>
 
-      <div class="nav-actions">
-        <a href="#/activities" class="search">Search</a>
-        <a href="#/activities" class="btn btn-pink">Find Your Play</a>
+    <a href="#/activities" class="btn btn-primary btn-sm nav-cta">Browse activities</a>
+
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+  </header>
+
+  <main id="home-view">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Cozy games, gifts and festival crafts</h1>
+        <p>Cook, bake, decorate a room, make a gift for someone, or celebrate Christmas, Loy Krathong and Songkran.</p>
+        <a href="#/activities" class="btn btn-primary">
+          Browse activities
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
       </div>
-    </header>
+      <div class="img-slot hero-img" style="--img: url('assets/hero-bunny.png')" role="img" aria-label="A plush bunny in a blue beret hugging a strawberry"></div>
+    </section>
 
-    <main id="home-view">
-      <section class="hero">
-        <div class="hero-copy">
-          <h1 class="hero-title">
-            <span>Fun</span>
-            <span>Relax</span>
-            <span>Gift</span>
-            <span>Celebrate</span>
-          </h1>
-          <p class="hero-sub">A cozy space for fun games, creative activities, and seasonal delights.</p>
-          <a href="#/activities" class="btn btn-white">Explore Activities <span aria-hidden="true">↗</span></a>
-        </div>
-
-        <div class="hero-art">
-          <span class="blob blob-top" aria-hidden="true"></span>
-          <span class="sparkle sparkle-1" aria-hidden="true">✦</span>
-          <div class="img-slot hero-img" style="--img: url('assets/hero-bunny.png')" role="img" aria-label="Fluffy bunny in a blue beret hugging a strawberry">
-            <span class="placeholder">🐰🍓</span>
-          </div>
-        </div>
-
-        <aside class="new-activities" aria-labelledby="new-title">
-          <span class="blob blob-pink" aria-hidden="true"></span>
-          <h2 id="new-title">New<br />Activities</h2>
-          <div class="new-grid">
-            <a href="#/festive/christmas" class="new-item">
-              <div class="img-slot" style="--img: url('assets/new-gingerbread.png')"><span class="placeholder">🍪</span></div>
-              <span>Gingerbread<br />Decorating</span>
-            </a>
-            <a href="#/festive/loykrathong" class="new-item">
-              <div class="img-slot" style="--img: url('assets/new-loykrathong.png')"><span class="placeholder">🪷</span></div>
-              <span>Loy Krathong<br />Making</span>
-            </a>
-            <a href="#/gift/gift" class="new-item">
-              <div class="img-slot" style="--img: url('assets/new-gift.png')"><span class="placeholder">🎁</span></div>
-              <span>Unwrapped<br />Gift</span>
-            </a>
-          </div>
-        </aside>
-      </section>
-
-      <section class="cards" id="activities" aria-label="Activities">
-        <a href="#/relaxation" class="card card-lilac">
-          <div class="card-text">
-            <h3>Relaxation <span class="heart">♡</span></h3>
-            <p>Play simple and<br />feel good games</p>
-          </div>
-          <div class="img-slot card-img" style="--img: url('assets/card-relaxation.png')"><span class="placeholder">🎮</span></div>
-          <span class="arrow" aria-hidden="true">→</span>
+    <section class="new" aria-labelledby="new-title">
+      <h2 id="new-title" class="section-title">New this season</h2>
+      <div class="new-list">
+        <a href="#/festive/christmas" class="new-item">
+          <div class="img-slot" style="--img: url('assets/new-gingerbread.png')"></div>
+          <span>Gingerbread decorating</span>
         </a>
-        <a href="#/gift" class="card card-lilac">
-          <div class="card-text">
-            <h3>Gift <span class="heart">♡</span></h3>
-            <p>Create and share<br />special moments</p>
-          </div>
-          <div class="img-slot card-img" style="--img: url('assets/card-gift.png')"><span class="placeholder">🎁</span></div>
-          <span class="arrow" aria-hidden="true">→</span>
+        <a href="#/festive/loykrathong" class="new-item">
+          <div class="img-slot" style="--img: url('assets/new-loykrathong.png')"></div>
+          <span>Loy Krathong making</span>
         </a>
-        <a href="#/festive" class="card card-pink">
-          <div class="card-text">
-            <h3>Festive<br />Activities <span class="heart">♡</span></h3>
-            <p>Celebrate your favorite<br />seasons and traditions</p>
-          </div>
-          <div class="img-slot card-img" style="--img: url('assets/card-festive.png')"><span class="placeholder">🎄</span></div>
-          <span class="arrow" aria-hidden="true">→</span>
+        <a href="#/gift/gift" class="new-item">
+          <div class="img-slot" style="--img: url('assets/new-gift.png')"></div>
+          <span>Unwrapped gift</span>
         </a>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <main id="sub-view" hidden></main>
+    <section class="categories" id="activities" aria-labelledby="cat-title">
+      <h2 id="cat-title" class="section-title">Activities</h2>
+      <div class="cat-grid">
+        <a href="#/relaxation" class="cat">
+          <div class="img-slot cat-img" style="--img: url('assets/card-relaxation.png')"></div>
+          <div class="cat-text">
+            <h3>Relaxation</h3>
+            <p>Short games to unwind: cooking, baking and home decor</p>
+          </div>
+          <svg class="icon cat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+        <a href="#/gift" class="cat">
+          <div class="img-slot cat-img" style="--img: url('assets/card-gift.png')"></div>
+          <div class="cat-text">
+            <h3>Gift</h3>
+            <p>Make something to send someone: photos, a video or a surprise box</p>
+          </div>
+          <svg class="icon cat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+        <a href="#/festive" class="cat">
+          <div class="img-slot cat-img" style="--img: url('assets/card-festive.png')"></div>
+          <div class="cat-text">
+            <h3>Festive activities</h3>
+            <p>Christmas, Loy Krathong and Songkran</p>
+          </div>
+          <svg class="icon cat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+      </div>
+    </section>
+  </main>
 
-    <footer class="footer" id="about">
-      <p>“A little digital happiness for everyone.” ♡</p>
-      <p class="muted">© 2026 pnw studio</p>
-    </footer>
-  </div>
+  <main id="sub-view" hidden></main>
+
+  <footer class="footer" id="about">
+    <p>pnw studio<span class="heart" aria-hidden="true">♡</span> A little digital happiness for everyone</p>
+    <p class="muted">© 2026</p>
+  </footer>
+
   <div class="modal" id="modal" hidden>
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-emoji" id="modal-emoji">🐰</div>
-      <h3 id="modal-title">Coming soon ♡</h3>
-      <p id="modal-text">This activity is still being made. Check back soon!</p>
-      <button class="btn btn-pink-solid" id="modal-close">Okay!</button>
+      <h3 id="modal-title">Coming soon</h3>
+      <p>This activity isn't ready yet.</p>
+      <button class="btn btn-secondary btn-sm" id="modal-close">Close</button>
     </div>
   </div>
 
