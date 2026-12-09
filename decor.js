@@ -243,6 +243,7 @@
               ${W.canClaimDaily()
                 ? `<button class="btn btn-primary btn-sm" data-act="daily">Collect daily ${W.DAILY}</button>`
                 : '<a class="btn btn-secondary btn-sm" href="#/games">Play for more berries</a>'}
+              <a class="btn btn-secondary btn-sm" href="#/berries">Get berries</a>
               <a class="btn btn-secondary btn-sm" href="#/shop">Gift shop</a>
             </div>
           </div>

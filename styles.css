@@ -931,3 +931,47 @@ body.room-mode #sub-view { max-width: none; padding: 0; margin: 0; }
 .decor-done { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .studio-peek:not(:has(canvas)) { color: var(--text-3); }
 @media (max-width: 420px) { .room-chip { display: none; } .room-tools { margin-left: auto; } }
+
+/* Get berries (#/berries, berries.js): a mock-up of berry packs. No payment is taken. */
+.free-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; list-style: none; padding: 16px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.free-ways li { display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+.free-ways strong { font-size: 18px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.free-ways li:last-child { margin-left: auto; }
+.pack-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.pack-tag { align-self: flex-start; margin-bottom: 6px; padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; line-height: 18px; color: var(--text-2); }
+.pack-amount { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 6px 0 0 !important; flex: 0 !important; color: var(--text) !important; }
+.pack-amount .berry-icon { width: 18px; height: 18px; }
+.pack-amount strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.pack-bonus { font-size: 13px; color: var(--text-3); }
+.pack-card .price { font-size: 16px; }
+.pack-card .gift-art { aspect-ratio: auto; padding: 12px 0; }
+.pack-card .gift-art canvas { width: 150px; height: 150px; }
+.pack-rules { margin-top: 48px; max-width: 640px; gap: 12px; }
+.pack-rules h3 { font-size: 16px; line-height: 22px; font-weight: 500; }
+.pack-rules ul { display: flex; flex-direction: column; gap: 6px; padding-left: 18px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+
+.pay-sheet { z-index: 60; }
+.pay-sheet .modal-box { max-width: 380px; max-height: calc(100dvh - 48px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.pay-sheet .modal-box > p.pay-soon { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--raised); color: var(--text); }
+.pay-lines { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 20px; }
+.pay-lines div { display: flex; justify-content: space-between; gap: 12px; }
+.pay-lines dt { color: var(--text-2); }
+.pay-lines dd { font-variant-numeric: tabular-nums; }
+.pay-total { padding-top: 8px; border-top: 1px solid var(--line); font-weight: 600; }
+.pay-total dt { color: var(--text); }
+.pay-methods { margin: 0; padding: 0; border: 0; }
+.pay-methods .tab { border: 1px solid var(--line-strong); background: var(--card); }
+.pay-methods .tab.active { border-color: var(--accent); background: var(--accent); }
+.pay-slot { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border: 1px dashed var(--line-strong); border-radius: 12px; text-align: center; }
+.pay-slot p { margin: 0 !important; font-size: 13px !important; color: var(--text-3) !important; }
+.pay-qr { width: 96px; height: 96px; border-radius: 8px; background: repeating-conic-gradient(var(--raised) 0 25%, var(--card) 0 50%) 0 0 / 20px 20px; }
+.pay-card { align-items: stretch; text-align: left; }
+.pay-card label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.pay-card input { width: 100%; min-width: 0; font: inherit; font-size: 15px; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--text-3); }
+.pay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pay-row label { min-width: 0; }
+.pay-btn { width: 100%; }
+@media (max-width: 760px) {
+  .free-ways li:last-child { margin-left: 0; }
+  .pack-card .gift-art canvas { width: 112px; height: 112px; }
+}
