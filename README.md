@@ -1,8 +1,8 @@
-# pnw studio
+# Cute Studio
 
 *A little happiness for your day.* A cozy space for fun games, creative activities, and seasonal delights.
 
-Clickable mockup of the pnw studio website, built from the Canva design.
+Clickable mockup of the Cute Studio website, built from the Canva design.
 
 **Live:** https://pnwpnwpnw.github.io/pnwstudio/
 

@@ -1,4 +1,4 @@
-// pnw studio: hash routes for the inner pages.
+// Cute Studio: hash routes for the inner pages.
 //   #/                  home
 //   #/activities        home, scrolled to the activity categories
 //   #/about             home, scrolled to the footer
@@ -156,27 +156,27 @@ function route() {
     subView.hidden = false;
     view.mount(subView, [tab, ...rest].filter(Boolean));
     setNav(page === 'games' || page === 'quiz' ? 'games' : page === 'mystudio' || page === 'shop' ? 'mystudio' : page === 'room' || page === 'decor' ? 'room' : '');
-    document.title = `${view.title} · pnw studio`;
+    document.title = `${view.title} · Cute Studio`;
     window.scrollTo(0, 0);
   } else if (game) {
     homeView.hidden = true;
     subView.hidden = false;
     game.mount(subView, { backHref: game.back.href, backLabel: game.back.label });
     setNav(game.back.href === '#/games' ? 'games' : 'activities');
-    document.title = `${game.title} · pnw studio`;
+    document.title = `${game.title} · Cute Studio`;
     window.scrollTo(0, 0);
   } else if (PAGES[page]) {
     homeView.hidden = true;
     subView.hidden = false;
     renderPage(page, tab);
     setNav('activities');
-    document.title = `${PAGES[page].title} · pnw studio`;
+    document.title = `${PAGES[page].title} · Cute Studio`;
     window.scrollTo(0, 0);
   } else {
     homeView.hidden = false;
     subView.hidden = true;
     setNav(page === 'activities' || page === 'about' ? page : 'home');
-    document.title = 'pnw studio · Cozy games, gifts and festival crafts';
+    document.title = 'Cute Studio · Cozy games, gifts and festival crafts';
     const target = page === 'activities' ? document.getElementById('activities')
       : page === 'about' ? footer : null;
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });

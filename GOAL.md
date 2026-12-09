@@ -1,4 +1,4 @@
-# pnw studio: goal
+# Cute Studio: goal
 
 *A little happiness for your day.*
 

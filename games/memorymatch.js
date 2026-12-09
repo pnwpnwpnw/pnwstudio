@@ -441,7 +441,7 @@
     c.strokeStyle = 'rgba(34,29,51,0.1)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(CW / 2, 560); c.lineTo(CW / 2, 620); c.stroke();
 
     c.fillStyle = '#c2386f'; c.font = '500 18px Montserrat, system-ui, sans-serif';
-    c.fillText('Beat my score at pnw studio', CW / 2, 682);
+    c.fillText('Beat my score at Cute Studio', CW / 2, 682);
   }
 
   // ---------- Styles (kept with the game so it ships as one file) ----------

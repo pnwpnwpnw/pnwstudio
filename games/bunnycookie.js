@@ -422,7 +422,7 @@
     ctx.fillText(String(pick.n), W / 2 + 220, ly + 115);
 
     ctx.font = 'italic 500 34px "Playfair Display", Georgia, serif';
-    ctx.fillText('pnw studio', W / 2, H - 50);
+    ctx.fillText('Cute Studio', W / 2, H - 50);
   }
 
   // A few styles only this game needs

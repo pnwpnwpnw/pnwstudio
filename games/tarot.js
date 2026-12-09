@@ -489,7 +489,7 @@
     ctx.fillText(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 1178);
     ctx.font = 'italic 500 36px "Playfair Display", Georgia, serif';
     ctx.fillStyle = '#221d33';
-    ctx.fillText('pnw studio ♡', W / 2, 1270);
+    ctx.fillText('Cute Studio ♡', W / 2, 1270);
   }
 
   // ---------- Styles (kept here so the game is one file) ----------

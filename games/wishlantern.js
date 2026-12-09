@@ -363,7 +363,7 @@
     ctx.font = '500 11px Montserrat, system-ui, sans-serif';
     ctx.fillStyle = '#c2386f';
     ctx.textAlign = 'right';
-    ctx.fillText('pnw studio ♡', x + w - 16, y + h - 12);
+    ctx.fillText('Cute Studio ♡', x + w - 16, y + h - 12);
   }
 
   // ---------- Game ----------
