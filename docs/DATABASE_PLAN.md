@@ -161,6 +161,16 @@ For comparison, Supabase would be $0 until the project pauses on a quiet week, a
 
 Backups: D1 Time Travel restores the database to any minute in the last 7 days (30 on Paid). A weekly `wrangler d1 export` to private R2 storage covers the rest.
 
+## Moving to the Setlytics account later
+
+This runs on pnw's personal Cloudflare account as a mock-up and moves to the Setlytics account when it's ready. The rules in [TECH_STACK.md](TECH_STACK.md) ("Moving accounts later") apply here too: the D1 binding and database name live in `wrangler.jsonc`, no account or database ids in code, secrets named in `.dev.vars.example`. For the data:
+
+- **D1:** `wrangler d1 export` on the old account, `wrangler d1 execute --file` on the new one, with the site briefly read-only so no earns are lost in between.
+- **Sign-in secret:** copy `BETTER_AUTH_SECRET` over unchanged, so existing sessions stay valid.
+- **Google:** a new OAuth client in the new Google Cloud project. Google gives each person the same account id across clients from one Google account, so linked users sign in as before.
+- **Email links:** the sending domain is verified again in the new account.
+- **Anonymous players:** their only key is the session cookie. If the site keeps the same domain, nothing changes. If the domain changes, the old site shows a one-time "move my studio" link (a short-lived transfer code) before switching over, and nudges everyone to link Google or email first.
+
 ## Build order (later, one PR each)
 
 1. Worker API skeleton, D1 schema in `migrations/`, `rewards` and `shop_prices` seeded, plus the cheat tests.
