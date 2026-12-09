@@ -1,6 +1,6 @@
 # pnw studio: tech stack plan
 
-Status: proposal (Dec 9, 2026). Nothing here is built yet. pnw's direction: use Cloudflare for as much as possible because it is cheap, and say where something else is clearly better. Target: **10,000 users in 6 months**. The database, sign-in, row-level security, moving local progress to an account, berry abuse limits and privacy are covered in [DATABASE_PLAN.md](DATABASE_PLAN.md); this doc covers everything around it.
+Status: proposal (Dec 9, 2026). Nothing here is built yet. pnw's direction: use Cloudflare for as much as possible because it is cheap, and say where something else is clearly better. Target: **10,000 users in 6 months**. **Nothing is paid for until launch**: everything is built and tested on free tiers first. The database, sign-in, row-level security, moving local progress to an account, berry abuse limits and privacy are covered in [DATABASE_PLAN.md](DATABASE_PLAN.md); this doc covers everything around it.
 
 ## Where we are today
 
@@ -35,7 +35,7 @@ Why move: a static host can't answer `/play/tarot/star-moon-sun` with a preview 
 - **GitHub Pages** stays fine until previews or endpoints are needed, but GitHub's terms say Pages isn't meant for running an online business, so it is not where money should live.
 - **Vercel** would also work, but its free Hobby plan is for non-commercial use only ([Vercel Hobby](https://vercel.com/docs/plans/hobby)), so revenue would force the $20 a month Pro plan.
 - Deploys from GitHub: every merge to `main` builds and goes live, and every PR gets a preview URL.
-- A custom domain (about $10 a year through Cloudflare Registrar) is optional but makes share links look trustworthy.
+- Until launch the site runs on the free `*.workers.dev` address. A custom domain (about $10 a year through Cloudflare Registrar) is optional at launch and makes share links look trustworthy.
 
 ### Build: Vite, no framework
 
@@ -101,8 +101,8 @@ Rough load at the goal: 10,000 people who have ever played, maybe 500 to 1,500 o
 | Stage | Cost |
 |---|---|
 | Up to the 10k goal | **$0 a month** on the free plans |
-| Optional custom domain | about $10 a year |
-| Once sign-in launches (recommended headroom for CPU time, requests and viral spikes) | $5 a month Workers Paid |
+| Custom domain, at launch (optional) | about $10 a year; until then the free `*.workers.dev` address |
+| At launch (recommended headroom for CPU time, requests and viral spikes) | $5 a month Workers Paid |
 | Payments | Stripe fees per sale only |
 
 ## Order of work
@@ -115,5 +115,5 @@ Rough load at the goal: 10,000 people who have ever played, maybe 500 to 1,500 o
 
 ## Choices for pnw
 
-- **Move hosting to Cloudflare** (recommended), or stay on GitHub Pages until the database lands.
-- **Buy a custom domain** or keep a `*.workers.dev` / `github.io` address for now.
+- **Move hosting to Cloudflare** (recommended, free), or stay on GitHub Pages until the database lands.
+- **At launch:** whether to buy a custom domain and turn on Workers Paid. Nothing is paid before then.
