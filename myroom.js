@@ -5,8 +5,9 @@
 //
 // Saved in localStorage (all under pnw.*, so the profile save code carries them):
 //   pnw.home.v1         { size: 'small', spaces: ['bedroom'] }   window.HOME reads and changes it
-//   pnw.room.layout.v1  { '<key>': { x, z } | { s: shelfSlot } | { away: true } }
-// Keys: 'q:<quiz item id>', 'g:<received gift id>', 'p:<pet born time>'.
+//   pnw.room.layout.v1  { '<key>': { x, z } | { away: true } }
+// Keys: 'd:<decor uid>' (decor.js), 'q:<quiz item id>', 'g:<received gift id>', 'p:<pet born time>'.
+// A new room is empty apart from the TV and the doors; everything else is something you own.
 
 (() => {
   const HOME_KEY = 'pnw.home.v1';
@@ -44,6 +45,15 @@
   // ---------- Your things ----------
   function collect() {
     const out = [];
+    const D = window.DECOR;
+    (D?.owned() || []).forEach((x) => {
+      const it = D.ITEMS[x.id];
+      out.push({
+        key: `d:${x.uid}`, kind: 'decor', label: it.label, sub: 'From the decor shop', size: it.size,
+        link: ['#/decor', 'Decor shop'],
+        paint(c) { D.paint(c, x.id); },
+      });
+    });
     const items = window.ROOM_ITEMS || {};
     (window.ROOM_UNLOCKED?.() || []).forEach((id) => {
       const it = items[id];
@@ -80,15 +90,17 @@
   }
 
   const BUNNY_LINES = [
-    'Hi. This is your room.',
+    'Hi. This is your room. It is empty for now.',
+    'The decor shop sells things for the room.',
     'Things you win in games show up in here.',
     'Tap Arrange to move things around.',
     'The TV has all the mini games.',
-    'Gifts from friends go on the shelf.',
+    'Gifts from friends show up in here too.',
   ];
   const ICON = {
     tilt: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></svg>',
     move: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',
+    bag: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
     close: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   };
 
@@ -121,6 +133,7 @@
           <span class="room-chip">Bedroom</span>
           <div class="room-tools">
             ${hasTilt ? `<button class="room-btn" data-act="tilt" aria-pressed="false">${ICON.tilt}<span>Tilt</span></button>` : ''}
+            <a class="room-btn" href="#/decor">${ICON.bag}<span>Shop</span></a>
             <button class="room-btn" data-act="arrange">${ICON.move}<span>Arrange</span></button>
           </div>
         </div>
@@ -173,7 +186,6 @@
           card({
             art: it.canvas, title: it.label, sub: pick.moved ? 'Moved.' : 'Drag it to move it.',
             actions: `<button class="btn btn-secondary btn-sm" data-act="away" data-key="${esc(it.key)}">Put away</button>
-              <button class="btn btn-secondary btn-sm" data-act="shelf" data-key="${esc(it.key)}">Put on the shelf</button>
               <button class="btn btn-primary btn-sm" data-act="done-item">Done</button>`,
           });
         } else {
@@ -181,8 +193,6 @@
         }
       } else if (pick.type === 'spot' && pick.id === 'games') {
         card({ title: 'Mini games', sub: 'Short games, one to three minutes. Each one earns berries.', actions: '<a class="btn btn-primary btn-sm" href="#/games">Play a game</a>' });
-      } else if (pick.type === 'spot' && pick.id === 'shop') {
-        card({ title: 'Gift shop', sub: 'Spend your berries on a gift for a friend.', actions: '<a class="btn btn-primary btn-sm" href="#/shop">Open the gift shop</a>' });
       } else if (pick.type === 'door') {
         const s = SPACES.find((x) => x.id === pick.id);
         card({ title: `${s ? s.label : 'This room'}: coming soon`, sub: 'Later you can make your home bigger and add a living room, a kitchen and a balcony.' });
@@ -197,11 +207,11 @@
         <div class="room-card room-tray-card">
           <div class="room-card-body">
             <h2>Arrange</h2>
-            <p>${items.length ? 'Drag a thing to move it. Drag the floor to turn the room, pinch to zoom.' : 'Drag the floor to turn the room. Take Which room are you? to get your first thing.'}</p>
+            <p>${items.length ? 'Drag a thing to move it. Drag the floor to turn the room, pinch to zoom.' : 'Your room is empty. Buy your first thing in the decor shop.'}</p>
             ${away.length ? `
               <p class="room-tray-label">Put away (${away.length}). Tap to bring one back.</p>
               <div class="room-box">${away.map((i) => `<button class="room-box-item" data-act="place" data-key="${esc(i.key)}" aria-label="Bring back ${esc(i.label)}"></button>`).join('')}</div>` : ''}
-            ${items.length ? '' : '<div class="room-card-actions"><a class="btn btn-secondary btn-sm" href="#/play/roomquiz">Take the quiz</a></div>'}
+            <div class="room-card-actions"><a class="btn btn-${items.length ? 'secondary' : 'primary'} btn-sm" href="#/decor">Decor shop</a></div>
           </div>
         </div>`;
       tray.querySelectorAll('.room-box-item').forEach((b) => {
@@ -227,10 +237,7 @@
       else if (act === 'done') setArrange(false);
       else if (act === 'done-item') { current?.select(null); closeCard(); renderTray(); }
       else if (act === 'away') { current?.putAway(b.dataset.key); closeCard(); renderTray(); }
-      else if (act === 'shelf') {
-        const ok = current?.toShelf(b.dataset.key);
-        sheet.querySelector('.room-card-body > p').textContent = ok ? 'On the shelf now.' : 'The shelf is full. Put something away first.';
-      } else if (act === 'place') { const it = byKey[b.dataset.key]; if (it) { current?.place(it); renderTray(); } }
+      else if (act === 'place') { const it = byKey[b.dataset.key]; if (it) { current?.place(it); renderTray(); } }
       else if (act === 'tilt' && current) {
         if (current.tilting) { current.disableTilt(); b.setAttribute('aria-pressed', 'false'); }
         else {
@@ -248,7 +255,7 @@
         <div class="room-flat-body">
           <h1>My room</h1>
           <p>This device can't show the 3D room, so here are your things.</p>
-          ${items.length ? '<div class="room-box room-flat-list"></div>' : '<p><a class="btn btn-primary btn-sm" href="#/play/roomquiz">Take Which room are you? to get your first thing</a></p>'}
+          ${items.length ? '<div class="room-box room-flat-list"></div>' : '<p><a class="btn btn-primary btn-sm" href="#/decor">Buy your first thing in the decor shop</a></p>'}
         </div>`;
       const list = stage.querySelector('.room-flat-list');
       items.forEach((it) => {
@@ -264,7 +271,7 @@
 
     if (!canWebGL()) { fallback(); return; }
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    import('./3d/room.min.js?v=2')
+    import('./3d/room.min.js?v=3')
       .then((m) => {
         if (!document.body.contains(stage)) return;
         stage.querySelector('.room-loading')?.remove();

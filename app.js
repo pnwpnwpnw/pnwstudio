@@ -134,7 +134,7 @@ function setNav(name) {
 function setTab(page) {
   const tab = page === 'room' ? 'room'
     : ['games', 'quiz', 'play'].includes(page) ? 'games'
-    : page === 'shop' || page === 'opengift' ? 'shop'
+    : page === 'shop' || page === 'opengift' || page === 'decor' ? 'shop'
     : page === 'mystudio' ? 'mystudio'
     : PAGES[page] ? '' : 'home';
   document.querySelectorAll('[data-tab]').forEach((a) => {
@@ -155,7 +155,7 @@ function route() {
     homeView.hidden = true;
     subView.hidden = false;
     view.mount(subView, [tab, ...rest].filter(Boolean));
-    setNav(page === 'games' || page === 'quiz' ? 'games' : page === 'mystudio' || page === 'shop' ? 'mystudio' : page === 'room' ? 'room' : '');
+    setNav(page === 'games' || page === 'quiz' ? 'games' : page === 'mystudio' || page === 'shop' ? 'mystudio' : page === 'room' || page === 'decor' ? 'room' : '');
     document.title = `${view.title} · pnw studio`;
     window.scrollTo(0, 0);
   } else if (game) {

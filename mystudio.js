@@ -69,6 +69,26 @@
             </a>
           </div>
 
+          <h2 class="shop-title">Your room</h2>
+          <div class="studio-row">
+            <a href="#/room" class="studio-tile">
+              <div class="studio-peek">${(window.DECOR?.owned() || []).slice(-4).map((x) => `<canvas data-decor="${x.id}" width="120" height="120" aria-hidden="true"></canvas>`).join('') || 'Empty for now'}</div>
+              <div>
+                <h3>My room</h3>
+                <p>Stand inside your own 3D room.</p>
+              </div>
+              ${ARROW}
+            </a>
+            <a href="#/decor" class="studio-tile">
+              <div class="studio-peek">${['cloudlamp', 'teddy', 'sakura'].map((id) => `<canvas data-decor="${id}" width="120" height="120" aria-hidden="true"></canvas>`).join('')}</div>
+              <div>
+                <h3>Decor shop</h3>
+                <p>Things for your room, from 20 berries.</p>
+              </div>
+              ${ARROW}
+            </a>
+          </div>
+
           <h2 class="shop-title">Gifts</h2>
           <div class="studio-row">
             <a href="#/shop" class="studio-tile">
@@ -132,6 +152,7 @@
       `;
       root.querySelectorAll('canvas[data-gift]').forEach((c) => W.drawGift(c, c.dataset.gift));
       if (window.MINIGAMES?.draw) root.querySelectorAll('canvas[data-art]').forEach(window.MINIGAMES.draw);
+      if (window.DECOR) root.querySelectorAll('canvas[data-decor]').forEach((c) => window.DECOR.paint(c, c.dataset.decor));
       root.querySelector('[data-act="daily"]')?.addEventListener('click', () => W.claimDaily());
       root.querySelector('[data-name]')?.addEventListener('submit', (e) => {
         e.preventDefault();
