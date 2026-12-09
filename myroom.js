@@ -128,7 +128,30 @@
 
     root.innerHTML = `
       <section class="room" data-mode="walk">
-        <div class="room-stage"><p class="room-loading">Opening your room…</p></div>
+        <div class="room-stage"></div>
+        <div class="room-loader" role="status" aria-live="polite">
+          <svg class="room-loader-art" viewBox="0 0 160 120" aria-hidden="true">
+            <path d="M10 76 80 44v-40L10 36Z" fill="#f6e4ea"/>
+            <path d="M80 44l70 32V36L80 4Z" fill="#efd9e1"/>
+            <path d="M10 76 80 44l70 32-70 32Z" fill="#e8cfb4"/>
+            <path d="M108 57l18 8V38l-18-8Z" fill="#e9d4c2"/>
+            <path d="M28 52l20-9V27l-20 9Z" fill="#cfe6f5"/>
+            <g class="room-loader-bunny" transform="translate(0 -2)">
+              <rect x="70" y="56" width="7" height="18" rx="3.5" fill="#fffaf6"/>
+              <rect x="83" y="56" width="7" height="18" rx="3.5" fill="#fffaf6"/>
+              <rect x="72" y="59" width="3.5" height="12" rx="1.75" fill="#f4c6d9"/>
+              <rect x="84.5" y="59" width="3.5" height="12" rx="1.75" fill="#f4c6d9"/>
+              <ellipse cx="80" cy="82" rx="13" ry="11" fill="#fffaf6"/>
+              <ellipse cx="78" cy="68" rx="11" ry="3.5" fill="#8f96e0"/>
+              <circle cx="75.5" cy="81" r="1.5" fill="#221d33"/>
+              <circle cx="84.5" cy="81" r="1.5" fill="#221d33"/>
+              <ellipse cx="80" cy="84.5" rx="1.6" ry="1.1" fill="#e98aa9"/>
+            </g>
+          </svg>
+          <p class="room-loader-title">Building your room</p>
+          <div class="room-progress" role="progressbar" aria-label="Loading your room" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+          <p class="room-loader-step">Getting the room ready</p>
+        </div>
         <div class="room-top">
           <span class="room-chip">Bedroom</span>
           <div class="room-tools">
@@ -249,13 +272,28 @@
       }
     });
 
-    // 2D fallback: no WebGL, or the 3D file did not load
-    function fallback() {
+    // ---------- Loading screen with real progress ----------
+    const loader = root.querySelector('.room-loader');
+    const bar = loader.querySelector('.room-progress');
+    const stepText = loader.querySelector('.room-loader-step');
+    const setProgress = (f, text) => {
+      const pct = Math.round(Math.max(0, Math.min(1, f)) * 100);
+      bar.firstElementChild.style.width = `${pct}%`;
+      bar.setAttribute('aria-valuenow', String(pct));
+      if (text) stepText.textContent = text;
+    };
+    const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+    let slowTimer = 0;
+
+    // 2D list of your things: for devices without WebGL, or as a way out when loading fails
+    function flatList(message) {
+      clearTimeout(slowTimer);
+      loader.hidden = true;
       section.classList.add('room-flat');
       stage.innerHTML = `
         <div class="room-flat-body">
           <h1>My room</h1>
-          <p>This device can't show the 3D room, so here are your things.</p>
+          <p>${message}</p>
           ${items.length ? '<div class="room-box room-flat-list"></div>' : '<p><a class="btn btn-primary btn-sm" href="#/decor">Buy your first thing in the decor shop</a></p>'}
         </div>`;
       const list = stage.querySelector('.room-flat-list');
@@ -270,12 +308,62 @@
       hint.hidden = true;
     }
 
-    if (!canWebGL()) { fallback(); return; }
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    import('./3d/room.min.js?v=4')
-      .then((m) => {
+    function failed() {
+      clearTimeout(slowTimer);
+      if (!document.body.contains(loader)) return;
+      loader.classList.add('is-error');
+      loader.querySelector('.room-loader-title').textContent = "Your room didn't load";
+      stepText.textContent = 'Check your connection and try again.';
+      bar.hidden = true;
+      if (!loader.querySelector('.room-loader-actions')) {
+        loader.insertAdjacentHTML('beforeend', `
+          <div class="room-loader-actions">
+            <button class="btn btn-primary" data-load="retry">Try again</button>
+            <button class="btn btn-secondary" data-load="list">See my things as a list</button>
+          </div>`);
+        loader.querySelector('[data-load="retry"]').addEventListener('click', () => {
+          loader.classList.remove('is-error');
+          loader.querySelector('.room-loader-actions').remove();
+          loader.querySelector('.room-loader-title').textContent = 'Building your room';
+          bar.hidden = false;
+          load();
+        });
+        loader.querySelector('[data-load="list"]').addEventListener('click', () => flatList('Here are your things.'));
+      }
+    }
+
+    // The 3D file is fetched by hand so the bar shows real download progress (it counts unzipped bytes,
+    // so ROOM_BYTES, the file's size on disk, is the total). Then it is run, the room is built, and the
+    // first frame is drawn.
+    const ROOM_URL = './3d/room.min.js?v=4';
+    const ROOM_BYTES = 568478;
+    async function fetchModule() {
+      const res = await fetch(ROOM_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.body || !window.ReadableStream) return import(ROOM_URL);
+      const reader = res.body.getReader();
+      const chunks = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        got += value.length;
+        setProgress(0.05 + 0.7 * Math.min(1, got / ROOM_BYTES));
+      }
+      const url = URL.createObjectURL(new Blob(chunks, { type: 'text/javascript' }));
+      try { return await import(url); } catch { return import(ROOM_URL); } finally { URL.revokeObjectURL(url); }
+    }
+
+    async function load() {
+      setProgress(0.02, 'Getting the room ready');
+      clearTimeout(slowTimer);
+      slowTimer = setTimeout(() => { if (!loader.hidden && !loader.classList.contains('is-error')) stepText.textContent = 'This can take a moment on a slow connection.'; }, 8000);
+      try {
+        const m = await fetchModule();
         if (!document.body.contains(stage)) return;
-        stage.querySelector('.room-loading')?.remove();
+        setProgress(0.8, items.length ? 'Putting your things in place' : 'Opening the doors');
+        await nextFrame(); await nextFrame();
         current = m.mount(stage, {
           items,
           layout,
@@ -294,8 +382,19 @@
             if (mode === 'arrange') renderTray(); else tray.hidden = true;
           },
         });
-      })
-      .catch(fallback);
+        setProgress(1, 'Ready');
+        await nextFrame();
+        clearTimeout(slowTimer);
+        loader.classList.add('is-done');
+        setTimeout(() => { loader.hidden = true; }, reduceMotion ? 0 : 300);
+      } catch {
+        failed();
+      }
+    }
+
+    if (!canWebGL()) { flatList("This device can't show the 3D room, so here are your things."); return; }
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    load();
   }
 
   // Leaving the page: stop the 3D room
