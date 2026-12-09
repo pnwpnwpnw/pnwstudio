@@ -4,6 +4,8 @@
 //   #/about             home, scrolled to the footer
 //   #/relaxation[/tab]  #/gift[/tab]  #/festive[/tab]
 //   #/play/<game>       a playable game from games/*.js
+//   #/mystudio          My studio: berries, mini games, quiz, gift shop (mystudio.js)
+//   #/shop, #/opengift/<code>, #/quiz[/<result>]   views from shop.js and quiz.js (window.VIEWS)
 
 const PAGES = {
   relaxation: {
@@ -128,14 +130,22 @@ function setNav(name) {
 
 function route() {
   closeMenu();
-  const [, page = '', tab] = location.hash.split('/');
+  const [, page = '', tab, ...rest] = location.hash.split('/');
 
   const game = page === 'play' && window.GAMES?.[tab];
-  if (game) {
+  const view = window.VIEWS?.[page];
+  if (view) {
+    homeView.hidden = true;
+    subView.hidden = false;
+    view.mount(subView, [tab, ...rest].filter(Boolean));
+    setNav(page === 'opengift' ? '' : 'mystudio');
+    document.title = `${view.title} · pnw studio`;
+    window.scrollTo(0, 0);
+  } else if (game) {
     homeView.hidden = true;
     subView.hidden = false;
     game.mount(subView, { backHref: game.back.href, backLabel: game.back.label });
-    setNav('activities');
+    setNav(game.back.href === '#/mystudio' ? 'mystudio' : 'activities');
     document.title = `${game.title} · pnw studio`;
     window.scrollTo(0, 0);
   } else if (PAGES[page]) {
@@ -210,6 +220,14 @@ menuBtn.addEventListener('click', () => {
   const open = navLinks.classList.toggle('open');
   menuBtn.setAttribute('aria-expanded', String(open));
 });
+
+// Berry count in the top bar
+const walletCount = document.getElementById('wallet-count');
+if (window.WALLET && walletCount) {
+  const show = () => { walletCount.textContent = window.WALLET.balance(); };
+  window.WALLET.onChange(show);
+  show();
+}
 
 window.addEventListener('hashchange', route);
 route();
