@@ -13,7 +13,15 @@ Clickable mockup of the pnw studio website, built from the Canva design.
 - Gift (`#/gift`)
 - Festive Activities (`#/festive`)
 - Game: Gingerbread fortune cookie (`#/play/gingerbread`): decorate, bake, break it open for a December fortune. Fortunes are listed at the top of `games/gingerbread.js`.
+- My studio (`#/mystudio`): your own page with your berries, the mini games below, the gift shop and your gift box. Linked from the top bar and the berry count.
+- Game: Berry basket (`#/play/berrybasket`): catch falling strawberries for 45 seconds. Every berry caught goes to your wallet.
+- Quiz: Which little gift are you? (`#/quiz`): seven questions, a result card to save, and a share link (`#/quiz/<result>`). Questions and results are at the top of `quiz.js`.
+- Gift shop (`#/shop`): spend berries on gifts, keep them in your gift box, and send one to a friend as a link (`#/opengift/<code>`).
 - Game: Cozy room (`#/play/cozyroom`): pick a wall and floor, arrange furniture, turn the lights off, save a picture. Items are listed at the top of `games/cozyroom.js`.
+
+## Berries (the in-site economy)
+
+Berries are play-only: earned in games and with a daily bonus, spent in the gift shop. There is no real money and no server; the wallet lives in the browser's localStorage (`economy.js`). Gift prices and drawings are in `GIFTS` in `economy.js`. A sent gift is just a link that holds the gift, names and note, so copying it gives no berries away.
 
 ## Run locally
 
