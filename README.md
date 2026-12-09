@@ -15,6 +15,7 @@ Clickable mockup of the pnw studio website, built from the Canva design.
 - Game: Gingerbread fortune cookie (`#/play/gingerbread`): decorate, bake, break it open for a December fortune. Fortunes are listed at the top of `games/gingerbread.js`.
 - My studio (`#/mystudio`): your own page with your berries, the mini games below, the gift shop and your gift box. Linked from the top bar and the berry count.
 - Game: Berry basket (`#/play/berrybasket`): catch falling strawberries for 45 seconds. Every berry caught goes to your wallet.
+- Game: Bunny fortune cookie (`#/play/bunnycookie`): one cookie a day. Tap it three times for a fortune, lucky colour and lucky number, plus 5 berries (up to 10 on a daily streak). Save the card or share the link (`#/play/bunnycookie/<fortune>-<colour>-<number>`). Fortunes and colours are at the top of `games/bunnycookie.js`.
 - Quiz: Which little gift are you? (`#/quiz`): seven questions, a result card to save, and a share link (`#/quiz/<result>`). Questions and results are at the top of `quiz.js`.
 - Quiz: Which room are you? (`#/play/roomquiz`): six questions, a result card, a share link (`#/play/roomquiz/<result>`), and a room decoration unlocked for the future 3D room. Unlocked ids are saved in localStorage `pnw.room.unlocked`; names and drawings are in `window.ROOM_ITEMS` (`games/roomquiz.js`).
 - Gift shop (`#/shop`): spend berries on gifts, keep them in your gift box, and send one to a friend as a link (`#/opengift/<code>`).
