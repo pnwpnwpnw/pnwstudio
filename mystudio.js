@@ -13,7 +13,7 @@
     { title: 'Which room are you?', text: 'Six questions. Your result unlocks a decoration for your own room.', href: '#/play/roomquiz', art: 'plush', earn: '+10 berries and a room item', cta: 'Take the quiz' },
     { title: 'Bestie test', text: 'Answer eight questions, send the link to a friend, and get your bestie score card.', href: '#/play/bestie', art: 'bouquet', earn: '+10 berries per friend', cta: 'Play' },
     { title: 'Wish lantern', text: 'Decorate a paper lantern, write a wish, and watch it float up with the other wishes.', href: '#/play/wishlantern', art: 'lamp', earn: '+10 berries the first time', cta: 'Make a wish' },
-    { title: 'Tarot bunny draw', text: 'Pick three cards for love, work and luck, then save your reading card.', href: '#/play/tarot', art: 'globe', earn: '+8 berries a day', cta: 'Draw cards' },
+    { title: 'Tarot bunny draw', text: 'Pick three face-down cards for love, work and luck. Save the card or send the link.', href: '#/play/tarot', art: 'globe', earn: '+8 berries a day', cta: 'Draw cards' },
   ];
 
   function mount(root) {

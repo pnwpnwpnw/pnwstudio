@@ -16,76 +16,76 @@
   // bg: the card's backdrop. lucky: the lucky colour it gives when drawn for luck.
   const CARDS = [
     {
-      name: 'The Strawberry', motto: 'Sweet things take time', bg: '#ffd9e1', lucky: ['Strawberry pink', '#ef7f9c'],
-      love: 'Something sweet is ripening. Let it grow at its own pace and enjoy the waiting.',
-      work: 'A small task you keep putting off is the juiciest one. Pick it first.',
-      luck: 'A little treat finds you this week. Say yes to it.',
+      name: 'The Strawberry', motto: 'Not ripe yet', bg: '#ffd9e1', lucky: ['Strawberry pink', '#ef7f9c'],
+      love: 'Something sweet is still green at the tip. Give it another week before you pick it.',
+      work: 'The task you keep scrolling past is the small one. Do it before lunch.',
+      luck: 'Someone offers you the last bite of something. Take it.',
     },
     {
-      name: 'The Teacup', motto: 'Slow down and sip', bg: '#e7f0e1', lucky: ['Matcha green', '#9cc28c'],
-      love: 'The best talks happen over something warm. Invite someone for a slow chat.',
-      work: 'Take the break. Your best idea is hiding in the pause.',
-      luck: 'Calm days are lucky days. Something good comes while you rest.',
+      name: 'The Teacup', motto: 'Let it steep', bg: '#e7f0e1', lucky: ['Matcha green', '#9cc28c'],
+      love: 'Ask them over for tea. The good part of the talk starts on the second cup.',
+      work: 'Close the laptop for ten minutes. The answer turns up while the kettle boils.',
+      luck: 'A quiet afternoon with nothing planned is where the good news lands.',
     },
     {
-      name: 'The Moon Bun', motto: 'Trust your quiet feelings', bg: '#e3dcf3', lucky: ['Moon lilac', '#a996d6'],
-      love: 'Your gut already knows. Listen to the soft voice, not the loud one.',
-      work: 'Night-owl energy: a problem looks simpler after you sleep on it.',
-      luck: 'Make a wish when you see the moon tonight. It counts double.',
+      name: 'The Moon Bun', motto: 'Ask again at night', bg: '#e3dcf3', lucky: ['Moon lilac', '#a996d6'],
+      love: 'The thing you keep thinking about at 1 am is the real answer.',
+      work: 'Write tonight’s worry on a sticky note. By morning it is half the size.',
+      luck: 'Look up when you walk home tonight. Make the wish then.',
     },
     {
-      name: 'The Wishing Star', motto: 'Hope is a good plan', bg: '#fff0c9', lucky: ['Star yellow', '#f2c14e'],
-      love: 'Someone is wishing for you too. Keep a little light on.',
-      work: 'Aim a bit higher than feels safe. You will land somewhere lovely.',
-      luck: 'A small wish comes true soon. Write it down so you notice.',
+      name: 'The Wishing Star', motto: 'Wish a bit higher', bg: '#fff0c9', lucky: ['Star yellow', '#f2c14e'],
+      love: 'Someone is thinking of you this week, more often than you guess.',
+      work: 'Ask for one step more than you were going to. The worst answer is a polite no.',
+      luck: 'Write a small wish in your notes app. Check it again on Friday.',
     },
     {
-      name: 'The Cloud', motto: 'Float, don’t force', bg: '#dcecf7', lucky: ['Sky blue', '#8fbfe0'],
-      love: 'Keep it light and playful. Laughing together brings you closer.',
-      work: 'Let go of one thing you cannot control. The rest gets easier.',
-      luck: 'Plans may drift, and that is the lucky part. Follow the detour.',
+      name: 'The Cloud', motto: 'Let plans drift', bg: '#dcecf7', lucky: ['Sky blue', '#8fbfe0'],
+      love: 'Skip the serious talk. Send the silly photo instead.',
+      work: 'One thing on your list is not yours to fix. Cross it off and hand it back.',
+      luck: 'A plan gets moved. The new time turns out better.',
     },
     {
-      name: 'The Ribbon', motto: 'Tie it together', bg: '#fde0ea', lucky: ['Ribbon rose', '#e26b8f'],
-      love: 'A loose end wants tying up. One kind message is enough.',
-      work: 'Finish before you start. Wrapping up one thing brings a nice surprise.',
-      luck: 'A gift, a note or a small kindness is on its way to you.',
+      name: 'The Ribbon', motto: 'Finish the bow', bg: '#fde0ea', lucky: ['Ribbon rose', '#e26b8f'],
+      love: 'Reply to the message you left on read. One line is enough.',
+      work: 'Close one open tab, one draft, one half-done thing. Then start the new one.',
+      luck: 'Something small arrives for you: a note, a parcel, a snack on your desk.',
     },
     {
-      name: 'The Carrot', motto: 'Keep hopping forward', bg: '#ffe3cc', lucky: ['Carrot orange', '#f39a5b'],
-      love: 'Show up, again and again. Steady care wins hearts.',
-      work: 'A reward is close. One more hop and you are there.',
-      luck: 'Hungry luck: say yes to the snack, the invite and the plan.',
+      name: 'The Carrot', motto: 'One more hop', bg: '#ffe3cc', lucky: ['Carrot orange', '#f39a5b'],
+      love: 'Turning up every day beats one big gesture. Keep turning up.',
+      work: 'You are closer than it looks. One more push and you can rest.',
+      luck: 'Say yes to the snack, the invite and the walk. All three.',
     },
     {
-      name: 'The Lantern', motto: 'Be the warm light', bg: '#ffe6c2', lucky: ['Lantern gold', '#e9a73a'],
-      love: 'Your warmth is noticed more than you think. Let it shine.',
-      work: 'Light the way for someone. Helping a friend helps you too.',
-      luck: 'A cosy evening brings good news. Keep your phone nearby.',
+      name: 'The Lantern', motto: 'Leave a light on', bg: '#ffe6c2', lucky: ['Lantern gold', '#e9a73a'],
+      love: 'People feel at home around you. Invite one of them over.',
+      work: 'Show a newer person how you do it. You will learn something back.',
+      luck: 'Keep your phone near you this evening. Good news comes after dark.',
     },
     {
-      name: 'The Cake', motto: 'Celebrate the small stuff', bg: '#f6e1f0', lucky: ['Frosting pink', '#e9a0c8'],
-      love: 'Plan a little date, even a tiny one. Dessert counts.',
-      work: 'You did more than you think. Mark it with a treat.',
-      luck: 'A happy surprise is baking. Expect a reason to celebrate.',
+      name: 'The Cake', motto: 'Cake counts as a plan', bg: '#f6e1f0', lucky: ['Frosting pink', '#e9a0c8'],
+      love: 'Plan a tiny date. Two forks and one slice is a date.',
+      work: 'You finished more this month than you remember. Buy yourself the slice.',
+      luck: 'Someone near you has a reason to celebrate soon. You get invited.',
     },
     {
-      name: 'The Tulip', motto: 'Bloom in your own time', bg: '#e6f2da', lucky: ['Leaf green', '#88b878'],
-      love: 'New feelings are sprouting. Water them with patience.',
-      work: 'A fresh start is ready. Plant the first seed today.',
-      luck: 'Something you began a while ago is about to bloom.',
+      name: 'The Tulip', motto: 'Small green shoots', bg: '#e6f2da', lucky: ['Leaf green', '#88b878'],
+      love: 'A new crush, or an old one coming back. Water it slowly.',
+      work: 'Start the thing today, even badly. Ten minutes counts.',
+      luck: 'Something you planted months ago finally comes up this week.',
     },
     {
-      name: 'The Love Letter', motto: 'Say it out loud', bg: '#fbe4e4', lucky: ['Letter red', '#d9576b'],
-      love: 'Send the message. Your words will land softly.',
-      work: 'Write it down. A clear note opens a door for you.',
-      luck: 'News arrives by message. It is a good one.',
+      name: 'The Love Letter', motto: 'Send it today', bg: '#fbe4e4', lucky: ['Letter red', '#d9576b'],
+      love: 'Send the message you wrote and deleted. They will be glad.',
+      work: 'Put the idea in writing. Someone forwards it to the right person.',
+      luck: 'A message you were not expecting makes your day.',
     },
     {
-      name: 'The Nap', motto: 'Rest is a superpower', bg: '#e6e4f5', lucky: ['Pillow periwinkle', '#9aa3e0'],
-      love: 'Be gentle with yourself first. Love grows from a rested heart.',
-      work: 'Sleep on the big choice. Tomorrow you will just know.',
-      luck: 'Luck finds you when you stop chasing it. Take the nap.',
+      name: 'The Nap', motto: 'Nap first, decide later', bg: '#e6e4f5', lucky: ['Pillow periwinkle', '#9aa3e0'],
+      love: 'Be soft with yourself first. Everyone else gets the rested you.',
+      work: 'Do not decide the big thing today. Sleep, then decide.',
+      luck: 'Stop looking for it and lie down. Luck knocks while you nap.',
     },
   ];
 
@@ -376,10 +376,7 @@
   function drawBack(ctx) {
     ctx.save();
     rr(ctx, 0, 0, CW, CH, 16);
-    const g = ctx.createLinearGradient(0, 0, 0, CH);
-    g.addColorStop(0, '#b7a6e0');
-    g.addColorStop(1, '#e7a3c0');
-    ctx.fillStyle = g;
+    ctx.fillStyle = '#b9a8de';
     ctx.fill();
     ctx.clip();
     ctx.strokeStyle = 'rgba(255,255,255,0.65)';
@@ -434,13 +431,8 @@
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#e9e1f7');
-    g.addColorStop(1, '#fbeef2');
-    ctx.fillStyle = g;
+    ctx.fillStyle = '#f3eef9';
     ctx.fillRect(0, 0, W, H);
-    [[90, 120, 10], [990, 150, 8], [70, 760, 7], [1010, 820, 10], [540, 60, 6], [980, 1180, 7], [100, 1200, 9]].forEach(([x, y, r]) =>
-      star(ctx, x, y, r * 1.6, 'rgba(255,255,255,0.9)', 4, 0.4));
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#59526b';
@@ -471,8 +463,8 @@
       drawFace(ctx, p);
       ctx.restore();
       ctx.fillStyle = '#c2386f';
-      ctx.font = '600 26px Montserrat, system-ui, sans-serif';
-      ctx.fillText(POS[k].label.toUpperCase(), x + cw / 2, y0 - 22);
+      ctx.font = '600 28px Montserrat, system-ui, sans-serif';
+      ctx.fillText(POS[k].label, x + cw / 2, y0 - 22);
       ctx.fillStyle = '#59526b';
       ctx.font = '400 24px Montserrat, system-ui, sans-serif';
       wrap(ctx, CARDS[p][POS[k].id], x + cw / 2, y0 + ch + 50, cw - 6, 33);
@@ -504,30 +496,30 @@
   const CSS = `
   .tarot .tarot-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 480px; margin: 0 auto; }
   .tarot .slot { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .tarot .slot-label { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); transition: color var(--fast) var(--ease); }
+  .tarot .slot-label { font-size: 14px; font-weight: 500; color: var(--text-3); transition: color var(--fast) var(--ease); }
   .tarot .slot.next .slot-label { color: var(--accent); }
   .tarot .slot-hole { width: 100%; aspect-ratio: 5 / 8; border-radius: 12px; border: 1.5px dashed var(--line-strong); transition: border-color var(--fast) var(--ease); }
   .tarot .slot.next .slot-hole { border-color: var(--accent); }
   .tarot .tc { position: relative; width: 100%; aspect-ratio: 5 / 8; perspective: 800px; }
   .tarot .tc-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 700ms var(--ease); }
   .tarot .tc.up .tc-in { transform: rotateY(180deg); }
-  .tarot .tc canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 6px 16px rgba(74,63,92,0.14); }
+  .tarot .tc canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 1px 3px rgba(74,63,92,0.12); }
   .tarot .tc .face { transform: rotateY(180deg); }
   .tarot .deck { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; max-width: 560px; margin: 28px auto 0; }
   .tarot .deck button { padding: 0; border: 0; background: none; border-radius: 10px; cursor: pointer; transition: transform 240ms var(--ease), opacity 240ms var(--ease); animation: tarot-deal 500ms var(--ease) both; animation-delay: calc(var(--k) * 40ms); }
-  .tarot .deck button:hover { transform: translateY(-6px) rotate(-2deg); }
+  .tarot .deck button:hover { transform: translateY(-3px); }
   .tarot .deck button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .tarot .deck button.taken { opacity: 0; transform: translateY(-16px) scale(0.9); pointer-events: none; }
-  .tarot .deck canvas { display: block; width: 100%; aspect-ratio: 5 / 8; border-radius: 10px; box-shadow: 0 4px 10px rgba(74,63,92,0.12); }
+  .tarot .deck canvas { display: block; width: 100%; aspect-ratio: 5 / 8; border-radius: 10px; box-shadow: 0 1px 2px rgba(74,63,92,0.12); }
   .tarot .deck.done button:not(.taken) { opacity: 0.35; pointer-events: none; }
-  @keyframes tarot-deal { from { opacity: 0; transform: translateY(24px) rotate(6deg); } }
-  .tarot .tarot-hint { margin-top: 20px; text-align: center; font-family: var(--serif); font-size: 22px; line-height: 1.3; min-height: 30px; }
+  @keyframes tarot-deal { from { opacity: 0; transform: translateY(12px); } }
+  .tarot .tarot-hint { margin-top: 20px; text-align: center; font-size: 16px; line-height: 24px; font-weight: 500; min-height: 24px; }
   .tarot .tarot-actions { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
   .tarot .reading { display: flex; flex-direction: column; gap: 12px; }
   .tarot .read-row { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: start; }
-  .tarot .read-row canvas { width: 72px; aspect-ratio: 5 / 8; border-radius: 8px; box-shadow: 0 3px 8px rgba(74,63,92,0.12); }
+  .tarot .read-row canvas { width: 72px; aspect-ratio: 5 / 8; border-radius: 8px; box-shadow: 0 1px 2px rgba(74,63,92,0.12); }
   .tarot .read-row h3 { font-size: 15px; line-height: 22px; font-weight: 600; }
-  .tarot .read-row h3 span { color: var(--accent); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; margin-right: 6px; }
+  .tarot .read-row h3 span { display: block; color: var(--text-3); font-size: 13px; font-weight: 500; }
   .tarot .read-row p { margin-top: 2px; font-size: 14px; line-height: 21px; color: var(--text-2); }
   .tarot .lucky { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-2); }
   .tarot .lucky i { width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
@@ -537,7 +529,7 @@
     .tarot .deck { grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 18px; max-width: 340px; }
     .tarot .deck canvas { border-radius: 6px; }
     .tarot .tarot-slots { gap: 10px; max-width: 330px; }
-    .tarot .tarot-hint { font-size: 20px; margin-top: 16px; }
+    .tarot .tarot-hint { margin-top: 16px; }
   }`;
   function addStyles() {
     if (document.getElementById('tarot-css')) return;
@@ -581,7 +573,7 @@
       const picks = [];
       root.innerHTML = `
         <section class="game tarot">
-          ${head('<p class="shop-sub">Think of a little question. Then pick three cards: one for love, one for work, one for luck.</p>')}
+          ${head('<p class="shop-sub">Think of a question. Pick three cards: love, work, then luck.</p>')}
           <div style="margin-top: 28px">
             <div class="tarot-slots">
               ${POS.map((p, k) => `<div class="slot ${k ? '' : 'next'}" data-slot="${k}"><span class="slot-label">${p.label}</span><div class="slot-hole"></div></div>`).join('')}
@@ -635,7 +627,7 @@
           hint.textContent = POS[picks.length].ask;
         } else {
           deck.classList.add('done');
-          hint.textContent = 'Your cards are ready';
+          hint.textContent = 'All three picked';
           setTimeout(() => {
             if (!root.isConnected) return;
             root.querySelector('[data-after]').hidden = false;
@@ -667,7 +659,7 @@
       const [lname, lhex] = CARDS[picks[2]].lucky;
       root.innerHTML = `
         <section class="game tarot">
-          ${head(mine ? '' : '<p class="shop-sub">A friend drew these cards. Want a reading of your own?</p>')}
+          ${head(mine ? '' : '<p class="shop-sub">A friend drew these cards. Draw three of your own?</p>')}
           <div class="game-body">
             <div class="stage tarot-stage"><canvas class="tarot-card-img" aria-label="Result card: ${picks.map((p, k) => `${POS[k].label}, ${CARDS[p].name}`).join('; ')}"></canvas></div>
             <div class="panel">
@@ -680,7 +672,7 @@
                   </div>`).join('')}
               </div>
               <div class="lucky"><i style="--c:${lhex}"></i>Lucky colour: ${lname}</div>
-              ${earned ? `<p class="panel-text">${window.WALLET.ICON} +${earned} berries for today’s reading</p>` : ''}
+              ${earned ? `<p class="panel-text">${window.WALLET.ICON} +${earned} berries, once a day</p>` : ''}
               ${mine ? `
                 <button class="btn btn-primary btn-block" data-act="save">Save card</button>
                 <button class="btn btn-secondary btn-block" data-act="copy">Copy link to share</button>
