@@ -155,6 +155,15 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
   color: var(--text-2);
 }
 .hero-img { aspect-ratio: 4 / 3.4; border-radius: 20px; }
+/* 3D bunny (3d/hero-bunny.js) replaces the still picture once it has loaded */
+.hero-img.is-3d {
+  position: relative;
+  background-image: radial-gradient(ellipse 70% 60% at 50% 45%, #fbe9f1 0%, var(--raised) 100%);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.hero-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; animation: fade var(--enter) var(--ease) both; }
+@keyframes fade { from { opacity: 0; } }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
