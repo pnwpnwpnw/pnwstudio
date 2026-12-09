@@ -105,6 +105,17 @@ Rough load at the goal: 10,000 people who have ever played, maybe 500 to 1,500 o
 | At launch (recommended headroom for CPU time, requests and viral spikes) | $5 a month Workers Paid |
 | Payments | Stripe fees per sale only |
 
+## Moving accounts later
+
+The site is a mock-up on pnw's personal accounts for now. Once it's ready it moves into the Setlytics accounts, Cloudflare included. To keep that move small:
+
+- All Cloudflare setup lives in `wrangler.jsonc` in the repo: the Worker, static assets, D1, R2, KV and rate-limit bindings. Nothing is set up only by clicking in the dashboard.
+- No account ID, database ID or URL is hard-coded in the code. The account comes from the `CLOUDFLARE_ACCOUNT_ID` deploy secret, and resource IDs live only in `wrangler.jsonc`.
+- Secrets are listed by name in a `.dev.vars.example` file, so the new account knows which secrets to set.
+- D1 data moves with `wrangler d1 export` on the old account and `wrangler d1 execute --file` on the new one. R2 files are copied with `rclone` or a short script.
+- Google sign-in uses an OAuth client that the new account recreates, with the new domain added as a redirect URL.
+- The move checklist: create resources on the new account, put their IDs in `wrangler.jsonc`, set secrets, import data, deploy, check, then switch the domain.
+
 ## Order of work
 
 1. Vite build and Cloudflare Workers hosting, done together with the database work (pnw's pick, Dec 9): same site, same hash routes. Keep GitHub Pages live until the new URL is checked.
