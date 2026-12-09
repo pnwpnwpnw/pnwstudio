@@ -150,17 +150,15 @@
   // Draws a glowing lantern at (x, y), s = scale, a = opacity, t = time in seconds (flicker)
   function drawLantern(ctx, l, x, y, s, a = 1, t = 0) {
     const base = colorOf(l.color);
-    const flicker = 1 + Math.sin(t * 7 + x) * 0.04 + Math.sin(t * 11.3 + y) * 0.03;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(s, s);
     ctx.globalAlpha = a;
 
     // halo
-    const halo = ctx.createRadialGradient(0, 10, 10, 0, 10, 120 * flicker);
-    halo.addColorStop(0, 'rgba(255, 214, 150, 0.55)');
-    halo.addColorStop(0.5, 'rgba(255, 180, 160, 0.16)');
-    halo.addColorStop(1, 'rgba(255, 180, 160, 0)');
+    const halo = ctx.createRadialGradient(0, 10, 10, 0, 10, 100);
+    halo.addColorStop(0, 'rgba(255, 220, 170, 0.32)');
+    halo.addColorStop(1, 'rgba(255, 220, 170, 0)');
     ctx.fillStyle = halo;
     ctx.fillRect(-130, -120, 260, 260);
 
@@ -169,7 +167,7 @@
     const glow = ctx.createRadialGradient(0, 30, 6, 0, 10, 80);
     glow.addColorStop(0, '#fff6dc');
     glow.addColorStop(0.45, mix(base, '#ffffff', 0.35));
-    glow.addColorStop(1, mix(base, '#6b4a8a', 0.12));
+    glow.addColorStop(1, base);
     ctx.fillStyle = glow;
     ctx.fill();
 
@@ -258,41 +256,34 @@
 
   function drawSky(ctx, t, still) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#1d1a45');
-    g.addColorStop(0.55, '#4a3a7a');
-    g.addColorStop(0.85, '#9a6b9e');
-    g.addColorStop(1, '#e8a3a8');
+    g.addColorStop(0, '#1b1a3d');
+    g.addColorStop(1, '#34325f');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
     STARS.forEach((s) => {
-      ctx.globalAlpha = still ? 0.8 : 0.45 + 0.45 * Math.sin(t * 1.6 + s.p);
+      ctx.globalAlpha = 0.35 + (s.p / 6) * 0.5;
       ctx.fillStyle = '#fff8e6';
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
     });
     ctx.globalAlpha = 1;
 
     // moon
-    const mg = ctx.createRadialGradient(492, 104, 10, 492, 104, 90);
-    mg.addColorStop(0, 'rgba(255, 244, 214, 0.35)');
-    mg.addColorStop(1, 'rgba(255, 244, 214, 0)');
-    ctx.fillStyle = mg;
-    ctx.fillRect(400, 14, 184, 184);
     ctx.fillStyle = '#fff4d6';
     ctx.beginPath(); ctx.arc(492, 104, 30, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#2a2556';
+    ctx.fillStyle = '#1e1d43';
     ctx.beginPath(); ctx.arc(506, 94, 27, 0, Math.PI * 2); ctx.fill();
   }
 
   function drawHills(ctx) {
-    ctx.fillStyle = '#3b2d5c';
+    ctx.fillStyle = '#28264f';
     ctx.beginPath();
     ctx.moveTo(0, 640);
     ctx.quadraticCurveTo(140, 580, 300, 625);
     ctx.quadraticCurveTo(460, 668, 600, 600);
     ctx.lineTo(600, H); ctx.lineTo(0, H); ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#2b2147';
+    ctx.fillStyle = '#1e1d3f';
     ctx.beginPath();
     ctx.moveTo(0, 690);
     ctx.quadraticCurveTo(220, 640, 420, 690);
@@ -301,7 +292,7 @@
     ctx.fill();
 
     // a little bunny on the hill, watching the lanterns
-    ctx.fillStyle = '#2b2147';
+    ctx.fillStyle = '#1e1d3f';
     ctx.save();
     ctx.translate(118, 600);
     ctx.beginPath();
@@ -347,9 +338,9 @@
     const w = W - 80;
     const h = 124;
     ctx.save();
-    ctx.shadowColor = 'rgba(20, 12, 40, 0.3)';
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 4;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.18)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 2;
     ctx.fillStyle = 'rgba(255, 251, 245, 0.95)';
     ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.fill();
     ctx.restore();
@@ -357,7 +348,7 @@
     const wish = l.wish.trim();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = 'italic 500 24px "Playfair Display", Georgia, serif';
+    ctx.font = '400 24px "Playfair Display", Georgia, serif';
     ctx.fillStyle = wish ? '#221d33' : '#9a93ad';
     const lines = wrap(ctx, wish ? `“${wish}”` : placeholder, w - 48, 2);
     const nameLine = l.name.trim() ? `from ${l.name.trim()}` : '';
@@ -434,12 +425,12 @@
           <div class="panel" data-panel="wish" hidden>
             <label class="wl-field">
               <span class="tool-label">Your wish</span>
-              <textarea data-input="wish" rows="2" maxlength="${MAX_WISH}" placeholder="I wish…"></textarea>
+              <textarea data-input="wish" rows="2" maxlength="${MAX_WISH}" placeholder="Sunny weekends with my sister"></textarea>
               <span class="wl-count"><span data-count>0</span> / ${MAX_WISH}</span>
             </label>
             <label class="wl-field">
               <span class="tool-label">Your name (optional)</span>
-              <input data-input="name" maxlength="${MAX_NAME}" placeholder="Shown on your picture" />
+              <input data-input="name" maxlength="${MAX_NAME}" placeholder="Shown on your picture, or leave it empty" />
             </label>
             <div class="tool-row">
               <button class="btn btn-secondary btn-sm" data-act="to-decorate">Back</button>
@@ -449,7 +440,7 @@
 
           <div class="panel" data-panel="float" hidden>
             <span class="tool-label">Floating up</span>
-            <p class="panel-text">Your lantern is joining the other wishes in the sky.</p>
+            <p class="panel-text">Your lantern is joining the other wishes in the sky</p>
           </div>
 
           <div class="panel" data-panel="done" hidden>
@@ -458,15 +449,19 @@
             <p class="panel-text wl-berries" data-berries hidden></p>
             <button class="btn btn-primary btn-block" data-act="save">Save picture</button>
             <button class="btn btn-secondary btn-block" data-act="copy">Copy link for a friend</button>
-            <button class="btn btn-secondary btn-block" data-act="read">Read a wish in the sky</button>
-            <button class="btn btn-secondary btn-block" data-act="again">Make another lantern</button>
+            <div class="wl-links">
+              <button class="wl-link" data-act="read">Read a wish in the sky</button>
+              <button class="wl-link" data-act="again">Make another</button>
+            </div>
           </div>
 
           <div class="panel" data-panel="friend" hidden>
             <span class="tool-label" data-from></span>
             <p class="fortune-text" data-friendwish></p>
             <a class="btn btn-primary btn-block" href="#/play/wishlantern">Make your own lantern</a>
-            <button class="btn btn-secondary btn-block" data-act="read">Read a wish in the sky</button>
+            <div class="wl-links">
+              <button class="wl-link" data-act="read">Read a wish in the sky</button>
+            </div>
           </div>
         </div>
       </section>
@@ -504,14 +499,13 @@
     const UP = { x: W / 2, y: 250, s: 1.15 };
     const ease = (k) => 1 - (1 - k) ** 3;
     function myPose(t) {
-      if (phase === 'decorate' || phase === 'wish') return { ...HOME, y: HOME.y + Math.sin(t * 1.4) * 4 };
+      if (phase === 'decorate' || phase === 'wish') return HOME;
       let k = 1;
       if (rise) k = Math.min((performance.now() - rise.start) / 4500, 1);
       const e = ease(k);
-      const bob = Math.sin(t * 1.2) * 5 * e;
       return {
-        x: UP.x + Math.sin(k * Math.PI * 2) * 10 * (1 - k),
-        y: HOME.y + 40 + (UP.y - HOME.y - 40) * e + bob,
+        x: UP.x,
+        y: HOME.y + 40 + (UP.y - HOME.y - 40) * e,
         s: HOME.s + (UP.s - HOME.s) * e,
       };
     }
@@ -535,7 +529,7 @@
         }
         const visible = floating || i % 2 === 0;
         o.a = visible ? Math.min(1, o.a === undefined ? 1 : o.a + dt) : Math.max(0, (o.a ?? 0) - dt);
-        o.cx = o.x + Math.sin(t * 0.6 + o.p) * 8;
+        o.cx = o.x + (still ? 0 : Math.sin(t * 0.5 + o.p) * 6);
         if (o.a > 0) drawLantern(ctx, o.l, o.cx, o.y, o.z, (0.55 + o.z * 0.8) * o.a * (highlight === o ? 1 : 0.85), t);
       });
       drawHills(ctx);
@@ -572,7 +566,7 @@
       hint.textContent = {
         decorate: 'Pick a shape, paper and pattern',
         wish: 'Write a wish to send up with your lantern',
-        float: 'There it goes…',
+        float: 'Floating up',
         done: 'Tap any lantern in the sky to read its wish',
         friend: 'Tap any lantern in the sky to read its wish',
       }[p];
@@ -703,14 +697,16 @@
       .wl .wl-frame canvas { aspect-ratio: 4 / 5; cursor: pointer; border-radius: 20px; touch-action: manipulation; }
       .wl-field { display: flex; flex-direction: column; gap: 8px; }
       .wl-field textarea, .wl-field input {
-        font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line-strong);
+        font: inherit; font-size: 16px; line-height: 24px; padding: 8px 12px; border: 1px solid var(--line);
         border-radius: 10px; background: var(--bg); color: var(--text); resize: none;
       }
       .wl-field textarea:focus, .wl-field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
       .wl-count { align-self: flex-end; font-size: 12px; line-height: 16px; color: var(--text-3); font-variant-numeric: tabular-nums; }
       .wl-berries { color: #3f7a3a; font-weight: 500; }
       .wl .panel a.btn { text-align: center; }
-      .wl .swatches { gap: 10px; }
+      .wl-links { display: flex; justify-content: space-between; gap: 16px; }
+      .wl-link { border: 0; background: none; padding: 4px 0; font-size: 14px; line-height: 20px; color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: color var(--fast) var(--ease); }
+      .wl-link:hover { color: var(--text); }
     `;
     document.head.appendChild(style);
   }
