@@ -234,7 +234,7 @@ Prices checked Dec 9, 2026. Workers Paid is $5 a month and includes 10 million r
 
 Plus a domain at about $10 a year, and Stripe's fee on each sale. Past the included amounts the prices are: $0.30 per million requests, $1 per million rows written, $0.75 per GB of D1, about $0.02 per GB of R2.
 
-For comparison, Supabase starts at $25 a month once it must never pause, and Vercel at $20 a month once the site earns money. Firebase bills per read and would cost more than this from about 90,000 users.
+For comparison, Supabase starts at $25 a month once it must never pause, and Vercel at $20 a month once the site earns money.
 
 ## Where each choice breaks
 
