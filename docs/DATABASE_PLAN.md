@@ -171,7 +171,7 @@ Backups: D1 Time Travel restores the database to any minute in the last 7 days (
 6. Launch: switch to Workers Paid, then open sign-in to everyone.
 7. Payments, as a separate plan.
 
-Steps 1 to 6 depend on the hosting move to Workers in [TECH_STACK.md](TECH_STACK.md), so the API and the site share one domain.
+The site stays on GitHub Pages until step 1. The move to Cloudflare hosting in [TECH_STACK.md](TECH_STACK.md) (Vite, Workers static assets, a free workers.dev address) ships together with step 1, so the API and the site share one domain from the start.
 
 ## Decided
 
