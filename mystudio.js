@@ -114,7 +114,7 @@
 
           <h2 class="shop-title" id="shelf">Your gift shelf</h2>
           ${got.length ? `
-            <p class="shelf-sub">${got.length} ${got.length === 1 ? 'gift' : 'gifts'} from friends. They move into your room when it opens.</p>
+            <p class="shelf-sub">${got.length} ${got.length === 1 ? 'gift' : 'gifts'} from friends.</p>
             <div class="shelf">
               ${got.map((x, i) => `
                 <button class="shelf-item ${picked === x.id ? 'active' : ''}" data-pick="${esc(x.id)}" aria-label="${esc(G[x.gift]?.label || 'Gift')} from ${esc(x.from || 'a friend')}">
@@ -134,15 +134,6 @@
             <div class="shelf shelf-empty">
               <p class="muted">Gifts friends send you sit here, each with a tag saying who it's from. Opening one also gives you ${W.OPEN_BERRIES} berries.</p>
             </div>`}
-
-          <h2 class="shop-title">Your room</h2>
-          <div class="studio-tile soon">
-            <div class="studio-peek"><canvas data-gift="plush" width="120" height="120" aria-hidden="true"></canvas></div>
-            <div>
-              <h3>A 3D room of your own</h3>
-              <p>Coming soon: spend berries on furniture, and the gifts on your shelf move in with you.</p>
-            </div>
-          </div>
 
           ${history.length ? `
             <h2 class="shop-title">Recent berries</h2>
