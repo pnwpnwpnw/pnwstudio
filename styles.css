@@ -327,6 +327,116 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 .footer .heart { margin: 0 8px 0 2px; }
 .muted { color: var(--text-3); }
 
+
+/* ---------- Game: gingerbread fortune cookie ---------- */
+.game { padding: 32px 0 96px; }
+.game-head h1 {
+  margin-top: 24px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(36px, 4vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.steps { display: flex; gap: 24px; margin-top: 16px; list-style: none; counter-reset: step; font-size: 14px; line-height: 20px; color: var(--text-3); }
+.steps li { display: flex; align-items: center; gap: 8px; counter-increment: step; transition: color var(--fast) var(--ease); }
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+.steps li.active { color: var(--text); font-weight: 500; }
+.steps li.active::before { background: var(--accent); border-color: var(--accent); color: #fff; }
+.steps li.done::before { background: var(--raised); border-color: transparent; color: var(--text-2); }
+
+.game-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 32px;
+  align-items: start;
+  margin-top: 32px;
+}
+/* Keep the whole cookie on screen on short laptop displays */
+.stage { width: 100%; max-width: min(640px, calc(100vh - 300px)); min-width: min(100%, 360px); justify-self: center; }
+.oven {
+  padding: 12px;
+  border-radius: 24px;
+  background: transparent;
+  transition: background-color 400ms var(--ease), box-shadow 400ms var(--ease);
+}
+.oven[data-phase="baking"] {
+  background: #3a2c2a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 0 48px rgba(255, 140, 60, 0.45);
+}
+.oven canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  touch-action: none;
+  cursor: crosshair;
+}
+.oven[data-phase="baked"] canvas { cursor: pointer; }
+.oven[data-phase="baking"] canvas, .oven[data-phase="broken"] canvas { cursor: default; }
+.stage-hint { min-height: 20px; margin-top: 8px; text-align: center; font-size: 14px; line-height: 20px; color: var(--text-3); }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.tool-group { display: flex; flex-direction: column; gap: 8px; }
+.tool-label { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--text-2); }
+.tool-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-block { width: 100%; }
+
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; background: var(--raised); border-radius: 10px; }
+.seg-small { grid-template-columns: repeat(2, 1fr); }
+.seg-btn {
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.seg-btn:hover { color: var(--text); }
+.seg-btn[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+
+.swatches, .sweets { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch, .sweet {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  transition: box-shadow var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.swatch { background: var(--c); }
+.sweet { display: grid; place-items: center; padding: 0; background: #fbf7f0; }
+.sweet canvas { width: 36px; height: 36px; }
+.swatch:active, .sweet:active { transform: scale(0.96); }
+.swatch[aria-pressed="true"], .sweet[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+
+.timer { font-size: 40px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
+.progress { height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+.progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.panel-text { font-size: 15px; line-height: 22px; color: var(--text-2); }
+.fortune-text { font-family: var(--serif); font-size: 24px; line-height: 1.3; }
+
 [hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -336,6 +446,7 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   .hero, .banner { gap: 40px; }
+  .game-body { grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; }
   .cat-grid { grid-template-columns: 1fr 1fr; }
   .cat:first-child { grid-column: 1 / -1; }
 }
@@ -374,4 +485,8 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
   .new-item .img-slot { aspect-ratio: 1; }
   .cat-grid { grid-template-columns: 1fr; }
   .footer { flex-direction: column; }
+  .game { padding-top: 16px; }
+  .game-body { grid-template-columns: 1fr; gap: 16px; margin-top: 20px; }
+  .steps { gap: 16px; font-size: 13px; }
+  .oven { padding: 8px; }
 }

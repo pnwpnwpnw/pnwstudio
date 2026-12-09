@@ -12,9 +12,10 @@ Clickable mockup of the pnw studio website, built from the Canva design.
 - Relaxation (`#/relaxation`)
 - Gift (`#/gift`)
 - Festive Activities (`#/festive`)
+- Game: Gingerbread fortune cookie (`#/play/gingerbread`): decorate, bake, break it open for a December fortune. Fortunes are listed at the top of `games/gingerbread.js`.
 
 ## Run locally
 
-Open `index.html` in a browser. To make a single shareable file, run `python3 build-preview.py`.
+Open `index.html` in a browser. To make a single shareable file, run `python3 build-preview.py`. When `styles.css` or a script changes, bump the `?v=` tag on its link in `index.html`.
 
 Images go in `assets/` (see `assets/README.md`); missing ones show a placeholder.

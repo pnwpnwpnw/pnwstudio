@@ -3,6 +3,7 @@
 //   #/activities        home, scrolled to the activity categories
 //   #/about             home, scrolled to the footer
 //   #/relaxation[/tab]  #/gift[/tab]  #/festive[/tab]
+//   #/play/<game>       a playable game from games/*.js
 
 const PAGES = {
   relaxation: {
@@ -57,7 +58,7 @@ const PAGES = {
     items: [
       { meta: 'Christmas', tab: 'christmas', title: 'Decorate a Christmas tree', text: 'Hang ornaments and lights on your tree', img: 'assets/festive-tree.png' },
       { meta: 'Christmas', tab: 'christmas', title: 'Build a snowman', text: 'Stack, dress and name your snowman', img: 'assets/festive-snowman.png' },
-      { meta: 'Christmas', tab: 'christmas', title: 'Decorate gingerbread cookies', text: 'Ice and decorate a tray of cookies', img: 'assets/festive-gingerbread.png' },
+      { meta: 'Christmas', tab: 'christmas', title: 'Gingerbread fortune cookie', text: 'Decorate a cookie, bake it, then break it open for your December fortune', img: 'assets/festive-gingerbread.png', play: 'gingerbread' },
       { meta: 'Loy Krathong', tab: 'loykrathong', title: 'Loy Krathong', text: 'Make a krathong and float it', img: 'assets/festive-loykrathong.png' },
       { meta: 'Songkran', tab: 'songkran', title: 'Songkran', text: 'Pour water for a blessing and splash the characters', img: 'assets/festive-songkran.png' },
     ],
@@ -109,7 +110,11 @@ function renderPage(key, tab) {
   `;
 
   subView.querySelectorAll('.play').forEach((btn) => {
-    btn.addEventListener('click', () => openModal(items[Number(btn.dataset.n)]));
+    const item = items[Number(btn.dataset.n)];
+    btn.addEventListener('click', () => {
+      if (item.play && window.GAMES?.[item.play]) location.hash = `#/play/${item.play}`;
+      else openModal(item);
+    });
   });
 }
 
@@ -125,7 +130,15 @@ function route() {
   closeMenu();
   const [, page = '', tab] = location.hash.split('/');
 
-  if (PAGES[page]) {
+  const game = page === 'play' && window.GAMES?.[tab];
+  if (game) {
+    homeView.hidden = true;
+    subView.hidden = false;
+    game.mount(subView, { backHref: '#/festive', backLabel: 'Festive activities' });
+    setNav('activities');
+    document.title = `${game.title} · pnw studio`;
+    window.scrollTo(0, 0);
+  } else if (PAGES[page]) {
     homeView.hidden = true;
     subView.hidden = false;
     renderPage(page, tab);
