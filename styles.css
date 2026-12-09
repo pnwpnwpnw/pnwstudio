@@ -614,6 +614,36 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
   .quiz-answers { grid-template-columns: 1fr; }
 }
 
+/* My studio */
+.studio .wallet-bar { margin-top: 24px; }
+.name-form { display: flex; gap: 8px; }
+.name-form input { width: 150px; height: 36px; padding: 0 12px; font: inherit; font-size: 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--text); }
+.studio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.studio-card { display: flex; flex-direction: column; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; transition: border-color var(--fast) var(--ease); }
+a.studio-card:hover, a.studio-tile:hover { border-color: var(--line-strong); }
+.studio-card .gift-art { aspect-ratio: 16 / 10; }
+.studio-card .gift-art canvas { width: auto; height: 78%; aspect-ratio: 1; }
+.studio-card .gift-body h3 { margin-top: 4px; }
+.studio-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--accent); }
+a.studio-card:hover .studio-cta .icon { transform: translateX(2px); }
+.studio-cta .icon { transition: transform var(--fast) var(--ease); }
+.soon { opacity: 0.65; }
+.studio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.studio-tile { display: flex; align-items: center; gap: 16px; padding: 12px 20px 12px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; transition: border-color var(--fast) var(--ease); }
+.studio-tile > div:nth-child(2) { flex: 1; }
+.studio-tile h3 { font-size: 16px; line-height: 22px; font-weight: 500; }
+.studio-tile p { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+.studio-tile > .icon { color: var(--text-3); }
+.studio-peek { display: flex; align-items: center; justify-content: center; min-width: 96px; height: 72px; padding: 0 8px; border-radius: 10px; background: #fbf4f0; font-size: 13px; }
+.studio-peek canvas { width: 44px; height: 44px; margin: 0 -4px; }
+.studio-peek canvas:only-child { width: 60px; height: 60px; }
+@media (max-width: 1024px) { .studio-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) {
+  .studio-grid, .studio-row { grid-template-columns: 1fr; }
+  .studio-card .gift-art { aspect-ratio: 16 / 7; }
+  .studio .wallet-actions { width: 100%; }
+}
+
 [hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {

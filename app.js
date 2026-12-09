@@ -4,6 +4,7 @@
 //   #/about             home, scrolled to the footer
 //   #/relaxation[/tab]  #/gift[/tab]  #/festive[/tab]
 //   #/play/<game>       a playable game from games/*.js
+//   #/mystudio          My studio: berries, mini games, quiz, gift shop (mystudio.js)
 //   #/shop, #/opengift/<code>, #/quiz[/<result>]   views from shop.js and quiz.js (window.VIEWS)
 
 const PAGES = {
@@ -18,15 +19,11 @@ const PAGES = {
       { id: 'cooking', label: 'Cooking' },
       { id: 'baking', label: 'Baking' },
       { id: 'home', label: 'Home and decor' },
-      { id: 'arcade', label: 'Arcade' },
-      { id: 'quiz', label: 'Quizzes' },
     ],
     items: [
       { meta: 'Cooking', tab: 'cooking', title: 'Cooking game', text: 'Pick ingredients and cook a dish', img: 'assets/game-cooking.png' },
       { meta: 'Baking', tab: 'baking', title: 'Bakery game', text: 'Bake and decorate sweet treats', img: 'assets/game-bakery.png' },
       { meta: 'Cooking', tab: 'cooking', title: 'Som tam game', text: 'Pound your own papaya salad', img: 'assets/game-somtam.png' },
-      { meta: 'Quiz', tab: 'quiz', title: 'Which little gift are you?', text: 'Seven cozy questions and a result card to save and share', img: 'assets/quiz-gift.png', go: '#/quiz' },
-      { meta: 'Arcade', tab: 'arcade', title: 'Berry basket', text: 'Catch falling strawberries and earn berries to spend on gifts', img: 'assets/game-berrybasket.png', play: 'berrybasket' },
       { meta: 'Home and decor', tab: 'home', title: 'Cozy room', text: 'Pick a wall and floor, arrange furniture, then turn the lights off', img: 'assets/game-homedecor.png', play: 'cozyroom' },
     ],
   },
@@ -45,7 +42,6 @@ const PAGES = {
     items: [
       { meta: 'Photo', tab: 'photo', title: 'Photo booth', text: 'Choose frames and backgrounds for your photos', img: 'assets/activity-photobooth.png' },
       { meta: 'Video', tab: 'video', title: 'Fog mirror video', text: 'Write a message on a foggy mirror and save it as a video', img: 'assets/activity-fogmirror.png' },
-      { meta: 'Gift', tab: 'gift', title: 'Gift shop', text: 'Spend your berries on a gift and send it to a friend as a link', img: 'assets/activity-giftshop.png', go: '#/shop' },
       { meta: 'Gift', tab: 'gift', title: 'Unwrapped gift', text: 'Open a surprise box and see what is inside', img: 'assets/activity-unwrapped.png' },
     ],
   },
@@ -109,7 +105,7 @@ function renderPage(key, tab) {
             <span class="item-meta">${i.meta}</span>
             <h3>${i.title}</h3>
             <p>${i.text}</p>
-            <button class="btn btn-secondary btn-sm play" data-n="${n}">${i.go ? 'Open' : 'Play'}</button>
+            <button class="btn btn-secondary btn-sm play" data-n="${n}">Play</button>
           </div>
         </article>`).join('')}
     </div>
@@ -118,8 +114,7 @@ function renderPage(key, tab) {
   subView.querySelectorAll('.play').forEach((btn) => {
     const item = items[Number(btn.dataset.n)];
     btn.addEventListener('click', () => {
-      if (item.go) location.hash = item.go;
-      else if (item.play && window.GAMES?.[item.play]) location.hash = `#/play/${item.play}`;
+      if (item.play && window.GAMES?.[item.play]) location.hash = `#/play/${item.play}`;
       else openModal(item);
     });
   });
@@ -143,14 +138,14 @@ function route() {
     homeView.hidden = true;
     subView.hidden = false;
     view.mount(subView, [tab, ...rest].filter(Boolean));
-    setNav(page === 'shop' ? 'shop' : '');
+    setNav(page === 'opengift' ? '' : 'mystudio');
     document.title = `${view.title} · pnw studio`;
     window.scrollTo(0, 0);
   } else if (game) {
     homeView.hidden = true;
     subView.hidden = false;
     game.mount(subView, { backHref: game.back.href, backLabel: game.back.label });
-    setNav('activities');
+    setNav(game.back.href === '#/mystudio' ? 'mystudio' : 'activities');
     document.title = `${game.title} · pnw studio`;
     window.scrollTo(0, 0);
   } else if (PAGES[page]) {

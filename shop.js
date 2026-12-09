@@ -35,7 +35,7 @@
       root.innerHTML = `
         <section class="game shop">
           <div class="game-head">
-            <a class="back-link" href="#/gift">${ARROW_LEFT}Gift</a>
+            <a class="back-link" href="#/mystudio">${ARROW_LEFT}My studio</a>
             <h1>Gift shop</h1>
             <p class="shop-sub">Spend the berries you earn playing on little gifts, then send one to a friend as a link.</p>
           </div>

@@ -379,6 +379,6 @@
   }
 
   window.GAMES = Object.assign(window.GAMES || {}, {
-    berrybasket: { title: 'Berry basket', back: { href: '#/relaxation', label: 'Relaxation' }, mount },
+    berrybasket: { title: 'Berry basket', back: { href: '#/mystudio', label: 'My studio' }, mount },
   });
 })();
