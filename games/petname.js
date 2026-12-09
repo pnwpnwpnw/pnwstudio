@@ -40,7 +40,7 @@
     sky: { label: 'sky blue', c: '#cfe1f4' },
   };
   const ACCS = {
-    none: 'no hat, just vibes',
+    none: 'nothing on their head',
     beret: 'a blue beret',
     bow: 'a pink bow',
     flowers: 'a flower crown',
@@ -393,11 +393,8 @@
     ctx.restore();
   }
 
-  function drawBackdrop(ctx, t) {
-    const g = ctx.createLinearGradient(0, 0, 0, SIZE);
-    g.addColorStop(0, '#f8e3ea');
-    g.addColorStop(1, '#fbf3ec');
-    ctx.fillStyle = g;
+  function drawBackdrop(ctx) {
+    ctx.fillStyle = '#f7ece9';
     ctx.fillRect(0, 0, SIZE, SIZE);
     // soft polka dots
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
@@ -409,16 +406,6 @@
     // cushion
     ellipse(ctx, SIZE / 2, 470, 190, 46, '#e9b7c9');
     ellipse(ctx, SIZE / 2, 458, 176, 36, '#f4cad8');
-    // floating hearts
-    [[90, 120, 0], [510, 180, 1.4], [120, 330, 2.8], [480, 380, 4.1]].forEach(([x, y, ph]) => {
-      const yy = y + Math.sin(t * 1.2 + ph) * 8;
-      ctx.fillStyle = 'rgba(194,56,111,0.16)';
-      ctx.beginPath();
-      ctx.moveTo(x, yy + 10);
-      ctx.bezierCurveTo(x - 16, yy, x - 10, yy - 14, x, yy - 5);
-      ctx.bezierCurveTo(x + 10, yy - 14, x + 16, yy, x, yy + 10);
-      ctx.fill();
-    });
   }
 
   function drawRibbon(ctx, text) {
@@ -442,26 +429,23 @@
     canvas.height = 1350;
     const ctx = canvas.getContext('2d');
     const W = 1080;
-    const g = ctx.createLinearGradient(0, 0, 0, 1350);
-    g.addColorStop(0, '#f8e3ea');
-    g.addColorStop(1, '#fbf3ec');
-    ctx.fillStyle = g;
+    ctx.fillStyle = '#f7ece9';
     ctx.fillRect(0, 0, W, 1350);
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     for (let y = 40; y < 1350; y += 80) {
       for (let x = (y / 80) % 2 ? 80 : 40; x < W; x += 80) { ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
     }
-    ctx.beginPath(); ctx.roundRect(60, 60, W - 120, 1230, 48); ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+    ctx.beginPath(); ctx.roundRect(60, 60, W - 120, 1230, 48); ctx.fillStyle = '#fffcfa'; ctx.fill();
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#6f6884';
     ctx.font = '500 32px Montserrat, system-ui, sans-serif';
-    ctx.fillText('Meet my new pet', W / 2, 170);
+    ctx.fillText('I adopted a pet', W / 2, 150);
 
-    ellipse(ctx, W / 2, 735, 280, 56, '#f4cad8');
+    ellipse(ctx, W / 2, 760, 280, 52, '#f4cad8');
     ctx.save();
-    ctx.translate(W / 2, 520);
+    ctx.translate(W / 2, 545);
     ctx.scale(2.3, 2.3);
     drawPetAt(ctx, p, { t: 0.4 });
     ctx.restore();
@@ -470,10 +454,10 @@
     let size = 76;
     ctx.font = `500 ${size}px "Playfair Display", Georgia, serif`;
     while (ctx.measureText(p.name).width > W - 220 && size > 40) { size -= 4; ctx.font = `500 ${size}px "Playfair Display", Georgia, serif`; }
-    ctx.fillText(p.name, W / 2, 890);
+    ctx.fillText(p.name, W / 2, 900);
     ctx.fillStyle = '#c2386f';
-    ctx.font = 'italic 500 40px "Playfair Display", Georgia, serif';
-    ctx.fillText(`a ${describe(p)}`, W / 2, 960);
+    ctx.font = '500 36px Montserrat, system-ui, sans-serif';
+    ctx.fillText(`A ${describe(p)}`, W / 2, 960);
     ctx.fillStyle = '#59526b';
     ctx.font = '500 34px Montserrat, system-ui, sans-serif';
     ctx.fillText(p.trait, W / 2, 1040, W - 200);
@@ -490,17 +474,17 @@
   const CSS = `
     .pn-reels { display: grid; grid-template-columns: 0.8fr 1fr 1.2fr; gap: 6px; }
     .pn-reel { position: relative; height: 52px; overflow: hidden; display: grid; place-items: center; padding: 0 4px;
-      border-radius: 12px; background: var(--raised); font-family: var(--serif); font-size: 17px; line-height: 1.1; text-align: center; color: var(--text); }
+      border-radius: 10px; background: var(--raised); font-size: 15px; font-weight: 500; line-height: 1.1; text-align: center; color: var(--text); }
     .pn-reel span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pn-reel.spinning span { animation: pn-roll 90ms linear infinite; filter: blur(0.6px); color: var(--text-2); }
-    .pn-reel.landed { animation: pn-land 320ms var(--ease); box-shadow: inset 0 0 0 2px var(--accent); }
-    .pn-reel.empty span { color: var(--text-3); font-family: var(--sans); font-size: 13px; }
+    .pn-reel.landed { animation: pn-land 320ms var(--ease); background: var(--card); box-shadow: inset 0 0 0 1px var(--line-strong); }
+    .pn-reel.empty span { color: var(--text-3); font-weight: 400; font-size: 13px; }
     @keyframes pn-roll { from { transform: translateY(-40%); } to { transform: translateY(40%); } }
     @keyframes pn-land { 0% { transform: scale(0.96); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
     .pn-info { display: flex; flex-direction: column; gap: 8px; }
     .pn-info[hidden] { display: none; }
-    .pn-trait { font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.35; color: var(--accent); }
-    @media (max-width: 400px) { .pn-reel { font-size: 15px; } }
+    .pn-trait { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--text); }
+    @media (max-width: 400px) { .pn-reel { font-size: 14px; } }
     .pn-family { display: flex; flex-wrap: wrap; gap: 6px; }
     .pn-family canvas { width: 48px; height: 48px; border-radius: 12px; background: #fbf3ec; border: 1px solid var(--line); }
     .pn-card { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 20px; border: 1px solid var(--line); }
@@ -561,7 +545,7 @@
               <span class="tool-label">A friend adopted</span>
               <p class="fortune-text">${esc(shared.name)}</p>
               <p class="pn-trait">${esc(shared.trait)}</p>
-              <p class="panel-text">A ${esc(describe(shared))} with ${esc(ACCS[shared.acc])}. Spin the reels to find a pet of your own.</p>
+              <p class="panel-text">A ${esc(describe(shared))} with ${esc(ACCS[shared.acc])}.</p>
               <a class="btn btn-primary btn-block" href="#/play/petname">Find your own pet</a>
             </div>
           </div>
@@ -594,7 +578,7 @@
             </div>
 
             <div class="pn-info" data-panel="ready">
-              <p class="panel-text">Spin the reels for a name. The egg hatches into a little pet that's only yours: a bunny, kitten, puppy, frog, maybe a sparkly one.</p>
+              <p class="panel-text">Spin for a name and the egg hatches. It could be a bunny, kitten, puppy, hamster, bear cub, duckling, frog or lamb. About 1 egg in 16 is sparkly.</p>
               <p class="panel-text muted" data-reward></p>
             </div>
 
@@ -651,7 +635,7 @@
     function actions(busy = false) {
       const box = $('[data-actions]');
       if (phase === 'ready') {
-        box.innerHTML = `<button class="btn btn-primary btn-block" data-act="spin" ${busy ? 'disabled' : ''}>${busy ? 'Spinning…' : 'Spin'}</button>`;
+        box.innerHTML = `<button class="btn btn-primary btn-block" data-act="spin" ${busy ? 'disabled' : ''}>${busy ? 'Spinning' : 'Spin'}</button>`;
       } else if (phase === 'named') {
         box.innerHTML = `
           <button class="btn btn-primary btn-block" data-act="adopt" ${busy ? 'disabled' : ''}>Adopt ${esc(name.first)}</button>
@@ -705,7 +689,7 @@
         pet = randomPet();
       }
       actions(true);
-      hint.textContent = withPet ? 'The egg is wobbling…' : 'Thinking of a new name…';
+      hint.textContent = withPet ? 'Hatching' : 'New name';
       const tick = setInterval(() => {
         Object.entries(reels).forEach(([k, r]) => {
           if (!r.classList.contains('spinning')) return;
@@ -737,7 +721,7 @@
       $('[data-name]').textContent = n;
       $('[data-trait]').textContent = pet.trait;
       $('[data-about]').textContent = `A ${describe(pet)} wearing ${ACCS[pet.acc]}.`;
-      hint.textContent = pet.sparkly ? 'A sparkly one! Only a few eggs hold these' : `Say hi to ${name.first}`;
+      hint.textContent = pet.sparkly ? 'A sparkly one. About 1 egg in 16 holds one' : `Say hi to ${name.first}`;
       setPhase('named');
     }
 
@@ -757,7 +741,7 @@
       $('[data-name2]').textContent = p.name;
       $('[data-earned]').innerHTML = earned
         ? `${wallet.ICON} +${earned} berries for your wallet`
-        : `${esc(name.first)} will wait for you in your studio.`;
+        : `${esc(name.first)} is in your studio now.`;
       hint.textContent = `${name.first} moved in`;
       setPhase('adopted');
       $('[data-family]').innerHTML = family();
@@ -794,7 +778,7 @@
     function render(dt) {
       clock += dt;
       ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-      drawBackdrop(ctx, clock);
+      drawBackdrop(ctx);
       ctx.save();
       ctx.translate(SIZE / 2, 330);
 
