@@ -19,7 +19,7 @@ A fun creative project for pnw that can grow into some revenue. Make cute things
 The main job right now is shipping short, shareable mini games, in the spirit of:
 
 - **Make and float a krathong** (like posyforyou.com/krathong): pick a base, decorate it (or tap "random"), then float it on a shared river with a message.
-- **Quiz with a shareable result** (like OOOPEN Lab quizzes): answer a few cute questions, get a result card worth posting.
+- **Personality quiz with a shareable result** (like OOOPEN Lab's animal-type quizzes): answer a few cute questions, find out "which cute character are you," and get a result card worth posting. Tarot-style draws and fun generators fit here too.
 
 What makes a mini game right for this site:
 
