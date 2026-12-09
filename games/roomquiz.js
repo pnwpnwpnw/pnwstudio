@@ -76,7 +76,6 @@
         ctx.fillStyle = g;
         ctx.fillRect(-100, -200, 200, 200);
         ellipse(ctx, 0, -110, 58, 58, '#ffe9a8');
-        ellipse(ctx, 24, -128, 50, 52, 'rgba(255, 250, 230, 0)');
         ellipse(ctx, -22, -126, 9, 7, 'rgba(230, 196, 110, 0.5)');
         ellipse(ctx, 20, -86, 12, 9, 'rgba(230, 196, 110, 0.45)');
         ellipse(ctx, 26, -136, 6, 5, 'rgba(230, 196, 110, 0.45)');
@@ -253,51 +252,39 @@
   const RESULTS = {
     attic: {
       name: 'Moonlit attic',
-      tag: 'The night dreamer',
-      text: 'Slanted ceiling, a round window full of stars, and a notebook under the pillow. You do your best thinking when everyone else is asleep.',
-      traits: ['Dreamy', 'Curious', 'Gentle'],
+      text: 'A sloped ceiling, a round window and a notebook under the pillow. You have your best ideas at 2 am and text them to no one.',
       item: 'moonlamp',
-      wall: '#d9d2ee', floor: '#b8a7d8', night: true,
+      wall: '#d9d2ee', floor: '#b8a7d8', detail: 'stars', night: true,
     },
     nook: {
       name: 'Rainy reading nook',
-      tag: 'The cozy keeper',
-      text: 'A window seat, a pile of blankets and a pot of tea that never gets cold. You are the calm place your friends come back to.',
-      traits: ['Calm', 'Warm', 'Loyal'],
+      text: 'A window seat with three blankets and a pot of tea that has gone cold twice. Friends come over just to sit near you and read.',
       item: 'teapot',
-      wall: '#d6e6f3', floor: '#c9a27e', rain: true,
+      wall: '#d6e6f3', floor: '#c9a27e', detail: 'books', rain: true,
     },
     studio: {
       name: 'Sunny art studio',
-      tag: 'The little maker',
-      text: 'Paint on your sleeve and three projects on the go. You turn ordinary afternoons into something you can hang on the wall.',
-      traits: ['Creative', 'Bright', 'Playful'],
+      text: 'Paint on your sleeve and four projects on the go, none of them finished. The fridge is covered in things you made.',
       item: 'easel',
-      wall: '#f8ecd2', floor: '#e2c59f', sun: true,
+      wall: '#f8ecd2', floor: '#e2c59f', detail: 'sketches', sun: true,
     },
     kitchen: {
       name: 'Strawberry kitchen',
-      tag: 'The sweet host',
-      text: 'Something is always in the oven when you are around. You feed people, remember birthdays and make every guest feel at home.',
-      traits: ['Generous', 'Sweet', 'Lively'],
+      text: 'Something is always in the oven. You know how everyone takes their coffee, and nobody leaves your place hungry.',
       item: 'cakestand',
-      wall: '#f6d9df', floor: '#f5f1ea', tiles: true,
+      wall: '#f6d9df', floor: '#f5f1ea', detail: 'jars', tiles: true,
     },
     greenhouse: {
       name: 'Greenhouse corner',
-      tag: 'The quiet grower',
-      text: 'Plants on every shelf, each one with a name. You are patient, you notice small changes, and you help things grow, people included.',
-      traits: ['Patient', 'Kind', 'Grounded'],
+      text: 'Eleven plants, all with names. You water on Sundays, notice the first new leaf, and are very patient with slow things.',
       item: 'terrarium',
-      wall: '#d8e6d3', floor: '#c9a27e', leaves: true,
+      wall: '#d8e6d3', floor: '#c9a27e', detail: 'hanging', leaves: true,
     },
     fort: {
       name: 'Pillow fort',
-      tag: 'The soft heart',
-      text: 'Fairy lights, too many cushions and a movie everyone has seen before. You make the world feel safe and a little bit silly.',
-      traits: ['Cuddly', 'Fun', 'Caring'],
+      text: 'Fairy lights, every cushion in the house, and the same film you have seen nine times. Your room is where sleepovers happen.',
       item: 'beanbag',
-      wall: '#fbe7d6', floor: '#cfc3e2', lights: true,
+      wall: '#fbe7d6', floor: '#cfc3e2', detail: 'lights',
     },
   };
 
@@ -379,11 +366,6 @@
     const floorY = 210;
     ctx.fillStyle = r.wall;
     ctx.fillRect(0, 0, 400, floorY);
-    const wg = ctx.createLinearGradient(0, 0, 0, floorY);
-    wg.addColorStop(0, r.night ? 'rgba(40, 30, 80, 0.12)' : 'rgba(255,255,255,0.3)');
-    wg.addColorStop(1, 'rgba(0,0,0,0.03)');
-    ctx.fillStyle = wg;
-    ctx.fillRect(0, 0, 400, floorY);
 
     // floor
     if (r.tiles) {
@@ -439,8 +421,9 @@
       ctx.fillRect(wx + 8, wy + 52, 84, 4);
     }
 
-    // a wall detail on the left
-    if (r.lights) {
+    // one wall detail on the left, different for each room
+    const d = r.detail;
+    if (d === 'lights') {
       ctx.strokeStyle = '#8f7f6e';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -452,12 +435,69 @@
         const y = (1 - t) * (1 - t) * 22 + 2 * (1 - t) * t * 62 + t * t * 22;
         ellipse(ctx, x, y + 6, 4, 5, ['#ffe08a', '#f6a6bb', '#bcdcf4'][i % 3]);
       }
-    } else if (r.night) {
+    } else if (d === 'stars') {
       [[40, 40], [110, 70], [180, 30], [70, 120], [200, 110]].forEach(([x, y], i) => star(ctx, x, y, 4 + (i % 2) * 2, 'rgba(255, 255, 255, 0.8)'));
-    } else {
-      rr(ctx, 50, 50, 60, 72, 4, '#fffaf2');
-      rr(ctx, 56, 56, 48, 60, 2, r.wall);
-      heart(ctx, 80, 88, 14, '#f07a95');
+    } else if (d === 'books') {
+      // a wall shelf with leaning books
+      rr(ctx, 30, 110, 130, 7, 2, '#b98256');
+      const cols = ['#e88aa8', '#7fa7d9', '#f2c26b', '#8cc7a0', '#b49be0', '#f09a73'];
+      let x = 38;
+      [30, 36, 26, 34, 30].forEach((h, i) => { rr(ctx, x, 110 - h, 12, h, 2, cols[i]); x += 14; });
+      ctx.save();
+      ctx.translate(x + 6, 110);
+      ctx.rotate(0.3);
+      rr(ctx, 0, -32, 12, 32, 2, cols[5]);
+      ctx.restore();
+      ellipse(ctx, 140, 102, 9, 8, '#fffaf2');
+      rr(ctx, 131, 102, 18, 8, 0, '#fffaf2');
+    } else if (d === 'sketches') {
+      // pinned sketches, a little crooked
+      [[40, 50, -0.08, '#fffdf8'], [100, 44, 0.06, '#fff4ea'], [64, 108, 0.04, '#fffdf8']].forEach(([x, y, rot, c], i) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        rr(ctx, 0, 0, 50, 58, 2, c);
+        ctx.strokeStyle = ['#f07a95', '#8ec5ea', '#9fd39a'][i];
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (i === 0) { ctx.arc(25, 30, 13, 0, Math.PI * 2); }
+        else if (i === 1) { ctx.moveTo(8, 44); ctx.lineTo(20, 22); ctx.lineTo(30, 36); ctx.lineTo(42, 16); }
+        else { ctx.moveTo(10, 40); ctx.quadraticCurveTo(25, 10, 40, 40); }
+        ctx.stroke();
+        ellipse(ctx, 25, 4, 3.5, 3.5, '#f2c26b');
+        ctx.restore();
+      });
+    } else if (d === 'jars') {
+      // a shelf of jars and a hanging spoon rail
+      rr(ctx, 30, 96, 140, 7, 2, '#ffffff');
+      [[46, 22, '#f6a6bb'], [76, 30, '#f2c26b'], [106, 18, '#f07a95'], [136, 26, '#e3dcf1']].forEach(([x, h, c]) => {
+        rr(ctx, x - 11, 96 - h, 22, h, 5, 'rgba(255,255,255,0.75)');
+        rr(ctx, x - 9, 96 - h * 0.6, 18, h * 0.6 - 2, 4, c);
+        rr(ctx, x - 12, 96 - h - 5, 24, 6, 2, '#c99668');
+      });
+      rr(ctx, 40, 140, 120, 4, 2, '#c9b9a6');
+      [[60, 0], [90, 1], [120, 2]].forEach(([x, k]) => {
+        rr(ctx, x - 1.5, 142, 3, 30, 1, '#c9b9a6');
+        if (k === 0) ellipse(ctx, x, 176, 6, 8, '#c9b9a6');
+        if (k === 1) rr(ctx, x - 7, 170, 14, 12, 3, '#c9b9a6');
+        if (k === 2) { ctx.strokeStyle = '#c9b9a6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, 178, 7, 10, 0, 0, Math.PI * 2); ctx.stroke(); }
+      });
+    } else if (d === 'hanging') {
+      // a hanging pot with trailing leaves
+      ctx.strokeStyle = '#a08a74';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(90, 0); ctx.lineTo(70, 70); ctx.moveTo(90, 0); ctx.lineTo(110, 70);
+      ctx.stroke();
+      rr(ctx, 66, 68, 48, 26, 8, '#e4a67e');
+      ellipse(ctx, 90, 68, 26, 6, '#79b688');
+      [[72, 96, 120], [92, 98, 150], [108, 94, 112]].forEach(([x, y0, y1]) => {
+        ctx.strokeStyle = '#6aa77b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x, y0 - 6); ctx.quadraticCurveTo(x - 8, (y0 + y1) / 2, x + 2, y1); ctx.stroke();
+        for (let y = y0 + 6; y < y1; y += 14) ellipse(ctx, x - 4 + ((y / 14) % 2) * 8, y, 6, 3.5, '#8cc79a', 0.5);
+      });
     }
   }
 
@@ -493,36 +533,30 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#59526b';
     ctx.font = '500 34px Montserrat, system-ui, sans-serif';
-    ctx.fillText('My room is a…', W / 2, 870);
+    ctx.fillText('My room is a', W / 2, 870);
     ctx.fillStyle = '#221d33';
-    ctx.font = '400 88px "Playfair Display", Georgia, serif';
-    ctx.fillText(r.name, W / 2, 970);
-    ctx.fillStyle = '#c2386f';
-    ctx.font = 'italic 500 44px "Playfair Display", Georgia, serif';
-    ctx.fillText(r.tag, W / 2, 1040);
+    ctx.font = '400 92px "Playfair Display", Georgia, serif';
+    ctx.fillText(r.name, W / 2, 975);
 
-    // trait pills
-    ctx.font = '600 30px Montserrat, system-ui, sans-serif';
-    const pad = 28;
-    const widths = r.traits.map((t) => ctx.measureText(t).width + pad * 2);
-    const total = widths.reduce((a, b) => a + b, 0) + 16 * (widths.length - 1);
-    let x = (W - total) / 2;
-    r.traits.forEach((t, i) => {
-      ctx.beginPath();
-      ctx.roundRect(x, 1080, widths[i], 60, 30);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.fillStyle = '#221d33';
-      ctx.fillText(t, x + widths[i] / 2, 1121);
-      x += widths[i] + 16;
+    // the description, wrapped
+    ctx.fillStyle = '#59526b';
+    ctx.font = '400 32px Montserrat, system-ui, sans-serif';
+    const words = r.text.split(' ');
+    const lines = [];
+    let line = '';
+    words.forEach((w) => {
+      const t = line ? `${line} ${w}` : w;
+      if (ctx.measureText(t).width > 820 && line) { lines.push(line); line = w; } else line = t;
     });
+    lines.push(line);
+    lines.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, 1050 + i * 46));
 
+    ctx.fillStyle = '#c2386f';
+    ctx.font = '600 30px Montserrat, system-ui, sans-serif';
+    ctx.fillText(`Unlocked: ${it.label.toLowerCase()}`, W / 2, 1222);
     ctx.fillStyle = '#6f6884';
-    ctx.font = '500 30px Montserrat, system-ui, sans-serif';
-    ctx.fillText(`Unlocked for my room: ${it.label.toLowerCase()}`, W / 2, 1205);
-    ctx.font = 'italic 500 34px "Playfair Display", Georgia, serif';
-    ctx.fillStyle = '#221d33';
-    ctx.fillText('pnw studio ♡', W / 2, 1290);
+    ctx.font = '500 26px Montserrat, system-ui, sans-serif';
+    ctx.fillText('Which room are you? · pnwpnwpnw.github.io/pnwstudio', W / 2, 1290);
   }
 
   // Small square preview of a room item for buttons and lists.
@@ -557,10 +591,10 @@
       const have = unlocked();
       root.innerHTML = `
         <section class="game quiz">
-          ${head('<p class="shop-sub">Six cozy questions. Your result unlocks a decoration for your own room, plus a card to save and share.</p>')}
+          ${head('<p class="shop-sub">Six questions about how you like to spend time at home. Your answer unlocks one decoration for your room.</p>')}
           <div class="quiz-intro">
             <div class="quiz-peek">${Object.keys(ITEMS).map((id) => `<canvas data-item="${id}" width="144" height="144" aria-hidden="true"${have.includes(id) ? '' : ' style="opacity:.55"'}></canvas>`).join('')}</div>
-            ${have.length ? `<p class="panel-text">You have unlocked ${have.length} of ${Object.keys(ITEMS).length} room decorations.</p>` : ''}
+            ${have.length ? `<p class="panel-text">${have.length} of ${Object.keys(ITEMS).length} decorations unlocked. Retake it to find the others.</p>` : ''}
             <button class="btn btn-primary" data-act="begin">Start the quiz</button>
           </div>
         </section>`;
@@ -623,18 +657,17 @@
       const link = `${location.origin}${location.pathname}#/play/roomquiz/${id}`;
       root.innerHTML = `
         <section class="game quiz">
-          ${head(mine ? '' : '<p class="shop-sub">A friend shared their room. Which one are you?</p>')}
+          ${head(mine ? '' : '<p class="shop-sub">Someone sent you their room. Take the quiz to find yours.</p>')}
           <div class="game-body quiz-result">
-            <div class="stage quiz-stage"><canvas class="quiz-card-img" aria-label="Result card: ${r.name}, ${r.tag}, with a ${it.label.toLowerCase()}"></canvas></div>
+            <div class="stage quiz-stage"><canvas class="quiz-card-img" aria-label="Result card: ${r.name}. ${r.text} Unlocked: ${it.label.toLowerCase()}."></canvas></div>
             <div class="panel">
               <span class="tool-label">${mine ? 'Your room is a' : 'Their room is a'}</span>
               <p class="fortune-text">${r.name}</p>
-              <p class="quiz-tag">${r.tag}</p>
-              <p class="panel-text">${r.text}</p>
+              ${mine ? '' : `<p class="panel-text">${r.text}</p>`}
               ${mine ? `
                 <div style="display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card)">
                   <canvas data-item="${r.item}" width="128" height="128" style="width:64px;height:64px;flex:none" aria-hidden="true"></canvas>
-                  <p class="panel-text" style="margin:0"><strong>${fresh ? 'Unlocked' : 'Already in your room'}:</strong> ${it.label.toLowerCase()}. It will be waiting in your 3D room.</p>
+                  <p class="panel-text" style="margin:0"><strong>${fresh ? 'New for your room' : 'Already unlocked'}:</strong> ${it.label.toLowerCase()}</p>
                 </div>` : ''}
               ${earned ? `<p class="panel-text">${window.WALLET.ICON} +${earned} berries for your wallet</p>` : ''}
               ${mine ? `
