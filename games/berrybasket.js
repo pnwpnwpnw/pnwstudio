@@ -131,10 +131,6 @@
   function drawHud(ctx, s) {
     ctx.font = '600 22px Montserrat, system-ui, sans-serif';
     ctx.textBaseline = 'top';
-    ctx.fillStyle = '#221d33';
-    ctx.textAlign = 'left';
-    ctx.fillText(`${s.score}`, 56, 22);
-    drawItem(ctx, { x: 34, y: 34, spin: 0, kind: 'berry' });
     ctx.textAlign = 'right';
     for (let i = 0; i < HEARTS; i++) {
       const x = W - 32 - i * 34;
@@ -189,8 +185,8 @@
           </div>
 
           <div class="panel" data-panel="ready">
-            <p class="panel-text">Catch strawberries in the basket. Golden ones are worth 5. Skip the burnt cookies: three and the round is over.</p>
-            <p class="panel-text">Every berry you catch goes to your wallet, to spend in the <a class="link" href="#/shop">gift shop</a>.</p>
+            <p class="panel-text">Catch strawberries in the basket. Golden ones count for 5. Three burnt cookies and the round ends.</p>
+            <p class="panel-text">Berries you catch go to your wallet for the <a class="link" href="#/shop">gift shop</a>.</p>
             <p class="panel-text muted" data-best></p>
             <button class="btn btn-primary btn-block" data-act="start">Start</button>
           </div>
@@ -326,7 +322,7 @@
     function start() {
       reset();
       setPhase('play');
-      hint.textContent = 'Catch the berries, dodge the burnt cookies';
+      hint.textContent = 'Avoid the burnt cookies';
       canvas.focus({ preventScroll: true });
     }
 

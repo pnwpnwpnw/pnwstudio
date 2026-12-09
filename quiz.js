@@ -156,12 +156,12 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#59526b';
     ctx.font = '500 34px Montserrat, system-ui, sans-serif';
-    ctx.fillText('I am a little…', W / 2, 840);
+    ctx.fillText('I am a little', W / 2, 840);
     ctx.fillStyle = '#221d33';
     ctx.font = '400 96px "Playfair Display", Georgia, serif';
     ctx.fillText(r.name, W / 2, 950);
     ctx.fillStyle = '#c2386f';
-    ctx.font = 'italic 500 44px "Playfair Display", Georgia, serif';
+    ctx.font = '500 40px Montserrat, system-ui, sans-serif';
     ctx.fillText(r.tag, W / 2, 1020);
 
     // trait pills
@@ -207,7 +207,7 @@
     function intro() {
       root.innerHTML = `
         <section class="game quiz">
-          ${head('<p class="shop-sub">Seven small questions. At the end you get a card to save and share, and a few berries for your wallet.</p>')}
+          ${head('<p class="shop-sub">Seven questions. You get a card to save or share, and 10 berries the first time.</p>')}
           <div class="quiz-intro">
             <div class="quiz-peek">${Object.keys(RESULTS).map((id) => `<canvas data-gift="${id}" width="120" height="120" aria-hidden="true"></canvas>`).join('')}</div>
             <button class="btn btn-primary" data-act="begin">Start the quiz</button>
@@ -268,7 +268,7 @@
       const link = `${location.origin}${location.pathname}#/quiz/${id}`;
       root.innerHTML = `
         <section class="game quiz">
-          ${head(mine ? '' : '<p class="shop-sub">A friend shared their result. Which one are you?</p>')}
+          ${head(mine ? '' : '<p class="shop-sub">Someone shared their result with you.</p>')}
           <div class="game-body quiz-result">
             <div class="stage quiz-stage"><canvas class="quiz-card-img" aria-label="Result card: ${r.name}, ${r.tag}"></canvas></div>
             <div class="panel">
@@ -279,10 +279,14 @@
               <p class="panel-text muted">Best match: ${RESULTS[r.match].name.toLowerCase()}</p>
               ${earned ? `<p class="panel-text">${window.WALLET.ICON} +${earned} berries for your wallet</p>` : ''}
               ${mine ? `
-                <button class="btn btn-primary btn-block" data-act="save">Save card</button>
-                <button class="btn btn-secondary btn-block" data-act="copy">Copy link to share</button>
-                <a class="btn btn-secondary btn-block" href="#/shop">Send a ${r.name.toLowerCase()} as a gift</a>
-                <button class="btn btn-secondary btn-block" data-act="again">Take it again</button>
+                <div class="tool-row">
+                  <button class="btn btn-primary btn-sm" data-act="save">Save card</button>
+                  <button class="btn btn-secondary btn-sm" data-act="copy">Copy link</button>
+                </div>
+                <div class="quiz-links">
+                  <a href="#/shop">Send one as a gift</a>
+                  <button data-act="again">Take it again</button>
+                </div>
               ` : `
                 <button class="btn btn-primary btn-block" data-act="again">Take the quiz</button>
               `}
@@ -314,8 +318,8 @@
       });
       root.querySelector('[data-act="copy"]')?.addEventListener('click', async (e) => {
         const btn = e.currentTarget;
-        try { await navigator.clipboard.writeText(link); btn.textContent = 'Link copied'; } catch { btn.textContent = link; }
-        setTimeout(() => { if (btn.isConnected) btn.textContent = 'Copy link to share'; }, 1600);
+        try { await navigator.clipboard.writeText(link); btn.textContent = 'Copied'; } catch { btn.textContent = link; }
+        setTimeout(() => { if (btn.isConnected) btn.textContent = 'Copy link'; }, 1600);
       });
     }
 

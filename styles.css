@@ -488,7 +488,7 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
   font-variant-numeric: tabular-nums;
   transition: border-color var(--fast) var(--ease);
 }
-.wallet-chip:hover { border-color: var(--accent); }
+.wallet-chip:hover { background: var(--raised); }
 .oven canvas:focus { outline: none; }
 .link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 
@@ -548,14 +548,15 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 
 .ledger { max-width: 440px; list-style: none; font-size: 14px; line-height: 20px; }
 .ledger li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--text-2); }
-.ledger .plus { color: #3f7a3a; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ledger .minus { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ledger .plus { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ledger .minus { color: var(--text-3); font-variant-numeric: tabular-nums; }
 
 .open-gift { text-align: center; }
 .open-gift .back-link { justify-content: center; }
 .open-gift .shop-sub { margin-left: auto; margin-right: auto; }
 .present { display: grid; place-items: center; margin-top: 40px; }
-.present-box { position: relative; width: 200px; height: 190px; border: 0; background: none; animation: wobble 2.4s var(--ease) infinite; }
+.present-box { position: relative; width: 200px; height: 190px; border: 0; background: none; transition: transform var(--fast) var(--ease); }
+.present-box:hover { transform: translateY(-3px); }
 .present-box .box, .present-box .lid { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 10px; }
 .present-box .box {
   bottom: 0; width: 170px; height: 130px;
@@ -577,14 +578,8 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
 .present-inside:empty { display: none; }
 .present-inside canvas { width: 200px; height: 200px; animation: rise 600ms var(--ease) both; }
 .gift-name { font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.2; }
-.gift-note { max-width: 32rem; }
+.gift-note { max-width: 32rem; font-size: 18px; line-height: 28px; color: var(--text); }
 .present-inside .tool-row { margin-top: 8px; }
-@keyframes wobble {
-  0%, 70%, 100% { transform: rotate(0); }
-  76% { transform: rotate(-4deg); }
-  84% { transform: rotate(4deg); }
-  92% { transform: rotate(-2deg); }
-}
 
 @media (max-width: 760px) {
   .wallet-chip { height: 32px; padding: 0 10px 0 8px; }
@@ -612,13 +607,16 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
   text-align: left;
   transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
-.quiz-answer:hover { border-color: var(--accent); }
+.quiz-answer:hover { background: var(--raised); }
 .quiz-answer:active { transform: scale(0.98); }
 .quiz-answer.picked { background: var(--accent); border-color: var(--accent); color: #fff; }
 .quiz-back { margin-top: 20px; }
 .quiz-stage { max-width: min(480px, calc((100vh - 260px) * 0.8)); }
 .quiz-card-img { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 20px; border: 1px solid var(--line); }
-.quiz-tag { margin-top: -12px; font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--accent); }
+.quiz-tag { margin-top: -12px; font-size: 15px; font-weight: 500; color: var(--text-2); }
+.quiz-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+.quiz-links a, .quiz-links button { padding: 0; border: 0; background: none; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+.quiz-links a:hover, .quiz-links button:hover { color: var(--text); }
 @media (max-width: 760px) {
   .quiz-answers { grid-template-columns: 1fr; }
 }
@@ -634,8 +632,6 @@ a.studio-card:hover, a.studio-tile:hover { border-color: var(--line-strong); }
 .studio-card .gift-art canvas { width: auto; height: 78%; aspect-ratio: 1; }
 .studio-card .gift-body h3 { margin-top: 4px; }
 .studio-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--accent); }
-a.studio-card:hover .studio-cta .icon { transform: translateX(2px); }
-.studio-cta .icon { transition: transform var(--fast) var(--ease); }
 .soon { opacity: 0.65; }
 .studio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .studio-tile { display: flex; align-items: center; gap: 16px; padding: 12px 20px 12px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; transition: border-color var(--fast) var(--ease); }
