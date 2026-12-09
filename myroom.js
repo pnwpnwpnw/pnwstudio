@@ -197,7 +197,7 @@
         <div class="room-card room-tray-card">
           <div class="room-card-body">
             <h2>Arrange</h2>
-            <p>${items.length ? 'Drag things to move them. Tap one for more.' : 'Nothing to arrange yet. Take Which room are you? to get your first thing.'}</p>
+            <p>${items.length ? 'Drag a thing to move it. Drag the floor to turn the room, pinch to zoom.' : 'Drag the floor to turn the room. Take Which room are you? to get your first thing.'}</p>
             ${away.length ? `
               <p class="room-tray-label">Put away (${away.length}). Tap to bring one back.</p>
               <div class="room-box">${away.map((i) => `<button class="room-box-item" data-act="place" data-key="${esc(i.key)}" aria-label="Bring back ${esc(i.label)}"></button>`).join('')}</div>` : ''}
@@ -264,7 +264,7 @@
 
     if (!canWebGL()) { fallback(); return; }
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    import('./3d/room.min.js?v=1')
+    import('./3d/room.min.js?v=2')
       .then((m) => {
         if (!document.body.contains(stage)) return;
         stage.querySelector('.room-loading')?.remove();

@@ -380,9 +380,10 @@ export function mount(stage, opts) {
   const solid = (obj) => { obj.updateMatrixWorld(true); blockers.push(new Box3().setFromObject(obj)); return obj; };
   const tagged = (obj, pick) => { obj.traverse((o) => { if (o.isMesh) o.userData.pick = pick; }); return obj; };
 
-  const frontWall = walls.front;
   shell.add(solid(onWall(makeBed(), 'back', -h + 0.8, h)));
-  shell.add(onWall(makeWindow(1.0, 0.95), 'back', -h + 2.05, h));
+  const wallStuff = { back: [walls.back], front: [walls.front], left: [walls.left], right: [walls.right] };
+  const flat = (obj, wall) => { wallStuff[wall].push(obj); return obj; };
+  shell.add(flat(onWall(makeWindow(1.0, 0.95), 'back', -h + 2.05, h), 'back'));
   const shelfN = 3;
   const shelf = onWall(makeShelf(shelfN), 'left', h - 0.95 - (shelfN * 0.42) / 2, h);
   shell.add(shelf);
@@ -398,19 +399,29 @@ export function mount(stage, opts) {
   table.position.set(0, 0, 0.1);
   shell.add(table);
   blockers.push(new Box3(new Vector3(-0.45, 0, -0.35), new Vector3(0.45, 0.5, 0.55)));
-  const poster = onWall(makePoster(), 'front', -0.2, h);
+  const poster = flat(onWall(makePoster(), 'front', -0.2, h), 'front');
   shell.add(poster);
 
   // Doors to the spaces you can add later. Each goes on its own wall.
   const doorSpots = { living: ['left', -h + 0.9], kitchen: ['right', h - 2.15], balcony: ['back', h - 0.9] };
   for (const d of doors) {
     const [wall, along] = doorSpots[d.id] || ['front', 0.9];
-    const door = tagged(onWall(makeDoor(d.label, d.id === 'balcony'), wall, along, h), { type: 'door', id: d.id });
+    const door = flat(tagged(onWall(makeDoor(d.label, d.id === 'balcony'), wall, along, h), { type: 'door', id: d.id }), wall);
     shell.add(door);
   }
 
   // Things hidden in the dollhouse view so you can see in
-  const dollhouseHide = [ceiling, lamp, frontWall, poster];
+  // Things hidden in the dollhouse view so you can see in. Walls (and what hangs on them) hide when the
+  // camera is on their side of the room, so you can turn the room all the way round.
+  const dollhouseHide = [ceiling, lamp];
+  const OUT = { back: [0, -1], front: [0, 1], left: [-1, 0], right: [1, 0] };
+  function cutaway() {
+    for (const [wall, list] of Object.entries(wallStuff)) {
+      const [ox, oz] = OUT[wall];
+      const hide = mode === 'arrange' && camera.position.x * ox + camera.position.z * oz > h * 0.9;
+      list.forEach((o) => { o.visible = !hide; });
+    }
+  }
 
   // Shelf slots: 2 planks × shelfN spots, in world space
   const shelfSlots = [];
@@ -519,13 +530,15 @@ export function mount(stage, opts) {
     const bob = me.target && !reduceMotion ? Math.sin(me.walkT * 9) * 0.015 : 0;
     return { pos: new Vector3(me.pos.x, EYE + bob, me.pos.z), quat: eyeQuat() };
   }
+  const orbit = { az: 0, el: 0.87, zoom: 1 }; // Arrange camera: turn with a drag, zoom with a pinch
   function dollhouseCamera() {
     const aspect = camera.aspect || 1;
     const fit = Math.max(1, 0.8 / aspect);
-    const pos = new Vector3(0, size * 1.25 * fit, size * 1.05 * fit);
+    const dist = size * 1.63 * fit * orbit.zoom * (1 + 0.25 * Math.abs(Math.sin(2 * orbit.az)));
+    const pos = new Vector3(Math.sin(orbit.az) * Math.cos(orbit.el), Math.sin(orbit.el), Math.cos(orbit.az) * Math.cos(orbit.el)).multiplyScalar(dist);
     const m = new PerspectiveCamera();
     m.position.copy(pos);
-    m.lookAt(0, 0, 0.04 * size);
+    m.lookAt(0, 0, 0);
     return { pos, quat: m.quaternion.clone() };
   }
   function setMode(next) {
@@ -585,7 +598,7 @@ export function mount(stage, opts) {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
-      gesture = { kind: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), fov: camera.fov };
+      gesture = { kind: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), fov: camera.fov, zoom: orbit.zoom };
       return;
     }
     gesture = { kind: 'tap', moved: 0 };
@@ -604,6 +617,7 @@ export function mount(stage, opts) {
       const [a, b] = [...pointers.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       if (mode === 'walk') { camera.fov = MathUtils.clamp(gesture.fov * (gesture.d / d), 40, 85); camera.updateProjectionMatrix(); }
+      else orbit.zoom = MathUtils.clamp(gesture.zoom * (gesture.d / d), 0.55, 1.4);
       return;
     }
     gesture.moved += Math.abs(dx) + Math.abs(dy);
@@ -616,6 +630,12 @@ export function mount(stage, opts) {
         layout[gesture.key] = { x: +g.position.x.toFixed(2), z: +g.position.z.toFixed(2) };
         select(gesture.key);
       }
+      return;
+    }
+    if (gesture.moved > 8 && mode === 'arrange') {
+      gesture.kind = 'orbit';
+      orbit.az -= dx * 0.008;
+      orbit.el = MathUtils.clamp(orbit.el + dy * 0.006, 0.4, 1.45);
       return;
     }
     if (gesture.moved > 8 && mode === 'walk') {
@@ -654,8 +674,8 @@ export function mount(stage, opts) {
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
   const onWheel = (e) => {
-    if (mode !== 'walk') return;
     e.preventDefault();
+    if (mode !== 'walk') { orbit.zoom = MathUtils.clamp(orbit.zoom + e.deltaY * 0.001, 0.55, 1.4); return; }
     camera.fov = MathUtils.clamp(camera.fov + e.deltaY * 0.03, 40, 85);
     camera.updateProjectionMatrix();
   };
@@ -786,6 +806,7 @@ export function mount(stage, opts) {
     pal.ears[0].rotation.z = 0.28 + (wave < 1 ? Math.sin(wave * Math.PI * 4) * 0.25 : 0);
     pal.head.rotation.x = MathUtils.lerp(pal.head.rotation.x, mode === 'walk' ? -0.25 : 0, 0.05);
 
+    cutaway();
     if (marker.visible) marker.material.opacity = 0.5 + Math.sin(t * 6) * 0.3;
     renderer.render(scene, camera);
   };
