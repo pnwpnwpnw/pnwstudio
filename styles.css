@@ -871,7 +871,22 @@ body.room-mode #sub-view { max-width: none; padding: 0; margin: 0; }
 }
 .room-stage { position: absolute; inset: 0; }
 .room-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-.room-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-2); font-size: 14px; }
+.room-loader {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 24px; background: var(--bg); text-align: center;
+  transition: opacity 300ms var(--ease);
+}
+.room-loader.is-done { opacity: 0; pointer-events: none; }
+.room-loader-art { width: 168px; height: auto; margin-bottom: 8px; }
+.room-loader-bunny { animation: loader-hop 1.4s var(--ease) infinite; }
+@keyframes loader-hop { 0%, 60%, 100% { transform: translateY(-2px); } 30% { transform: translateY(-8px); } }
+.room-loader.is-error .room-loader-bunny { animation: none; }
+.room-loader-title { font-size: 18px; line-height: 24px; font-weight: 500; color: var(--text); }
+.room-loader-step { min-height: 22px; font-size: 16px; line-height: 22px; color: var(--text-2); }
+.room-progress { width: min(240px, 70%); height: 6px; border-radius: 999px; background: var(--raised); overflow: hidden; }
+.room-progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); transition: width 200ms linear; }
+.room-loader-actions { display: flex; flex-direction: column; gap: 10px; width: min(320px, 100%); margin-top: 8px; }
 .room-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
 .room-top > * { pointer-events: auto; }
 .room-chip { white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--text-2); }
