@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#f7f5fa" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -45,7 +45,7 @@
       <span id="wallet-count">0</span>
     </a>
 
-    <a href="#/activities" class="btn btn-primary btn-sm nav-cta">Browse activities</a>
+    <a href="#/games" class="btn btn-primary btn-sm nav-cta">Play a mini game</a>
 
     <button class="account-btn" id="account-btn" aria-expanded="false" aria-controls="account-menu" aria-haspopup="true" aria-label="Your profile"></button>
     <div class="account-menu" id="account-menu" hidden></div>
@@ -60,8 +60,8 @@
       <div class="hero-text">
         <h1>Cozy games, gifts and festival crafts</h1>
         <p>Cook, bake, decorate a room, make a gift for someone, or celebrate Christmas, Loy Krathong and Songkran.</p>
-        <a href="#/activities" class="btn btn-primary">
-          Browse activities
+        <a href="#/games" class="btn btn-primary">
+          Play a mini game
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
       </div>
@@ -69,21 +69,22 @@
     </section>
 
     <section class="new" aria-labelledby="new-title">
-      <h2 id="new-title" class="section-title">New this season</h2>
+      <h2 id="new-title" class="section-title">Start with one of these</h2>
       <div class="new-list">
         <a href="#/play/postcard" class="new-item">
-          <div class="img-slot" style="--img: url('assets/new-postcard.png')"></div>
+          <div class="new-art"><canvas data-art="postcard" width="240" height="240" aria-hidden="true"></canvas></div>
           <span>Send a Christmas postcard</span>
         </a>
-        <a href="#/play/gingerbread" class="new-item">
-          <div class="img-slot" style="--img: url('assets/new-gingerbread.png')"></div>
-          <span>Gingerbread fortune cookie</span>
+        <a href="#/play/memorymatch" class="new-item">
+          <div class="new-art"><canvas data-art="memory" width="240" height="240" aria-hidden="true"></canvas></div>
+          <span>Seasonal memory match</span>
         </a>
-        <a href="#/festive/loykrathong" class="new-item">
-          <div class="img-slot" style="--img: url('assets/new-loykrathong.png')"></div>
-          <span>Loy Krathong making</span>
+        <a href="#/play/wishlantern" class="new-item">
+          <div class="new-art"><canvas data-art="lantern" width="240" height="240" aria-hidden="true"></canvas></div>
+          <span>Wish lantern</span>
         </a>
       </div>
+      <a href="#/games" class="text-link new-all">See all mini games</a>
     </section>
 
     <section class="categories" id="activities" aria-labelledby="cat-title">
@@ -172,11 +173,11 @@
   <script src="shop.js?v=5"></script>
   <script src="quiz.js?v=4"></script>
   <script src="minigames.js?v=2"></script>
-  <script src="mystudio.js?v=14"></script>
+  <script src="mystudio.js?v=15"></script>
   <script src="decor.js?v=2"></script>
   <script src="berries.js?v=1"></script>
   <script src="myroom.js?v=5"></script>
   <script src="account.js?v=2"></script>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

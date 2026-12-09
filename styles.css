@@ -1005,3 +1005,63 @@ body.room-mode #sub-view { max-width: none; padding: 0; margin: 0; }
 .funnel-small { margin: 12px 0 4px !important; font-size: 12px !important; line-height: 16px !important; color: var(--text-3) !important; }
 .funnel-later { margin-top: 4px; border: 0; background: none; padding: 8px; font: inherit; font-size: 14px; color: var(--text-2); }
 .funnel-later:hover { color: var(--text); }
+/* ---------- UX review pass (Dec 2026): phone tap sizes, home picks, coming-soon cards, play mode ---------- */
+/* Home: three real games to start with, drawn with the Mini games art */
+.new-art { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 16px; background: #fbf4f0; border: 1px solid var(--line); transition: border-color var(--fast) var(--ease); }
+.new-art canvas { width: 62%; height: auto; aspect-ratio: 1; }
+.new-item:hover .new-art { border-color: var(--line-strong); }
+.new-all { display: inline-block; margin-top: 20px; padding: 10px 0; font-size: 15px; font-weight: 500; }
+
+/* Activity cards that aren't built yet say so instead of offering a Play button */
+.item-soon .item-img { opacity: 0.7; }
+.soon-tag { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: var(--raised); font-size: 13px; line-height: 18px; color: var(--text-2); }
+
+@media (max-width: 760px) {
+  /* 44px touch areas without making the header heavier */
+  .menu-btn, .account-btn, .wallet-chip { position: relative; }
+  .menu-btn::after, .account-btn::after { content: ""; position: absolute; inset: -4px; }
+  .wallet-chip::after { content: ""; position: absolute; inset: -6px -2px; }
+  .btn-sm { height: 44px; }
+  .tab { height: 44px; }
+  .seg-btn { height: 40px; }
+  .back-link { padding: 10px 0; margin: -10px 0; }
+  .name-form input { height: 44px; font-size: 16px; }
+  .room-btn { height: 44px; }
+  .room-x { width: 44px; height: 44px; top: 2px; right: 2px; }
+  .quiz-links a, .quiz-links button { padding: 10px 0; }
+
+  /* Home picks */
+  .new-art { aspect-ratio: 1; border-radius: 14px; }
+  .new-item { font-size: 14px; line-height: 18px; }
+
+  /* Shops: two columns that never push past the screen edge */
+  .gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gift-card .btn { padding-left: 8px; padding-right: 8px; }
+
+  /* Mini games list: a compact row per game, so all ten fit in a few swipes */
+  .minigames .studio-card { flex-direction: row; align-items: stretch; gap: 4px; }
+  .minigames .studio-card .gift-art { flex: none; width: 104px; aspect-ratio: auto; }
+  .minigames .studio-card .gift-art canvas { width: 84px; height: 84px; }
+  .minigames .studio-card .gift-body { padding: 8px 8px 6px 10px; }
+  .minigames .studio-card .gift-body p { margin-bottom: 8px; }
+  .minigames .studio-grid { gap: 10px; }
+
+  /* My studio tiles: keep the picture small so the words get the room */
+  .studio-peek { min-width: 0; width: 96px; flex: none; overflow: hidden; }
+  .studio-tile { padding-right: 14px; }
+
+  /* Play mode: inside a game the tab bar steps aside so the main button sits higher */
+  body.play-mode .tabbar { display: none; }
+  body.play-mode { padding-bottom: env(safe-area-inset-bottom); }
+  body.play-mode .footer { display: none; }
+  body.play-mode .game { padding-top: 8px; }
+  body.play-mode .game-head h1 { margin-top: 12px; font-size: 32px; }
+  body.play-mode .game-body { margin-top: 16px; }
+  body.play-mode .stage { max-width: min(100%, 46dvh); }
+  /* Seasonal memory: while picking a season the board is only a preview, so keep it small */
+  .game-body:has([data-panel="pick"]:not([hidden])) .mm-stage { max-width: 168px; }
+  .game-body:has([data-panel="pick"]:not([hidden])) .mm-stage .stage-hint { display: none; }
+
+  /* Home: a shorter hero picture so the first games show sooner */
+  .hero-img { aspect-ratio: 16 / 11; }
+}

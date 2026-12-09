@@ -84,7 +84,7 @@ const slot = (img, cls, alt = '') =>
 function renderPage(key, tab) {
   const p = PAGES[key];
   const active = p.tabs.some((t) => t.id === tab) ? tab : 'all';
-  const items = active === 'all' ? p.items : p.items.filter((i) => i.tab === active);
+  const items = (active === 'all' ? p.items : p.items.filter((i) => i.tab === active)).slice().sort((a, b) => !!b.play - !!a.play);
   const count = (id) => p.items.filter((i) => i.tab === id).length;
 
   subView.innerHTML = `
@@ -103,7 +103,7 @@ function renderPage(key, tab) {
     </nav>
 
     <div class="grid">
-      ${items.map((i, n) => `
+      ${items.map((i, n) => (i.play ? `
         <article class="item">
           ${slot(i.img, 'item-img')}
           <div class="item-body">
@@ -112,7 +112,16 @@ function renderPage(key, tab) {
             <p>${i.text}</p>
             <button class="btn btn-secondary btn-sm play" data-n="${n}">Play</button>
           </div>
-        </article>`).join('')}
+        </article>` : `
+        <article class="item item-soon">
+          ${slot(i.img, 'item-img')}
+          <div class="item-body">
+            <span class="item-meta">${i.meta}</span>
+            <h3>${i.title}</h3>
+            <p>${i.text}</p>
+            <span class="soon-tag">Coming soon</span>
+          </div>
+        </article>`)).join('')}
     </div>
   `;
 
@@ -137,7 +146,8 @@ function setNav(name) {
 function setTab(page) {
   const tab = page === 'room' ? 'room'
     : ['games', 'quiz', 'play'].includes(page) ? 'games'
-    : page === 'shop' || page === 'opengift' || page === 'decor' ? 'shop'
+    : page === 'decor' ? 'room'
+    : page === 'shop' || page === 'opengift' ? 'shop'
     : page === 'mystudio' || page === 'berries' ? 'mystudio'
     : PAGES[page] ? '' : 'home';
   document.querySelectorAll('[data-tab]').forEach((a) => {
@@ -185,6 +195,7 @@ function route() {
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else window.scrollTo(0, 0);
   }
+  document.body.classList.toggle('play-mode', !!game);
   loadImages();
   if (!homeView.hidden) loadHero3D();
 }
@@ -254,4 +265,5 @@ window.addEventListener('hashchange', route);
 // On a phone, or when opened from the home screen, the app starts in your room. Shared links keep their own page.
 const phoneApp = matchMedia('(max-width: 760px)').matches || matchMedia('(display-mode: standalone)').matches;
 if (!location.hash && phoneApp && window.VIEWS?.room) history.replaceState(null, '', '#/room');
+document.querySelectorAll('#home-view canvas[data-art]').forEach((c) => window.MINIGAMES?.draw(c));
 route();
