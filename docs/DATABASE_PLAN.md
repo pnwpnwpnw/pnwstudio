@@ -1,5 +1,7 @@
 # Database plan
 
+> Read [SYSTEM_PLAN.md](SYSTEM_PLAN.md) first. It keeps this plan's main choice (Cloudflare D1 and sign-in in one Worker) and changes some details. Where they differ it wins: a shorter table list with no ledger, guest accounts made on the first claim instead of the first visit, LINE and Google instead of email links, 200 berries a day in total, a 300 berry import cap, berry packs on sale, and the wish sky later. The D1 Free limit is 500 MB per database, not 5 GB.
+
 Status: plan only. Nothing is set up yet. Written Dec 9, 2026. Sized for pnw's goal of 10,000 players in 6 months.
 
 ## Why change anything

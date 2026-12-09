@@ -1,5 +1,7 @@
 # pnw studio: tech stack plan
 
+> Read [SYSTEM_PLAN.md](SYSTEM_PLAN.md) first. It is the one plan for the backend, and where it differs from this doc it wins: no KV, 3D models as static files, static preview pictures instead of ones drawn by the Worker, Stripe berry packs instead of a tip button, LINE and Google sign-in, a domain at launch, and one build order.
+
 Status: proposal (Dec 9, 2026). Nothing here is built yet. pnw's direction: use Cloudflare for as much as possible because it is cheap, and say where something else is clearly better. Target: **10,000 users in 6 months**. **Nothing is paid for until launch**: everything is built and tested on free tiers first. The database, sign-in, row-level security, moving local progress to an account, berry abuse limits and privacy are covered in [DATABASE_PLAN.md](DATABASE_PLAN.md); this doc covers everything around it.
 
 ## Where we are today
