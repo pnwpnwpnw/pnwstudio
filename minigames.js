@@ -84,6 +84,15 @@
       c.beginPath(); c.moveTo(22, 62); c.lineTo(98, 62); c.lineTo(88, 98); c.lineTo(32, 98); c.fillStyle = TAN; c.fill();
       box(c, 26, 74, 68, 4, 2, '#cf9d62'); box(c, 30, 86, 60, 4, 2, '#cf9d62');
     },
+    postcard(c) {
+      c.save(); c.translate(60, 62); c.rotate(-0.08);
+      box(c, -44, -32, 88, 60, 4, '#fbf7f0');
+      c.fillStyle = '#ead9df'; c.fillRect(-2, -24, 2, 44);
+      box(c, 16, -26, 20, 24, 2, ACCENT); heart(c, 26, -15, 5, '#fff');
+      [-14, -4, 6].forEach((y) => box(c, -36, y, 28, 3, 1.5, '#d8cfe0'));
+      [6, 14].forEach((y) => box(c, 8, y, 28, 3, 1.5, '#d8cfe0'));
+      c.restore();
+    },
     memory(c) {
       [[26, 26, ACCENT], [62, 26, '#fff'], [26, 62, '#fff'], [62, 62, PINK]].forEach(([x, y, f]) => box(c, x, y, 32, 32, 6, f));
       c.strokeStyle = '#ead9df'; c.lineWidth = 2; [[62, 26], [26, 62]].forEach(([x, y]) => { c.beginPath(); c.roundRect(x + 1, y + 1, 30, 30, 5); c.stroke(); });
@@ -102,6 +111,7 @@
     { group: 'quiz', title: 'Which little gift are you?', text: 'Seven cozy questions and a result card to save and share.', href: '#/quiz', art: 'giftquiz', earn: '+10 berries the first time', cta: 'Take the quiz' },
     { group: 'quiz', title: 'Which room are you?', text: 'Six questions about home. Your answer unlocks a decoration for your room.', href: '#/play/roomquiz', art: 'room', earn: '+10 berries and a room item', cta: 'Take the quiz' },
     { group: 'quiz', title: 'Bestie test', text: 'Answer eight questions, send the link to a friend, and get your bestie score card.', href: '#/play/bestie', art: 'bestie', earn: '+10 berries per friend', cta: 'Play' },
+    { group: 'send', title: 'Christmas postcard', text: 'Pick a front, write to someone you love, add a stamp and send the link. Opening it gives them 50 berries.', href: '#/play/postcard', art: 'postcard', earn: '+50 berries the first time', cta: 'Write a postcard' },
     { group: 'send', title: 'Cake for a friend', text: 'Stack and frost a tiny cake, then send it as a birthday link.', href: '#/play/cake', art: 'cake', earn: '+15 berries for your first cake each day', cta: 'Bake' },
     { group: 'send', title: 'Wish lantern', text: 'Decorate a paper lantern, write a wish, and watch it float up with the other wishes.', href: '#/play/wishlantern', art: 'lantern', earn: '+10 berries the first time', cta: 'Make a wish' },
     { group: 'send', title: 'Pet name generator', text: 'Spin the reels for a name, hatch a little pet, and let it move into your studio.', href: '#/play/petname', art: 'egg', earn: '+10 berries for your first pet each day', cta: 'Spin' },

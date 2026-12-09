@@ -631,6 +631,7 @@
     function start() {
       clearInterval(timer);
       moves = 0; found = 0; open = []; lock = true; startAt = 0;
+      window.FUNNEL?.track('start', season, { game: 'memorymatch' });
       $('[data-time]').textContent = '0:00';
       $('[data-moves]').textContent = '0';
       $('[data-pairs]').textContent = `0/${PAIRS}`;
@@ -698,6 +699,7 @@
       $('[data-done-text]').textContent = text;
       $('[data-wallet]').innerHTML = wallet && earned ? `${wallet.ICON} +${earned} berries · ${wallet.balance()} in your wallet` : '';
       hint.textContent = 'Save the card, or send a friend the same tiles';
+      window.FUNNEL?.offer(season, { game: 'memorymatch', share: challengeInfo() });
     }
 
     // ---- Sharing ----
@@ -715,9 +717,15 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       flash(btn, 'Saved');
     }
-    async function shareChallenge(btn) {
-      const url = `${location.origin}${location.pathname}#/play/memorymatch/${result.season}/c${result.secs}-${result.moves}`;
+    function challengeInfo() {
+      const path = `#/play/memorymatch/${result.season}/c${result.secs}-${result.moves}`;
+      const url = window.FUNNEL ? window.FUNNEL.shareUrl(path, result.season) : `${location.origin}${location.pathname}${path}`;
       const text = `I matched the ${SEASONS[result.season].label} tiles in ${fmt(result.secs)} with ${result.moves} moves. Your turn.`;
+      return { url, text, title: 'Seasonal memory' };
+    }
+    async function shareChallenge(btn) {
+      const { url, text } = challengeInfo();
+      window.FUNNEL?.track('share', result.season, { game: 'memorymatch' });
       if (touch() && navigator.share) {
         try { await navigator.share({ title: 'Seasonal memory', text, url }); return; } catch { /* cancelled */ }
       }
