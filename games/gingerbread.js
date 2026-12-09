@@ -326,6 +326,7 @@
             <span class="tool-label">Your December fortune</span>
             <p class="fortune-text"></p>
             <button class="btn btn-primary btn-block" data-act="save">Save picture</button>
+            <button class="btn btn-secondary btn-block" data-act="send">Send a friend a cookie</button>
             <button class="btn btn-secondary btn-block" data-act="again">Bake another</button>
           </div>
         </div>
@@ -565,6 +566,7 @@
           breakAnim = null;
           root.querySelector('.fortune-text').textContent = fortune;
           setPhase('broken');
+          window.FUNNEL?.offer('christmas', { game: 'gingerbread', share: shareInfo() });
         }
       };
       breakAnim = requestAnimationFrame(frame);
@@ -586,6 +588,13 @@
       btn.textContent = 'Saved';
       setTimeout(() => { btn.textContent = 'Save picture'; }, 1600);
     });
+    function shareInfo() {
+      const url = window.FUNNEL ? window.FUNNEL.shareUrl('#/play/gingerbread', 'christmas') : `${location.href.split('#')[0]}#/play/gingerbread`;
+      return { url, title: 'Gingerbread fortune cookie', text: `My December fortune: ${fortune}. Bake yours.` };
+    }
+    root.querySelector('[data-act="send"]').addEventListener('click', (e) => {
+      if (window.FUNNEL) window.FUNNEL.share('christmas', shareInfo(), e.currentTarget, 'gingerbread');
+    });
     root.querySelector('[data-act="again"]').addEventListener('click', () => {
       state.actions = [];
       history.length = 0;
@@ -595,6 +604,7 @@
 
     setPhase('decorate');
     render();
+    window.FUNNEL?.track('start', 'christmas', { game: 'gingerbread' });
   }
 
   window.GAMES = Object.assign(window.GAMES || {}, {

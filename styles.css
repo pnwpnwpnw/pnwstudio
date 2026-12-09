@@ -931,3 +931,19 @@ body.room-mode #sub-view { max-width: none; padding: 0; margin: 0; }
 .decor-done { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .studio-peek:not(:has(canvas)) { color: var(--text-3); }
 @media (max-width: 420px) { .room-chip { display: none; } .room-tools { margin-left: auto; } }
+
+/* ---------- Festival funnel popup (funnel.js) ---------- */
+.funnel-box { max-width: 360px; text-align: center; }
+.funnel-box h3 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.2; }
+.funnel-box > p { margin: 8px 0 16px; }
+.funnel-berries { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 6px 14px 6px 10px; border-radius: 999px; background: #fbe8ee; color: var(--accent); font-weight: 600; font-size: 18px; }
+.funnel-berries .berry-icon { width: 24px; height: 24px; }
+.funnel-form { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.funnel-form label { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.funnel-form input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font: inherit; font-size: 16px; color: var(--text); }
+.funnel-form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.funnel-err { margin: 0 !important; font-size: 13px; color: var(--accent); }
+.funnel-box .btn-block + .btn-block { margin-top: 8px; }
+.funnel-small { margin: 12px 0 4px !important; font-size: 12px !important; line-height: 16px !important; color: var(--text-3) !important; }
+.funnel-later { margin-top: 4px; border: 0; background: none; padding: 8px; font: inherit; font-size: 14px; color: var(--text-2); }
+.funnel-later:hover { color: var(--text); }
