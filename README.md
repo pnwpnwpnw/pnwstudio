@@ -17,6 +17,7 @@ Clickable mockup of the pnw studio website, built from the Canva design.
 - Game: Berry basket (`#/play/berrybasket`): catch falling strawberries for 45 seconds. Every berry caught goes to your wallet.
 - Quiz: Which little gift are you? (`#/quiz`): seven questions, a result card to save, and a share link (`#/quiz/<result>`). Questions and results are at the top of `quiz.js`.
 - Quiz: Which room are you? (`#/play/roomquiz`): six questions, a result card, a share link (`#/play/roomquiz/<result>`), and a room decoration unlocked for the future 3D room. Unlocked ids are saved in localStorage `pnw.room.unlocked`; names and drawings are in `window.ROOM_ITEMS` (`games/roomquiz.js`).
+- Game: Tarot bunny (`#/play/tarotbunny`): pick three face-down cards for love, work and luck, then save or share the reading card (`#/play/tarotbunny/<code>`). Cards and readings are at the top of `games/tarotbunny.js`.
 - Gift shop (`#/shop`): spend berries on gifts, keep them in your gift box, and send one to a friend as a link (`#/opengift/<code>`).
 - Game: Cozy room (`#/play/cozyroom`): pick a wall and floor, arrange furniture, turn the lights off, save a picture. Items are listed at the top of `games/cozyroom.js`.
 - Game: Bestie test (`#/play/bestie`): answer 8 questions, send the link to a friend, both get a bestie score card. Answers travel in the link (`?bestie=<code>&b=<code>`), no server. Questions are listed at the top of `games/bestie.js`.
