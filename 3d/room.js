@@ -352,7 +352,7 @@ export function mount(stage, opts) {
     return new Quaternion().setFromEuler(new Euler(me.pitch, me.yaw, 0, 'YXZ'));
   }
   function walkCamera() {
-    const bob = me.target && !reduceMotion ? Math.sin(me.walkT * 9) * 0.015 : 0;
+    const bob = (me.target || gesture?.walking) && !reduceMotion ? Math.sin(me.walkT * 9) * 0.015 : 0;
     return { pos: new Vector3(me.pos.x, EYE + bob, me.pos.z), quat: eyeQuat() };
   }
   const orbit = { az: 0, el: 0.87, zoom: 1 }; // Arrange camera: turn with a drag, zoom with a pinch
@@ -426,7 +426,7 @@ export function mount(stage, opts) {
       gesture = { kind: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), fov: camera.fov, zoom: orbit.zoom };
       return;
     }
-    gesture = { kind: 'tap', moved: 0 };
+    gesture = { kind: 'tap', moved: 0, at: performance.now() };
     if (mode === 'arrange') {
       const hit = hitAt(e.clientX, e.clientY);
       if (hit && hit.pick.type === 'item') gesture = { kind: 'drag', key: hit.pick.key, moved: 0 };
@@ -446,6 +446,7 @@ export function mount(stage, opts) {
       return;
     }
     gesture.moved += Math.abs(dx) + Math.abs(dy);
+    if (gesture.walking) return;
     if (gesture.kind === 'drag') {
       const fp = floorPoint(e.clientX, e.clientY);
       const g = items3d.get(gesture.key);
@@ -483,7 +484,7 @@ export function mount(stage, opts) {
       if (g.moved > 4) { onLayout?.(layout); onPick?.({ type: 'item', key: g.key, moved: true }); } else { select(g.key); onPick?.({ type: 'item', key: g.key }); }
       return;
     }
-    if (g.kind !== 'tap' || g.moved > 8) return;
+    if (g.walking || g.kind !== 'tap' || g.moved > 8) return;
     const hit = hitAt(e.clientX, e.clientY);
     if (mode === 'arrange') { select(null); onPick?.(null); return; }
     if (!hit) return;
@@ -515,6 +516,22 @@ export function mount(stage, opts) {
   };
   window.addEventListener('keydown', onKey);
   window.addEventListener('keyup', onKey);
+  // While looking by tilting: touch and hold the screen to walk forward, let go to stop
+  function holdWalk(dt, now) {
+    const g = gesture;
+    if (!g || g.kind !== 'tap' || mode !== 'walk' || !(tilt && tilt.ready) || pointers.size !== 1) return;
+    if (!g.walking && (now - g.at < 280 || g.moved > 12)) return;
+    g.walking = true;
+    const dir = new Vector3(0, 0, -1).applyQuaternion(eyeQuat());
+    dir.y = 0;
+    if (dir.lengthSq() < 0.01) return;
+    dir.normalize();
+    const next = me.pos.clone().addScaledVector(dir, dt * 1.3);
+    next.x = MathUtils.clamp(next.x, -h + BODY_R, h - BODY_R);
+    next.z = MathUtils.clamp(next.z, -h + BODY_R, h - BODY_R);
+    if (!insideBlocker(next.x, next.z, BODY_R)) { me.pos.copy(next); me.walkT += dt; }
+    me.target = null; marker.visible = false;
+  }
   function keyWalk(dt) {
     if (!keys.size || mode !== 'walk') return;
     const turn = (keys.has('arrowleft') || keys.has('a') ? 1 : 0) - (keys.has('arrowright') || keys.has('d') ? 1 : 0);
@@ -582,6 +599,7 @@ export function mount(stage, opts) {
     const t = now / 1000;
     step(dt);
     keyWalk(dt);
+    holdWalk(dt, now);
 
     // Camera
     const goal = mode === 'walk' ? walkCamera() : dollhouseCamera();

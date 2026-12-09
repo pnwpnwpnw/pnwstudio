@@ -244,6 +244,7 @@
           const ok = await current.enableTilt();
           b.setAttribute('aria-pressed', String(ok));
           if (!ok) card({ title: 'Tilt is off', sub: 'Your phone did not allow motion. You can still drag to look around.' });
+          else { hint.textContent = 'Move your phone to look. Touch and hold to walk forward.'; hint.hidden = false; setTimeout(() => { hint.hidden = true; }, 4000); }
         }
       }
     });
@@ -271,7 +272,7 @@
 
     if (!canWebGL()) { fallback(); return; }
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    import('./3d/room.min.js?v=3')
+    import('./3d/room.min.js?v=4')
       .then((m) => {
         if (!document.body.contains(stage)) return;
         stage.querySelector('.room-loading')?.remove();
