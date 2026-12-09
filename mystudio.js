@@ -11,6 +11,7 @@
     { title: 'Berry basket', text: 'Catch falling strawberries for 45 seconds. Every berry goes to your wallet.', href: '#/play/berrybasket', art: 'cake', earn: 'Up to ~60 berries a round', cta: 'Play' },
     { title: 'Which little gift are you?', text: 'Seven cozy questions and a result card to save and share.', href: '#/quiz', art: 'globe', earn: '+10 berries the first time', cta: 'Take the quiz' },
     { title: 'Which room are you?', text: 'Six questions. Your result unlocks a decoration for your own room.', href: '#/play/roomquiz', art: 'plush', earn: '+10 berries and a room item', cta: 'Take the quiz' },
+    { title: 'Bestie test', text: 'Answer eight questions, send the link to a friend, and get your bestie score card.', href: '#/play/bestie', art: 'bouquet', earn: '+10 berries per friend', cta: 'Play' },
     { title: 'Float a lantern', text: 'Decorate a little lantern, write a wish, and float it on the river.', art: 'lamp', soon: true },
   ];
 
