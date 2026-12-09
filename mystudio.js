@@ -119,6 +119,11 @@
       if (root._view !== token || !root.querySelector('.studio')) return off();
       render();
     });
+    // Name changed from the profile menu
+    const offName = window.ACCOUNT?.onChange(() => {
+      if (root._view !== token || !root.querySelector('.studio')) return offName?.();
+      render();
+    });
     render();
   }
 
