@@ -345,7 +345,7 @@
     ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.font = 'italic 500 20px "Playfair Display", Georgia, serif';
     ctx.textAlign = 'right';
-    ctx.fillText('pnw studio ♡', W - 22, H - 22);
+    ctx.fillText('Cute Studio ♡', W - 22, H - 22);
     ctx.restore();
   }
 

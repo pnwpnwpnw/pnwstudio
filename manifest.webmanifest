@@ -1,6 +1,6 @@
 {
-  "name": "pnw studio",
-  "short_name": "pnw studio",
+  "name": "Cute Studio",
+  "short_name": "Cute Studio",
   "description": "Your own cozy 3D room, short games and gifts for friends.",
   "start_url": "./#/room",
   "scope": "./",

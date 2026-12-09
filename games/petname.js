@@ -467,7 +467,7 @@
     ctx.fillText(`Adopted ${d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}`, W / 2, 1110);
     ctx.font = 'italic 500 36px "Playfair Display", Georgia, serif';
     ctx.fillStyle = '#221d33';
-    ctx.fillText('pnw studio ♡', W / 2, 1220);
+    ctx.fillText('Cute Studio ♡', W / 2, 1220);
   }
 
   // ---------- Styles (kept with the game so styles.css stays untouched) ----------

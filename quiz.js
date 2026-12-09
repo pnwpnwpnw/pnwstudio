@@ -185,7 +185,7 @@
     ctx.fillText(`Best match: ${RESULTS[r.match].name.toLowerCase()}`, W / 2, 1200);
     ctx.font = 'italic 500 34px "Playfair Display", Georgia, serif';
     ctx.fillStyle = '#221d33';
-    ctx.fillText('pnw studio ♡', W / 2, 1290);
+    ctx.fillText('Cute Studio ♡', W / 2, 1290);
   }
 
   // ---------- View ----------
