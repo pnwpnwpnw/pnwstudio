@@ -156,6 +156,26 @@ function route() {
     else window.scrollTo(0, 0);
   }
   loadImages();
+  if (!homeView.hidden) loadHero3D();
+}
+
+// 3D bunny in the hero (3d/hero-bunny.min.js, about 140 KB gzipped). Loaded only on the home page and only
+// where it will run smoothly; everyone else keeps the still hero picture.
+function loadHero3D() {
+  const slot = document.querySelector('.hero-img');
+  if (!slot || slot.dataset.three) return;
+  slot.dataset.three = 'skip';
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const weakDevice = navigator.deviceMemory < 2 || navigator.hardwareConcurrency < 4 || navigator.connection?.saveData;
+  const test = document.createElement('canvas');
+  const webgl = !!(window.WebGLRenderingContext && (test.getContext('webgl2') || test.getContext('webgl')));
+  if (reduceMotion || weakDevice || !webgl) return;
+  slot.dataset.three = 'loading';
+  const start = () => import('./3d/hero-bunny.min.js?v=1')
+    .then((m) => { m.mount(slot); slot.dataset.three = 'on'; })
+    .catch(() => { slot.dataset.three = 'failed'; });
+  // Let the page paint first
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 }); else setTimeout(start, 200);
 }
 
 // Show the real image in each slot once it exists in /assets; until then the slot stays a plain surface.
