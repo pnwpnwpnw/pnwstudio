@@ -12,8 +12,9 @@ import {
   BufferGeometry, Float32BufferAttribute, ConeGeometry, CylinderGeometry, SphereGeometry, CircleGeometry, BoxGeometry,
   LatheGeometry, TubeGeometry, ExtrudeGeometry, CatmullRomCurve3, CapsuleGeometry,
   MeshStandardMaterial, MeshBasicMaterial, PointsMaterial, SpriteMaterial, HemisphereLight, DirectionalLight, PointLight,
-  CanvasTexture, SRGBColorSpace, RepeatWrapping, AdditiveBlending, MathUtils,
+  CanvasTexture, SRGBColorSpace, RepeatWrapping, AdditiveBlending, MathUtils, InstancedMesh, Matrix4, Quaternion, Euler,
 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeBunny } from './hero-bunny.js';
 
 export const H_MIN = 0.5;
@@ -82,7 +83,7 @@ const extrude = (shape, depth, m) => {
 
 function bauble(color) {
   const g = new Group();
-  const ball = new Mesh(new SphereGeometry(0.065, 24, 18), mat(color, 0.22, { metalness: 0.15 }));
+  const ball = new Mesh(new SphereGeometry(0.065, 16, 12), mat(color, 0.22, { metalness: 0.15 }));
   ball.position.y = -0.03;
   const cap = new Mesh(new CylinderGeometry(0.016, 0.016, 0.02, 12), mat(0xd9b36a, 0.35, { metalness: 0.6 }));
   cap.position.y = 0.04;
@@ -131,7 +132,7 @@ function cane() {
 }
 function berry() {
   const g = new Group();
-  const b = new Mesh(new SphereGeometry(0.05, 18, 14), mat(0xe0406e, 0.45));
+  const b = new Mesh(new SphereGeometry(0.05, 12, 9), mat(0xe0406e, 0.45));
   b.scale.set(1, 1.2, 1);
   const pos = b.geometry.attributes.position;
   for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y < 0) { pos.setX(i, pos.getX(i) * (1 + y * 6)); pos.setZ(i, pos.getZ(i) * (1 + y * 6)); } }
@@ -219,6 +220,39 @@ const BUILD = {
   bunny: gingerBunny,
 };
 
+// One geometry per ornament kind with its colours baked in, for drawing hundreds of them at once on the
+// shared tree (one draw call per kind).
+const baked = {};
+function bakeKind(id) {
+  if (baked[id]) return baked[id];
+  const g = BUILD[id]();
+  g.updateMatrixWorld(true);
+  const parts = [];
+  g.traverse((m) => {
+    if (!m.isMesh) return;
+    let geo = m.geometry.clone().applyMatrix4(m.matrixWorld);
+    if (geo.index) geo = geo.toNonIndexed();
+    const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    const col = new Float32Array(pos.count * 3);
+    const base = m.material.color;
+    const red = new Color(0xc74a5a);
+    for (let i = 0; i < pos.count; i++) {
+      // the candy cane's stripes come from its texture, so paint them in from the uv
+      const c = m.material.map && uv && Math.floor(uv.getX(i) * 40) % 2 === 0 ? red : base;
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    }
+    const out = new BufferGeometry();
+    out.setAttribute('position', pos);
+    out.setAttribute('normal', geo.attributes.normal);
+    out.setAttribute('color', new Float32BufferAttribute(col, 3));
+    parts.push(out);
+  });
+  baked[id] = mergeGeometries(parts);
+  return baked[id];
+}
+const bakedMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.05 });
+
 function topperMesh(id) {
   const g = new Group();
   if (id === 'star') {
@@ -244,7 +278,10 @@ function topperMesh(id) {
 }
 
 // ---------- Scene ----------
-export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false } = {}) {
+// shared: the big tree everyone decorates. It is bigger, can be zoomed and panned, and draws the other
+// people's decorations with setShared() instead of update().
+export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared = false } = {}) {
+  const S = shared ? 2.2 : 1;
   const scene = new Scene();
   scene.background = new Color(0x18204a);
   const camera = new PerspectiveCamera(34, 600 / 680, 0.1, 80);
@@ -317,6 +354,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false } = {})
 
   // The tree
   const tree = new Group();
+  tree.scale.setScalar(S);
   scene.add(tree);
   const trunk = new Mesh(new CylinderGeometry(0.08, 0.11, 0.6, 12), mat(0x7a4e32, 0.9));
   trunk.position.y = 0.3;
@@ -369,7 +407,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false } = {})
   // Studio bunny keeping the tree company
   const pal = makeBunny();
   pal.bunny.scale.setScalar(0.3);
-  pal.bunny.position.set(-0.8, 0, 1.0);
+  if (shared) pal.bunny.position.set(-1.45, 0, 2.7); else pal.bunny.position.set(-0.8, 0, 1.0);
   pal.bunny.rotation.y = 0.5;
   scene.add(pal.bunny);
 
@@ -394,6 +432,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false } = {})
   const fg = new BufferGeometry();
   fg.setAttribute('position', new Float32BufferAttribute(flakePos, 3));
   const flakes = new Points(fg, new PointsMaterial({ color: 0xffffff, size: 0.035, map: dotTex, transparent: true, opacity: 0.9, depthWrite: false }));
+  if (shared) flakes.scale.set(1.8, 1.6, 1.4);
   scene.add(flakes);
 
   // ---------- State from the page ----------
@@ -413,7 +452,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false } = {})
     rc.set(tree.localToWorld(new Vector3(Math.sin(a) * 3, h, Math.cos(a) * 3)), dir);
     rc.far = 3.2;
     const hit = rc.intersectObjects(branches, false)[0];
-    const r = hit ? 3 - hit.distance : radiusAt(h);
+    const r = hit ? 3 - hit.distance / S : radiusAt(h);
     surf.set(key, r);
     return r;
   }
@@ -465,11 +504,89 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false } = {})
       topperId = t.topper;
       if (topper) scene.remove(topper);
       topper = topperMesh(t.topper);
-      topper.position.y = H_MAX + 0.1;
+      topper.position.y = (H_MAX + 0.1) * S;
+      topper.scale.setScalar(S);
       scene.add(topper);
     }
     setLights(cols);
     giftGroup.visible = gifts;
+    dirty = true;
+  }
+
+  // ---------- The shared tree: everyone's decorations ----------
+  // list: [{ id, kind, a, h }] with h in tree units. special: { mine, pending } drawn on their own with a glow.
+  const instGroup = new Group();
+  tree.add(instGroup);
+  const tmpM = new Matrix4();
+  const tmpQ = new Quaternion();
+  const tmpE = new Euler();
+  const tmpS = new Vector3(1.35, 1.35, 1.35);
+  function setShared(list, { mine = null, pending = null, cols = ['#ffd98a'], topperId: top = 'star' } = {}) {
+    instGroup.children.forEach((m) => m.dispose?.());
+    instGroup.clear();
+    const byKind = {};
+    list.forEach((it) => { if (BUILD[it.kind]) (byKind[it.kind] = byKind[it.kind] || []).push(it); });
+    Object.entries(byKind).forEach(([kind, its]) => {
+      const im = new InstancedMesh(bakeKind(kind), bakedMat, its.length);
+      im.userData.ids = its.map((it) => it.id);
+      its.forEach((it, i) => {
+        const rr = surface(it.a, it.h) + 0.05;
+        tmpE.set(0, it.a, 0);
+        tmpQ.setFromEuler(tmpE);
+        tmpM.compose(new Vector3(Math.sin(it.a) * rr, it.h, Math.cos(it.a) * rr), tmpQ, tmpS);
+        im.setMatrixAt(i, tmpM);
+      });
+      im.instanceMatrix.needsUpdate = true;
+      im.computeBoundingSphere();
+      instGroup.add(im);
+    });
+    ornGroup.clear();
+    [['mine', mine], ['pending', pending]].forEach(([tag, it]) => {
+      if (!it || !BUILD[it.kind]) return;
+      const m = proto(it.kind).clone();
+      m.scale.setScalar(1.6);
+      placeAt(m, it.a, it.h, 0.04);
+      m.traverse((c) => { c.userData.index = tag; });
+      const halo = glow(tag === 'pending' ? 0xffe3a8 : 0xffb8d0, 0.38, 0.9);
+      halo.position.z = -0.03;
+      halo.userData.index = tag;
+      m.add(halo);
+      ornGroup.add(m);
+    });
+    if (top !== topperId) {
+      topperId = top;
+      if (topper) scene.remove(topper);
+      topper = topperMesh(top);
+      topper.position.y = (H_MAX + 0.1) * S;
+      topper.scale.setScalar(S);
+      scene.add(topper);
+    }
+    setLights(cols);
+    dirty = true;
+  }
+
+  // Camera for the shared tree: distance (zoom) and the height it looks at
+  const cam = { d: 9.4, y: 2.55 };
+  const FAR = 9.4;
+  const NEAR = 2.6;
+  function applyCam() {
+    if (!shared) return;
+    cam.d = MathUtils.clamp(cam.d, NEAR, FAR);
+    const k = ((FAR - cam.d) / (FAR - NEAR)) * 2.1;
+    cam.y = MathUtils.clamp(cam.y, 2.55 - k, 2.55 + k);
+    camera.position.set(0, cam.y + 0.25 + cam.d * 0.02, cam.d);
+    camera.lookAt(0, cam.y, 0);
+    dirty = true;
+  }
+  let focusAnim = null;
+  function zoom(dir) { cam.d *= dir > 0 ? 0.72 : 1.38; applyCam(); }
+  function focus(a, h) {
+    const from = { r: tree.rotation.y, d: cam.d, y: cam.y };
+    let to = -a;
+    while (to - from.r > Math.PI) to -= Math.PI * 2;
+    while (to - from.r < -Math.PI) to += Math.PI * 2;
+    focusAnim = { from, to: { r: to, d: 4.8, y: h * S }, start: performance.now(), ms: reduce ? 1 : 900 };
+    spinVel = 0;
     dirty = true;
   }
 
@@ -483,33 +600,66 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false } = {})
     ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const hitO = ray.intersectObjects(ornGroup.children, true)[0];
+    const hitI = ray.intersectObjects(instGroup.children, false)[0];
     const hitB = ray.intersectObjects(branches, false)[0];
-    if (hitO && (!hitB || hitO.distance <= hitB.distance + 0.05)) { onTapOrn?.(hitO.object.userData.index); return; }
+    const near = (h) => h && (!hitB || h.distance <= hitB.distance + 0.06 * S);
+    if (near(hitO) && (!hitI || hitO.distance <= hitI.distance + 0.02)) { onTapOrn?.(hitO.object.userData.index); return; }
+    if (near(hitI)) { onTapOrn?.(hitI.object.userData.ids[hitI.instanceId]); return; }
     if (hitB) {
       const p = tree.worldToLocal(hitB.point.clone());
       if (p.y < H_MIN + 0.05 || p.y > H_MAX - 0.08) return onTapTree?.(null);
       onTapTree?.(Math.atan2(p.x, p.z), p.y);
     } else onTapTree?.(null);
   }
+  const pointers = new Map();
+  let pinch = 0;
   canvas.addEventListener('pointerdown', (e) => {
-    down = { x: e.clientX, y: e.clientY, last: e.clientX, t: performance.now(), moved: false };
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2 && shared) {
+      const [p, q] = [...pointers.values()];
+      pinch = Math.hypot(p.x - q.x, p.y - q.y);
+      if (down) down.moved = true;
+      return;
+    }
+    down = { x: e.clientX, y: e.clientY, last: e.clientX, lastY: e.clientY, t: performance.now(), moved: false };
     spinVel = 0;
+    focusAnim = null;
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2 && shared && pinch) {
+      const [p, q] = [...pointers.values()];
+      const dist = Math.hypot(p.x - q.x, p.y - q.y);
+      cam.d *= pinch / dist;
+      pinch = dist;
+      applyCam();
+      return;
+    }
     if (!down) return;
     if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 7) return;
     down.moved = true;
     const dx = e.clientX - down.last;
+    const dy = e.clientY - down.lastY;
     down.last = e.clientX;
+    down.lastY = e.clientY;
     tree.rotation.y += dx * 0.011;
     spinVel = dx * 0.011;
+    if (shared) { cam.y += dy * 0.012 * (cam.d / FAR) * 2; applyCam(); }
     dirty = true;
   });
+  canvas.addEventListener('wheel', (e) => {
+    if (!shared) return;
+    e.preventDefault();
+    cam.d *= 1 + Math.max(-0.3, Math.min(0.3, e.deltaY * 0.0015));
+    applyCam();
+  }, { passive: false });
   const up = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = 0;
     if (!down) return;
     if (!down.moved && e.type === 'pointerup') pick(e);
-    down = null;
+    if (!pointers.size) down = null;
   };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
@@ -527,6 +677,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false } = {})
     renderer.setSize(w, h, false);
     dirty = true;
   };
+  if (shared) applyCam();
   const ro = new ResizeObserver(resize);
   ro.observe(host);
   resize();
@@ -551,6 +702,17 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false } = {})
       moving = true;
     }
     if (!down && Math.abs(spinVel) > 0.0004) { tree.rotation.y += spinVel; spinVel *= 0.92; moving = true; }
+    if (focusAnim) {
+      const t = Math.min((now - focusAnim.start) / focusAnim.ms, 1);
+      const e = 1 - (1 - t) ** 3;
+      const { from, to } = focusAnim;
+      tree.rotation.y = from.r + (to.r - from.r) * e;
+      cam.d = from.d + (to.d - from.d) * e;
+      cam.y = from.y + (to.y - from.y) * e;
+      applyCam();
+      if (t >= 1) focusAnim = null;
+      moving = true;
+    }
     if (spinStart >= 0) {
       const t = Math.min((now - spinStart) / 2600, 1);
       tree.rotation.y = spinFrom + (1 - (1 - t) ** 3) * Math.PI * 2;
@@ -600,5 +762,5 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false } = {})
     renderer.dispose();
   }
 
-  return { update, reveal, snapshot, dispose, canvas };
+  return { update, setShared, zoom, focus, reveal, snapshot, dispose, canvas, scale: S, front: () => -tree.rotation.y };
 }

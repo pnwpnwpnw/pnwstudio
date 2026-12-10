@@ -64,6 +64,7 @@ const PAGES = {
       { meta: 'Christmas', tab: 'christmas', title: 'Christmas and New Year postcard', text: 'Design a postcard, write to someone you love and send it as a link. They get 50 berries when they open it', img: 'assets/festive-postcard.png', play: 'postcard' },
       { meta: 'Christmas', tab: 'christmas', title: 'Which Christmas character are you?', text: 'Fifteen questions about your December. Meet your Christmas character and send it to a friend to see if you match', img: 'assets/festive-xmasquiz.png', play: 'xmasquiz' },
       { meta: 'Christmas', tab: 'christmas', title: 'Decorate a Christmas tree', text: 'Hang ornaments, add a topper and lights, then see what your tree says about your next year', img: 'assets/festive-tree.png', play: 'xmastree' },
+      { meta: 'Christmas', tab: 'christmas', title: 'The big wish tree', text: 'One tree for everyone. Hang one decoration with a wish and read what other people wished for', img: 'assets/festive-tree.png', play: 'wishtree' },
       { meta: 'Christmas', tab: 'christmas', title: 'Build a snowman', text: 'Stack, dress and name your snowman', img: 'assets/festive-snowman.png' },
       { meta: 'Christmas', tab: 'christmas', title: 'Gingerbread fortune cookie', text: 'Decorate a cookie, bake it, then break it open for your December fortune', img: 'assets/festive-gingerbread.png', play: 'gingerbread' },
       { meta: 'Loy Krathong', tab: 'loykrathong', title: 'Loy Krathong', text: 'Make a krathong and float it', img: 'assets/festive-loykrathong.png' },

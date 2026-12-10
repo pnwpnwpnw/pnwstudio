@@ -446,8 +446,8 @@
     c.fillStyle = '#6f6884'; c.fillText(f.colour[0], sx + 22, y);
     y += 46;
     c.strokeStyle = 'rgba(34,29,51,0.12)'; c.beginPath(); c.moveTo(pad, y - 22); c.lineTo(W - pad, y - 22); c.stroke();
-    c.fillStyle = '#6f6884'; c.font = `400 14px ${SANS}`; c.fillText('Decorate yours on Cute Studio', pad, y);
-    c.font = `italic 500 18px ${SERIF}`; c.textAlign = 'right'; c.fillText('Cute Studio ♡', W - pad, y);
+    c.fillStyle = '#6f6884'; c.font = `400 14px ${SANS}`; c.fillText('Decorate yours on Berry Burrow', pad, y);
+    c.font = `italic 500 18px ${SERIF}`; c.textAlign = 'right'; c.fillText('Berry Burrow ♡', W - pad, y);
     return out;
   }
 
@@ -936,7 +936,7 @@
       if (weak || !webgl || /[?&]flat\b/.test(location.search)) return;
       const badge = $('[data-badge]');
       badge.hidden = false;
-      import(new URL('3d/tree.min.js?v=1', document.baseURI).href)
+      import(new URL('3d/tree.min.js?v=3', document.baseURI).href)
         .then((m) => {
           if (!viewEl.isConnected) return;
           view3d = m.mount(viewEl, { kinds: ORNS.map((o) => o.id), onTapTree: (a, h) => addAt(a, h), onTapOrn: tapOrn, reduce });
@@ -961,7 +961,7 @@
     load3D();
   }
 
-  window.XMASTREE = { fortuneOf, encode, decode, ORNS, WISHWALL };
+  window.XMASTREE = { fortuneOf, encode, decode, ORNS, WISHWALL, drawOrn, MAX_WISH, injectCss };
   window.GAMES = Object.assign(window.GAMES || {}, {
     xmastree: { title: 'Christmas tree fortune', back: { href: '#/festive/christmas', label: 'Festive activities' }, mount },
   });
