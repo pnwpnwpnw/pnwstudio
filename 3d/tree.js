@@ -12,7 +12,7 @@ import {
   BufferGeometry, Float32BufferAttribute, ConeGeometry, CylinderGeometry, SphereGeometry, CircleGeometry, BoxGeometry,
   LatheGeometry, TubeGeometry, ExtrudeGeometry, CatmullRomCurve3, CapsuleGeometry,
   MeshStandardMaterial, MeshBasicMaterial, PointsMaterial, SpriteMaterial, HemisphereLight, DirectionalLight, PointLight,
-  CanvasTexture, SRGBColorSpace, RepeatWrapping, AdditiveBlending, MathUtils, InstancedMesh, Matrix4, Quaternion, Euler,
+  CanvasTexture, SRGBColorSpace, TorusGeometry, PlaneGeometry, DoubleSide, RepeatWrapping, AdditiveBlending, MathUtils, InstancedMesh, Matrix4, Quaternion, Euler,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeBunny } from './hero-bunny.js';
@@ -20,15 +20,14 @@ import { makeBunny } from './hero-bunny.js';
 export const H_MIN = 0.5;
 export const H_MAX = 2.1;
 
-// Seven tiers of branches from the bottom up: [base height, apex height, radius]
-const TIERS = Array.from({ length: 7 }, (_, i) => {
-  const base = 0.46 + i * 0.205;
-  return [base, Math.min(H_MAX, base + 0.62), 0.86 - i * 0.1];
-});
+// The tree's outline: how far the branch tips reach at each height. A fir, widest at the bottom, with
+// slightly uneven tiers and a pointed top.
+const TREE_BASE = 0.42;
+const TREE_TOP = 2.22;
 export function radiusAt(h) {
-  let r = 0;
-  TIERS.forEach(([b, a, R]) => { if (h >= b && h <= a) r = Math.max(r, (R * (a - h)) / (a - b)); });
-  return r;
+  if (h < TREE_BASE || h > TREE_TOP) return 0;
+  const t = (h - TREE_BASE) / (TREE_TOP - TREE_BASE);
+  return 0.84 * Math.pow(1 - t, 0.92) * (1 + 0.07 * Math.sin(t * 23));
 }
 
 const mat = (color, roughness = 0.8, extra = {}) => new MeshStandardMaterial({ color, roughness, metalness: 0, ...extra });
@@ -356,46 +355,148 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   const tree = new Group();
   tree.scale.setScalar(S);
   scene.add(tree);
-  const trunk = new Mesh(new CylinderGeometry(0.08, 0.11, 0.6, 12), mat(0x7a4e32, 0.9));
-  trunk.position.y = 0.3;
-  tree.add(trunk);
-  const mound = new Mesh(new SphereGeometry(1, 24, 12), snow);
-  mound.scale.set(0.55, 0.12, 0.55);
-  tree.add(mound);
-  const greens = [mat(0x2f6b55, 0.85, { flatShading: true }), mat(0x2a604c, 0.85, { flatShading: true })];
-  const tipSnow = mat(0xf4f7ff, 0.9, { flatShading: true });
-  const branches = [];
-  TIERS.forEach(([b, a, R], i) => {
-    const seg = 22;
-    const geo = new ConeGeometry(R, a - b, seg, 3);
-    const pos = geo.attributes.position;
-    const half = (a - b) / 2;
-    for (let v = 0; v < pos.count; v++) {
-      const x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v);
-      const rad = Math.hypot(x, z);
-      if (rad < 1e-4) continue;
-      const j = Math.round((Math.atan2(x, z) + Math.PI) / ((Math.PI * 2) / seg)) % seg;
-      const t = (half - y) / (a - b); // 0 at apex, 1 at hem
-      const k = 1 + (j % 2 ? 0.1 : -0.06) * t * t + Math.sin(j * 2.3 + i) * 0.03 * t;
-      pos.setX(v, x * k); pos.setZ(v, z * k);
-      if (y <= -half + 1e-4 && j % 2) pos.setY(v, y - 0.05);
-    }
-    geo.computeVertexNormals();
-    const cone = new Mesh(geo, greens[i % 2]);
-    cone.position.y = (a + b) / 2;
-    cone.rotation.y = i * 0.37;
-    cone.userData.branch = true;
-    tree.add(cone);
-    branches.push(cone);
-    // a little snow on the tips
-    for (let s = 0; s < 6; s++) {
-      const ang = (s / 6) * Math.PI * 2 + i;
-      const puff = new Mesh(new SphereGeometry(0.05, 6, 4), tipSnow);
-      puff.scale.set(1.4, 0.45, 1);
-      puff.position.set(Math.sin(ang) * R * 0.92, b + 0.02, Math.cos(ang) * R * 0.92);
-      tree.add(puff);
+  // Wicker basket and trunk
+  const basket = new Group();
+  const weave = canvasTex(256, 64, (c, w, h) => {
+    c.fillStyle = '#5e3f22'; c.fillRect(0, 0, w, h);
+    // over-and-under strands round upright stakes
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 8; col++) {
+        const x = col * 32 + (row % 2 ? 16 : 0) - 14, y = row * 10.67 + 1;
+        c.fillStyle = ['#c29257', '#b5844b', '#cc9d63'][(row * 3 + col) % 3];
+        c.beginPath(); c.roundRect(x, y, 28, 8.6, 4.3); c.fill();
+        c.fillStyle = 'rgba(255,236,200,0.3)'; c.fillRect(x + 5, y + 1.5, 18, 1.6);
+        c.fillStyle = 'rgba(60,35,15,0.35)'; c.fillRect(x + 4, y + 6.5, 20, 1.4);
+      }
     }
   });
+  weave.wrapS = weave.wrapT = RepeatWrapping;
+  weave.repeat.set(6, 1.4);
+  const wicker = new MeshStandardMaterial({ map: weave, roughness: 0.95 });
+  const pot = new Mesh(new CylinderGeometry(0.34, 0.28, 0.32, 36, 1, true), wicker);
+  pot.position.y = 0.16;
+  const potBase = new Mesh(new CircleGeometry(0.28, 36), mat(0x8a6038, 1));
+  potBase.rotation.x = -Math.PI / 2; potBase.position.y = 0.005;
+  const rimMat = mat(0xa87a46, 0.9);
+  const rim = new Mesh(new TorusGeometry(0.34, 0.024, 8, 48), rimMat);
+  rim.rotation.x = Math.PI / 2; rim.position.y = 0.32;
+  const rim2 = new Mesh(new TorusGeometry(0.285, 0.016, 6, 40), rimMat);
+  rim2.rotation.x = Math.PI / 2; rim2.position.y = 0.02;
+  const soil = new Mesh(new CircleGeometry(0.33, 36), mat(0x2b2118, 1));
+  soil.rotation.x = -Math.PI / 2; soil.position.y = 0.3;
+  basket.add(pot, potBase, rim, rim2, soil);
+  tree.add(basket);
+  const trunk = new Mesh(new CylinderGeometry(0.02, 0.06, TREE_TOP - 0.62, 10), mat(0x5a3b26, 0.95));
+  trunk.position.y = 0.3 + (TREE_TOP - 0.62) / 2;
+  tree.add(trunk);
+
+  const CORE = 0.6;
+  // Dark inner body: fills the gaps between branches and is what taps and ornaments find
+  const prof = [];
+  for (let i = 0; i <= 40; i++) {
+    const h = TREE_BASE + 0.02 + (i / 40) * (TREE_TOP - TREE_BASE - 0.06);
+    prof.push(new Vector2(Math.max(0.001, radiusAt(h) * CORE), h));
+  }
+  prof.unshift(new Vector2(0.001, TREE_BASE + 0.02));
+  const coreGeo = new LatheGeometry(prof, 28);
+  const cp = coreGeo.attributes.position;
+  for (let v = 0; v < cp.count; v++) {
+    const x = cp.getX(v), y = cp.getY(v), z = cp.getZ(v);
+    const k = 1 + 0.06 * Math.sin(Math.atan2(x, z) * 5 + y * 9) + 0.04 * Math.sin(Math.atan2(x, z) * 11 - y * 17);
+    cp.setX(v, x * k); cp.setZ(v, z * k);
+  }
+  coreGeo.computeVertexNormals();
+  const core = new Mesh(coreGeo, mat(0x17301f, 1));
+  core.userData.branch = true;
+  tree.add(core);
+  const branches = [core];
+
+  // Needle sprays: a drawn fir frond on two crossed cards, instanced a few thousand times along
+  // drooping branches. Darker inside, fresh blue-green at the tips.
+  const frond = canvasTex(256, 128, (c, w, h) => {
+    const R = rng(3);
+    const mix = (t) => {
+      const a = [28, 58, 40], b = [96, 146, 116];
+      const j = (R() - 0.5) * 0.25;
+      const k = Math.min(1, Math.max(0, t + j));
+      return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(',')})`;
+    };
+    const needles = (x0, y0, x1, y1, len, t0, t1) => {
+      const n = Math.floor(Math.hypot(x1 - x0, y1 - y0) / 2.2);
+      const ang = Math.atan2(y1 - y0, x1 - x0);
+      for (let i = 0; i < n; i++) {
+        const f = i / n;
+        const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f;
+        const l = len * (1 - f * 0.45) * (0.8 + R() * 0.4);
+        for (const side of [-1, 1]) {
+          const a = ang + side * (0.75 + R() * 0.35);
+          c.strokeStyle = mix(t0 + (t1 - t0) * f);
+          c.lineWidth = 1.6 + R() * 0.8;
+          c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke();
+        }
+      }
+    };
+    c.lineCap = 'round';
+    // side twigs first, then the main stem over them
+    for (let i = 0; i < 6; i++) {
+      const x = 30 + i * 34 + R() * 8;
+      const span = (1 - i / 7) * 46;
+      for (const side of [-1, 1]) {
+        const x1 = x + span * 0.8, y1 = 64 + side * span * 0.75;
+        c.strokeStyle = '#4a3a26'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(x, 64); c.lineTo(x1, y1); c.stroke();
+        needles(x, 64, x1, y1, 13, 0.15 + i * 0.08, 0.75 + i * 0.05);
+      }
+    }
+    c.strokeStyle = '#5a4530'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(4, 64); c.lineTo(250, 64); c.stroke();
+    needles(4, 64, 250, 64, 15, 0.1, 0.95);
+  });
+  const frondMat = new MeshStandardMaterial({ map: frond, alphaTest: 0.45, side: DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveMap: frond, emissiveIntensity: 0.12 });
+  const flat = new PlaneGeometry(1, 0.5); flat.translate(0.5, 0, 0); flat.rotateX(-Math.PI / 2);
+  const tilt = new PlaneGeometry(1, 0.42); tilt.translate(0.5, 0, 0); tilt.rotateX(Math.PI / 3);
+  const tilt2 = new PlaneGeometry(1, 0.42); tilt2.translate(0.5, 0, 0); tilt2.rotateX(-Math.PI / 3);
+  const sprayGeo = mergeGeometries([flat, tilt, tilt2]);
+  const sprays = [];
+  const fr0 = rng(21);
+  const pushSpray = (x, y, z, yaw, pitch, roll, size, shade) => sprays.push({ x, y, z, yaw, pitch, roll, size, shade });
+  for (let h = TREE_BASE + 0.02, w = 0; h < TREE_TOP - 0.08; h += 0.036, w++) {
+    const R = radiusAt(h);
+    const n = Math.max(8, Math.round(R * 40));
+    const tier = 1 + 0.1 * Math.sin(w * 0.55) + 0.05 * Math.sin(w * 1.9);
+    for (let j = 0; j < n; j++) {
+      const a = (j / n) * Math.PI * 2 + w * 0.9 + (fr0() - 0.5) * 0.4;
+      const L = R * tier * (0.86 + fr0() * 0.26) + 0.05;
+      const k = Math.max(1, Math.ceil((L * 0.75) / 0.12));
+      for (let i = 0; i < k; i++) {
+        const size = Math.min(L, 0.13 + fr0() * 0.12 + (h < 1.2 ? 0.05 : 0));
+        const r = Math.max(0.02, L - size - i * 0.11);
+        const f = r / Math.max(L, 0.01);
+        const droop = -0.16 * f * f * L - 0.02;
+        const yaw = a + (fr0() - 0.5) * 0.5;
+        pushSpray(Math.sin(a) * r, h + droop, Math.cos(a) * r, yaw, -0.18 * f + (fr0() - 0.4) * 0.35, (fr0() - 0.5) * 0.9, size, 0.45 + 0.55 * (1 - i / k) * (0.75 + fr0() * 0.25));
+      }
+      // an inner spray that fills the gap towards the trunk
+      const ri = L * (0.25 + fr0() * 0.2);
+      pushSpray(Math.sin(a) * ri, h + 0.02, Math.cos(a) * ri, a + (fr0() - 0.5) * 0.8, 0.05 + fr0() * 0.35, fr0() * 3, L * 0.5, 0.4 + fr0() * 0.15);
+    }
+  }
+  // the leader at the very top
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    pushSpray(Math.sin(a) * 0.01, TREE_TOP - 0.26 + i * 0.012, Math.cos(a) * 0.01, a, 1.15 + fr0() * 0.25, fr0(), 0.24, 1);
+  }
+  const sprayMesh = new InstancedMesh(sprayGeo, frondMat, sprays.length);
+  const sm = new Matrix4(), sq = new Quaternion(), se = new Euler(0, 0, 0, 'YZX'), ss = new Vector3(), sv = new Vector3(), sc = new Color();
+  sprays.forEach((p, i) => {
+    se.set(p.roll, p.yaw - Math.PI / 2, p.pitch);
+    sq.setFromEuler(se);
+    ss.setScalar(p.size);
+    sm.compose(sv.set(p.x, p.y, p.z), sq, ss);
+    sprayMesh.setMatrixAt(i, sm);
+    sprayMesh.setColorAt(i, sc.setRGB(p.shade * 0.95, p.shade, p.shade * (0.97 + fr0() * 0.08)));
+  });
+  tree.add(sprayMesh);
 
   const ornGroup = new Group();
   const lightGroup = new Group();
@@ -452,12 +553,12 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
     rc.set(tree.localToWorld(new Vector3(Math.sin(a) * 3, h, Math.cos(a) * 3)), dir);
     rc.far = 3.2;
     const hit = rc.intersectObjects(branches, false)[0];
-    const r = hit ? 3 - hit.distance / S : radiusAt(h);
+    const r = (hit ? 3 - hit.distance / S : radiusAt(h) * CORE) / CORE;
     surf.set(key, r);
     return r;
   }
   const placeAt = (o, a, h, lift = 0) => {
-    const rr = surface(a, h) + 0.03 + lift;
+    const rr = surface(a, h) * 0.9 + 0.02 + lift;
     o.position.set(Math.sin(a) * rr, h, Math.cos(a) * rr);
     o.rotation.y = a;
   };
@@ -530,7 +631,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
       const im = new InstancedMesh(bakeKind(kind), bakedMat, its.length);
       im.userData.ids = its.map((it) => it.id);
       its.forEach((it, i) => {
-        const rr = surface(it.a, it.h) + 0.05;
+        const rr = surface(it.a, it.h) * 0.9 + 0.04;
         tmpE.set(0, it.a, 0);
         tmpQ.setFromEuler(tmpE);
         tmpM.compose(new Vector3(Math.sin(it.a) * rr, it.h, Math.cos(it.a) * rr), tmpQ, tmpS);

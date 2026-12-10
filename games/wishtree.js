@@ -339,7 +339,7 @@
       const webgl = !!(window.WebGLRenderingContext && (test.getContext('webgl2') || test.getContext('webgl')));
       const useList = () => { flat = true; viewEl.dataset.mode = 'list'; draw(); };
       if (weak || !webgl || /[?&]flat\b/.test(location.search)) { useList(); return; }
-      import(new URL('3d/tree.min.js?v=3', document.baseURI).href)
+      import(new URL('3d/tree.min.js?v=4', document.baseURI).href)
         .then((m) => {
           if (!viewEl.isConnected) return;
           view = m.mount(viewEl, { kinds: KINDS, shared: true, reduce, onTapTree: tapTree, onTapOrn: read });
