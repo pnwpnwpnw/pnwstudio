@@ -556,7 +556,7 @@
     ctx.fillText(`Unlocked: ${it.label.toLowerCase()}`, W / 2, 1222);
     ctx.fillStyle = '#6f6884';
     ctx.font = '500 26px Montserrat, system-ui, sans-serif';
-    ctx.fillText('Cute Studio · pnwpnwpnw.github.io/pnwstudio', W / 2, 1290);
+    ctx.fillText('Berry Burrow · pnwpnwpnw.github.io/pnwstudio', W / 2, 1290);
   }
 
   // Small square preview of a room item for buttons and lists.

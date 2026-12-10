@@ -1,4 +1,4 @@
-// My studio (#/mystudio): your own corner of the site.
+// My burrow (#/mystudio): your own corner of the site.
 // Berries wallet, a way into the mini games (minigames.js), the gift shop, your gift box,
 // and the gift shelf: gifts friends sent you (WALLET.received()), each tagged with who it's from.
 // #/mystudio/shelf scrolls to the shelf.
@@ -31,7 +31,7 @@
       root.innerHTML = `
         <section class="game studio">
           <div class="game-head">
-            <h1>My studio</h1>
+            <h1>My burrow</h1>
             <p class="shop-sub">${name ? `Hi ${esc(name)}. ` : ''}Play a game, earn berries, send someone a gift.</p>
           </div>
 
@@ -176,6 +176,6 @@
   }
 
   window.VIEWS = Object.assign(window.VIEWS || {}, {
-    mystudio: { title: 'My studio', mount },
+    mystudio: { title: 'My burrow', mount },
   });
 })();

@@ -1,5 +1,5 @@
 // Pet name generator (#/play/petname): spin three reels for a name, hatch a little pet,
-// and adopt it. Adopted pets live in this browser (localStorage) so the studio and a
+// and adopt it. Adopted pets live in this browser (localStorage) so the burrow and a
 // future 3D room can show them. A shared pet is a link: #/play/petname/<code>.
 //
 //   PETS.list()               adopted pets, newest first
@@ -467,7 +467,7 @@
     ctx.fillText(`Adopted ${d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}`, W / 2, 1110);
     ctx.font = 'italic 500 36px "Playfair Display", Georgia, serif';
     ctx.fillStyle = '#221d33';
-    ctx.fillText('Cute Studio ♡', W / 2, 1220);
+    ctx.fillText('Berry Burrow ♡', W / 2, 1220);
   }
 
   // ---------- Styles (kept with the game so styles.css stays untouched) ----------
@@ -525,7 +525,7 @@
       if (!pets.length) return '';
       return `
         <div class="tool-group">
-          <span class="tool-label">Living in your studio (${pets.length})</span>
+          <span class="tool-label">Living in your burrow (${pets.length})</span>
           <div class="pn-family">${pets.slice(0, 12).map((pt, i) => `<canvas data-fam="${i}" width="96" height="96" title="${esc(pt.name)}" aria-label="${esc(pt.name)}"></canvas>`).join('')}</div>
         </div>`;
     }
@@ -589,7 +589,7 @@
             </div>
 
             <div class="pn-info" data-panel="adopted" hidden>
-              <span class="tool-label">Moved into your studio</span>
+              <span class="tool-label">Moved into your burrow</span>
               <p class="fortune-text" data-name2></p>
               <p class="panel-text" data-earned></p>
             </div>
@@ -648,7 +648,7 @@
           <button class="btn btn-primary btn-block" data-act="save">Save card</button>
           <button class="btn btn-secondary btn-block" data-act="copy">Copy link to share</button>
           <button class="btn btn-secondary btn-block" data-act="again">Find another pet</button>
-          <a class="btn btn-secondary btn-block" href="#/mystudio">Back to my studio</a>`;
+          <a class="btn btn-secondary btn-block" href="#/mystudio">Back to my burrow</a>`;
       }
       box.querySelector('[data-act="spin"]')?.addEventListener('click', () => spin(true));
       box.querySelector('[data-act="rename"]')?.addEventListener('click', () => spin(false));
@@ -741,7 +741,7 @@
       $('[data-name2]').textContent = p.name;
       $('[data-earned]').innerHTML = earned
         ? `${wallet.ICON} +${earned} berries for your wallet`
-        : `${esc(name.first)} is in your studio now.`;
+        : `${esc(name.first)} is in your burrow now.`;
       hint.textContent = `${name.first} moved in`;
       setPhase('adopted');
       $('[data-family]').innerHTML = family();

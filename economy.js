@@ -1,4 +1,4 @@
-// Cute Studio economy: berries you earn by playing and spend on gifts.
+// Berry Burrow economy: berries you earn by playing and spend on gifts.
 // Play-only and kept in this browser (localStorage). No real money, no server.
 //
 //   WALLET.balance()            current berries

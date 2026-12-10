@@ -1,8 +1,8 @@
-# Cute Studio
+# Berry Burrow
 
 *A little happiness for your day.* A cozy space for fun games, creative activities, and seasonal delights.
 
-Clickable mockup of the Cute Studio website, built from the Canva design.
+Clickable mockup of the Berry Burrow website, built from the Canva design.
 
 **Live:** https://pnwpnwpnw.github.io/pnwstudio/
 
@@ -13,7 +13,7 @@ Clickable mockup of the Cute Studio website, built from the Canva design.
 - Gift (`#/gift`)
 - Festive Activities (`#/festive`)
 - Game: Gingerbread fortune cookie (`#/play/gingerbread`): decorate, bake, break it open for a December fortune. Fortunes are listed at the top of `games/gingerbread.js`.
-- My studio (`#/mystudio`): your own page with your berries, the mini games below, the gift shop and your gift box. Linked from the top bar and the berry count.
+- My burrow (`#/mystudio`): your own page with your berries, the mini games below, the gift shop and your gift box. Linked from the top bar and the berry count.
 - Game: Berry basket (`#/play/berrybasket`): catch falling strawberries for 45 seconds. Every berry caught goes to your wallet.
 - Game: Bunny fortune cookie (`#/play/bunnycookie`): one cookie a day. Tap it three times for a fortune, lucky colour and lucky number, plus 5 berries (up to 10 on a daily streak). Save the card or share the link (`#/play/bunnycookie/<fortune>-<colour>-<number>`). Fortunes and colours are at the top of `games/bunnycookie.js`.
 - Quiz: Which little gift are you? (`#/quiz`): seven questions, a result card to save, and a share link (`#/quiz/<result>`). Questions and results are at the top of `quiz.js`.
@@ -49,8 +49,8 @@ Images go in `assets/` (see `assets/README.md`); missing ones show a placeholder
 - Page and data: `myroom.js`. Room size and owned spaces live in `pnw.home.v1` through `window.HOME` (`HOME.set({ size: 'medium', spaces: ['bedroom', 'kitchen'] })`); sizes are small 5 m, medium 6.5 m, large 8 m. Where things stand is `pnw.room.layout.v1`.
 - Loading: a "Building your room" screen shows real download progress (the 3D file is fetched by hand and counted against `ROOM_BYTES` in `myroom.js`; update it when the bundle changes), then "Putting your things in place" while the room is built. If loading fails it offers Try again or a list of your things.
 - 3D: edit `3d/room.js` (it reuses the bunny from `3d/hero-bunny.js`), then `npx esbuild 3d/room.js --bundle --minify --format=esm --outfile=3d/room.min.js` and bump `?v=` on its import in `myroom.js`. About 145 KB gzipped, loaded only on this page. No WebGL means a flat list of your things instead.
-- Phones get a bottom tab bar (Home, My room, Games, Gift shop, Studio) and open in the room when there is no link path. `manifest.webmanifest` and the `assets/icon-*.png` icons let people add it to their home screen.
+- Phones get a bottom tab bar (Home, My room, Games, Gift shop, Burrow) and open in the room when there is no link path. `manifest.webmanifest` and the `assets/icon-*.png` icons let people add it to their home screen.
 
 ## Decor shop
 
-`#/decor` (`decor.js`) sells things for your room with berries: twelve decorations from 20 to 150 berries, cheapest first. What you buy is kept in `pnw.room.decor.v1` and shows up in My room straight away, where Arrange moves it. Add a decoration by adding an entry to `ITEMS` in `decor.js` (a label, price, one line of text, an optional `size` for tall things, and a `draw` function in a 200 x 200 space with the origin at the bottom centre). The gift shop, My studio and the room's Shop button all link here.
+`#/decor` (`decor.js`) sells things for your room with berries: twelve decorations from 20 to 150 berries, cheapest first. What you buy is kept in `pnw.room.decor.v1` and shows up in My room straight away, where Arrange moves it. Add a decoration by adding an entry to `ITEMS` in `decor.js` (a label, price, one line of text, an optional `size` for tall things, and a `draw` function in a 200 x 200 space with the origin at the bottom centre). The gift shop, My burrow and the room's Shop button all link here.

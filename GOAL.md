@@ -1,4 +1,4 @@
-# Cute Studio: goal
+# Berry Burrow: goal
 
 *A little happiness for your day.*
 

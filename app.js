@@ -1,4 +1,4 @@
-// Cute Studio: hash routes for the inner pages.
+// Berry Burrow: hash routes for the inner pages.
 //   #/                  home
 //   #/activities        home, scrolled to the activity categories
 //   #/about[/<section>] About: story, contact, privacy, terms (about.js). Linked from the footer and profile menu.
@@ -6,7 +6,7 @@
 //   #/play/<game>       a playable game from games/*.js
 //   #/games[/<group>]   Mini games: every short game, filterable (minigames.js)
 //   #/room              My room: stand inside your 3D room (myroom.js, 3d/room.js). Phones open here.
-//   #/mystudio          My studio: berries, gift shop, gift box (mystudio.js)
+//   #/mystudio          My burrow: berries, gift shop, gift box (mystudio.js)
 //   #/berries           Get berries: berry packs, a mock-up with no payment (berries.js)
 //   #/shop, #/opengift/<code>, #/quiz[/<result>]   views from shop.js and quiz.js (window.VIEWS)
 
@@ -169,27 +169,27 @@ function route() {
     subView.hidden = false;
     view.mount(subView, [tab, ...rest].filter(Boolean));
     setNav(page === 'games' || page === 'quiz' ? 'games' : page === 'mystudio' || page === 'shop' || page === 'berries' ? 'mystudio' : page === 'room' || page === 'decor' ? 'room' : '');
-    document.title = `${view.title} · Cute Studio`;
+    document.title = `${view.title} · Berry Burrow`;
     window.scrollTo(0, 0);
   } else if (game) {
     homeView.hidden = true;
     subView.hidden = false;
     game.mount(subView, { backHref: game.back.href, backLabel: game.back.label });
     setNav(game.back.href === '#/games' ? 'games' : 'activities');
-    document.title = `${game.title} · Cute Studio`;
+    document.title = `${game.title} · Berry Burrow`;
     window.scrollTo(0, 0);
   } else if (PAGES[page]) {
     homeView.hidden = true;
     subView.hidden = false;
     renderPage(page, tab);
     setNav('activities');
-    document.title = `${PAGES[page].title} · Cute Studio`;
+    document.title = `${PAGES[page].title} · Berry Burrow`;
     window.scrollTo(0, 0);
   } else {
     homeView.hidden = false;
     subView.hidden = true;
     setNav(page === 'activities' ? page : 'home');
-    document.title = 'Cute Studio · Cozy games, gifts and festival crafts';
+    document.title = 'Berry Burrow · Cozy games, gifts and festival crafts';
     const target = page === 'activities' ? document.getElementById('activities') : null;
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else window.scrollTo(0, 0);
