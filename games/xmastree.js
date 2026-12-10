@@ -936,7 +936,7 @@
       if (weak || !webgl || /[?&]flat\b/.test(location.search)) return;
       const badge = $('[data-badge]');
       badge.hidden = false;
-      import(new URL('3d/tree.min.js?v=4', document.baseURI).href)
+      import(new URL('3d/tree.min.js?v=5', document.baseURI).href)
         .then((m) => {
           if (!viewEl.isConnected) return;
           view3d = m.mount(viewEl, { kinds: ORNS.map((o) => o.id), onTapTree: (a, h) => addAt(a, h), onTapOrn: tapOrn, reduce });

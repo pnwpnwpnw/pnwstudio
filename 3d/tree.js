@@ -12,7 +12,7 @@ import {
   BufferGeometry, Float32BufferAttribute, ConeGeometry, CylinderGeometry, SphereGeometry, CircleGeometry, BoxGeometry,
   LatheGeometry, TubeGeometry, ExtrudeGeometry, CatmullRomCurve3, CapsuleGeometry,
   MeshStandardMaterial, MeshBasicMaterial, PointsMaterial, SpriteMaterial, HemisphereLight, DirectionalLight, PointLight,
-  CanvasTexture, SRGBColorSpace, TorusGeometry, PlaneGeometry, DoubleSide, RepeatWrapping, AdditiveBlending, MathUtils, InstancedMesh, Matrix4, Quaternion, Euler,
+  CanvasTexture, SRGBColorSpace, PCFSoftShadowMap, TorusGeometry, PlaneGeometry, DoubleSide, RepeatWrapping, AdditiveBlending, MathUtils, InstancedMesh, Matrix4, Quaternion, Euler,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeBunny } from './hero-bunny.js';
@@ -289,18 +289,31 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
 
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false; // redrawn only when something moves
   const canvas = renderer.domElement;
   canvas.className = 'xt-3d';
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'A Christmas tree in the snow under a starry night. Drag to turn it.');
   host.appendChild(canvas);
 
-  scene.add(new HemisphereLight(0xaebcff, 0x56607e, 1.5));
-  const moonLight = new DirectionalLight(0xdfe6ff, 1.4);
-  moonLight.position.set(-3, 5, 4);
+  scene.add(new HemisphereLight(0x8e9be0, 0x232a44, 0.55));
+  // Moonlight from the front left: the tree throws a long soft shadow across the snow behind it
+  const moonLight = new DirectionalLight(0xdfe6ff, 1.75);
+  moonLight.position.set(-3.2 * S, 5 * S, 3.2 * S);
+  moonLight.castShadow = true;
+  const sh = moonLight.shadow;
+  const big = (navigator.hardwareConcurrency || 4) > 4;
+  sh.mapSize.set(big ? 2048 : 1024, big ? 2048 : 1024);
+  sh.radius = 4;
+  sh.bias = -0.0008;
+  sh.normalBias = 0.02;
+  Object.assign(sh.camera, { left: -2.2 * S, right: 2.2 * S, top: 3 * S, bottom: -1.2 * S, near: 0.5, far: 14 * S });
+  sh.camera.updateProjectionMatrix();
   scene.add(moonLight);
-  const warm = new PointLight(0xffc98a, 0, 3.2, 1.6);
-  warm.position.set(0, 1.1, 1.1);
+  const warm = new PointLight(0xffc98a, 0, 3.2 * S, 1.6);
+  warm.position.set(0, 1.25 * S, 1.2 * S);
   scene.add(warm);
 
   // Sky: stars and a moon
@@ -322,6 +335,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   const snow = mat(0xeef2fb, 1);
   const ground = new Mesh(new CircleGeometry(40, 48), snow);
   ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
   scene.add(ground);
   [[-7, -14, 7, 0.24], [6, -16, 9, 0.18], [0, -22, 12, 0.14]].forEach(([x, z, s, k]) => {
     const hill = new Mesh(new SphereGeometry(1, 32, 16), mat(0xdfe6f5, 1));
@@ -406,7 +420,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
     cp.setX(v, x * k); cp.setZ(v, z * k);
   }
   coreGeo.computeVertexNormals();
-  const core = new Mesh(coreGeo, mat(0x17301f, 1));
+  const core = new Mesh(coreGeo, mat(0x0c1c12, 1));
   core.userData.branch = true;
   tree.add(core);
   const branches = [core];
@@ -416,7 +430,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   const frond = canvasTex(256, 128, (c, w, h) => {
     const R = rng(3);
     const mix = (t) => {
-      const a = [28, 58, 40], b = [96, 146, 116];
+      const a = [20, 44, 30], b = [78, 122, 96];
       const j = (R() - 0.5) * 0.25;
       const k = Math.min(1, Math.max(0, t + j));
       return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(',')})`;
@@ -452,7 +466,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
     c.beginPath(); c.moveTo(4, 64); c.lineTo(250, 64); c.stroke();
     needles(4, 64, 250, 64, 15, 0.1, 0.95);
   });
-  const frondMat = new MeshStandardMaterial({ map: frond, alphaTest: 0.45, side: DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveMap: frond, emissiveIntensity: 0.12 });
+  const frondMat = new MeshStandardMaterial({ map: frond, alphaTest: 0.45, side: DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveMap: frond, emissiveIntensity: 0.04 });
   const flat = new PlaneGeometry(1, 0.5); flat.translate(0.5, 0, 0); flat.rotateX(-Math.PI / 2);
   const tilt = new PlaneGeometry(1, 0.42); tilt.translate(0.5, 0, 0); tilt.rotateX(Math.PI / 3);
   const tilt2 = new PlaneGeometry(1, 0.42); tilt2.translate(0.5, 0, 0); tilt2.rotateX(-Math.PI / 3);
@@ -474,11 +488,11 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
         const f = r / Math.max(L, 0.01);
         const droop = -0.16 * f * f * L - 0.02;
         const yaw = a + (fr0() - 0.5) * 0.5;
-        pushSpray(Math.sin(a) * r, h + droop, Math.cos(a) * r, yaw, -0.18 * f + (fr0() - 0.4) * 0.35, (fr0() - 0.5) * 0.9, size, 0.45 + 0.55 * (1 - i / k) * (0.75 + fr0() * 0.25));
+        pushSpray(Math.sin(a) * r, h + droop, Math.cos(a) * r, yaw, -0.18 * f + (fr0() - 0.4) * 0.35, (fr0() - 0.5) * 0.9, size, 0.3 + 0.62 * (1 - i / k) * (0.75 + fr0() * 0.25));
       }
       // an inner spray that fills the gap towards the trunk
       const ri = L * (0.25 + fr0() * 0.2);
-      pushSpray(Math.sin(a) * ri, h + 0.02, Math.cos(a) * ri, a + (fr0() - 0.5) * 0.8, 0.05 + fr0() * 0.35, fr0() * 3, L * 0.5, 0.4 + fr0() * 0.15);
+      pushSpray(Math.sin(a) * ri, h + 0.02, Math.cos(a) * ri, a + (fr0() - 0.5) * 0.8, 0.05 + fr0() * 0.35, fr0() * 3, L * 0.5, 0.26 + fr0() * 0.12);
     }
   }
   // the leader at the very top
@@ -508,7 +522,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   // Studio bunny keeping the tree company
   const pal = makeBunny();
   pal.bunny.scale.setScalar(0.3);
-  if (shared) pal.bunny.position.set(-1.45, 0, 2.7); else pal.bunny.position.set(-0.8, 0, 1.0);
+  if (shared) pal.bunny.position.set(-2.3, 0, 1.2); else pal.bunny.position.set(-0.8, 0, 1.0);
   pal.bunny.rotation.y = 0.5;
   scene.add(pal.bunny);
 
@@ -772,6 +786,15 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   let twinkleUntil = 0;
   let spinFrom = 0;
   let spinStart = -1;
+  // Everything on and under the tree casts and catches shadow; the shadow map is redrawn with each frame
+  // that changes, not every frame
+  let shadowRot = NaN;
+  function castShadows() {
+    const set = (o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } };
+    tree.traverse(set); giftGroup.traverse(set);
+    pal.bunny.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    renderer.shadowMap.needsUpdate = true;
+  }
   const resize = () => {
     const w = host.clientWidth || 300;
     const h = Math.round((w * 680) / 600);
@@ -828,7 +851,11 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
       twinkleUntil = 0;
       dirty = true;
     }
-    if (moving || dirty) { renderer.render(scene, camera); dirty = false; }
+    if (moving || dirty) {
+      if (dirty || tree.rotation.y !== shadowRot) { castShadows(); shadowRot = tree.rotation.y; }
+      renderer.render(scene, camera);
+      dirty = false;
+    }
   }
   raf = requestAnimationFrame(frame);
 
@@ -850,6 +877,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
       const sz = lastOrns.reduce((s, o) => s + Math.cos(o.a), 0);
       if (Math.hypot(sx, sz) > 0.5) tree.rotation.y = -Math.atan2(sx, sz);
     }
+    castShadows();
     renderer.render(scene, camera);
     out.getContext('2d').drawImage(canvas, 0, 0, w, h);
     tree.rotation.y = keep;
