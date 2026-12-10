@@ -1,5 +1,5 @@
 // Mini games (#/games[/<group>]): every short game on the site in one place.
-// window.MINIGAMES is the one list of games; My studio reads it too.
+// window.MINIGAMES is the one list of games; My burrow reads it too.
 // art: a key into ART below, a small flat drawing for the card picture.
 
 (() => {
@@ -114,7 +114,7 @@
     { group: 'send', title: 'Christmas postcard', text: 'Pick a front, write to someone you love, add a stamp and send the link. Opening it gives them 50 berries.', href: '#/play/postcard', art: 'postcard', earn: '+50 berries the first time', cta: 'Write a postcard' },
     { group: 'send', title: 'Cake for a friend', text: 'Stack and frost a tiny cake, then send it as a birthday link.', href: '#/play/cake', art: 'cake', earn: '+15 berries for your first cake each day', cta: 'Bake' },
     { group: 'send', title: 'Wish lantern', text: 'Decorate a paper lantern, write a wish, and watch it float up with the other wishes.', href: '#/play/wishlantern', art: 'lantern', earn: '+10 berries the first time', cta: 'Make a wish' },
-    { group: 'send', title: 'Pet name generator', text: 'Spin the reels for a name, hatch a little pet, and let it move into your studio.', href: '#/play/petname', art: 'egg', earn: '+10 berries for your first pet each day', cta: 'Spin' },
+    { group: 'send', title: 'Pet name generator', text: 'Spin the reels for a name, hatch a little pet, and let it move into your burrow.', href: '#/play/petname', art: 'egg', earn: '+10 berries for your first pet each day', cta: 'Spin' },
     { group: 'play', title: 'Berry basket', text: 'Catch falling strawberries for 45 seconds. Every berry goes to your wallet.', href: '#/play/berrybasket', art: 'basket', earn: '1 berry per catch', cta: 'Play' },
     { group: 'play', title: 'Seasonal memory', text: 'Find 8 pairs in Christmas, Loy Krathong or Songkran tiles, then send a friend your score to beat.', href: '#/play/memorymatch', art: 'memory', earn: '10 to 20 berries a round', cta: 'Play' },
   ];
@@ -139,7 +139,7 @@
       <section class="game minigames">
         <div class="game-head">
           <h1>Mini games</h1>
-          <p class="shop-sub">Short games, one to three minutes each. Every one earns berries for your studio.</p>
+          <p class="shop-sub">Short games, one to three minutes each. Every one earns berries for your burrow.</p>
         </div>
 
         <nav class="tabs" aria-label="Filter mini games">

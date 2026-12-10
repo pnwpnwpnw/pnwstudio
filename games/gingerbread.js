@@ -522,7 +522,7 @@
       ctx2.fillStyle = '#6f6884';
       ctx2.font = 'italic 500 18px "Playfair Display", Georgia, serif';
       ctx2.textAlign = 'right';
-      ctx2.fillText('Cute Studio ♡', SIZE - 20, SIZE - 20);
+      ctx2.fillText('Berry Burrow ♡', SIZE - 20, SIZE - 20);
       ctx2.restore();
     }
 

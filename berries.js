@@ -1,5 +1,5 @@
 // Get berries (#/berries): a MOCK-UP of berry packs for sale. No payment is taken and nothing is added.
-// Reached from the berry chip in the top bar, the profile menu, My studio, the gift shop and the decor shop.
+// Reached from the berry chip in the top bar, the profile menu, My burrow, the gift shop and the decor shop.
 //
 // Pricing, against what playing gives (games 5 to 20, daily visit 20, opening a gift 10, so about
 // 40 berries on a normal day) and what things cost (decor 20 to 150, gifts 25 to 150):
@@ -130,7 +130,7 @@
       root.innerHTML = `
         <section class="game shop berries-page">
           <div class="game-head">
-            <a class="back-link" href="#/mystudio">${ARROW_LEFT}My studio</a>
+            <a class="back-link" href="#/mystudio">${ARROW_LEFT}My burrow</a>
             <h1>Get berries</h1>
             <p class="shop-sub">Every berry can be earned by playing. A pack is a shortcut if you want something for your room sooner.</p>
           </div>

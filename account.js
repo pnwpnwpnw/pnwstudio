@@ -181,11 +181,11 @@
       </div>
 
       <nav class="acct-links" aria-label="Your things">
-        <a href="#/mystudio"><span class="acct-berries">${W ? W.ICON : ''}<strong>${bal}</strong> ${bal === 1 ? 'berry' : 'berries'}</span><span class="muted">My studio</span></a>
+        <a href="#/mystudio"><span class="acct-berries">${W ? W.ICON : ''}<strong>${bal}</strong> ${bal === 1 ? 'berry' : 'berries'}</span><span class="muted">My burrow</span></a>
         <a href="#/berries"><span>Get berries</span></a>
         <a href="#/shop"><span>Gift box</span><span class="muted">${box ? `${box} ${box === 1 ? 'gift' : 'gifts'}` : 'Empty'}</span></a>
         <a href="#/games"><span>Mini games</span></a>
-        <a href="#/about"><span>About Cute Studio</span><span class="muted">Contact, privacy</span></a>
+        <a href="#/about"><span>About Berry Burrow</span><span class="muted">Contact, privacy</span></a>
       </nav>
 
       <div class="acct-move">

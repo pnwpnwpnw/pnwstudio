@@ -220,7 +220,7 @@
         const s = SPACES.find((x) => x.id === pick.id);
         card({ title: `${s ? s.label : 'This room'}: coming soon`, sub: 'Later you can make your home bigger and add a living room, a kitchen and a balcony.' });
       } else if (pick.type === 'bunny') {
-        card({ title: 'Studio bunny', sub: BUNNY_LINES[bunnyLine++ % BUNNY_LINES.length] });
+        card({ title: 'Burrow bunny', sub: BUNNY_LINES[bunnyLine++ % BUNNY_LINES.length] });
       }
     }
 
