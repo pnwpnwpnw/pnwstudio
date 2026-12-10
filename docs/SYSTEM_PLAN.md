@@ -317,7 +317,7 @@ The rules in TECH_STACK.md and DATABASE_PLAN.md stand (everything in `wrangler.j
 
 ## Choices for pnw
 
-1. **Sign-in at launch.** Recommended: LINE and Google, no email links.
+1. **Sign-in at launch.** Decided by pnw on Dec 10: LINE and Google, no email links.
 2. **At launch:** the domain (about $10 a year) and Workers Paid ($5 a month). Recommended: both, on launch day, before the first public campaign.
 3. **Who owns the live Stripe account.** Recommended: Setlytics from the start.
 4. **Cards only on packs of 99 THB or more.** Recommended, because of the 10 THB card fee.
