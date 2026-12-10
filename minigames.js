@@ -100,6 +100,14 @@
       [[50, 52, ACCENT], [70, 60, '#e8b94a'], [44, 78, '#e8b94a'], [62, 80, PINK], [78, 84, ACCENT], [58, 40, PINK]].forEach(([x, y, f]) => ell(c, x, y, 4.5, 4.5, f));
       c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5; const r = i % 2 ? 4 : 9; c.lineTo(60 + Math.cos(a) * r, 18 + Math.sin(a) * r); } c.closePath(); c.fillStyle = '#e8b94a'; c.fill();
     },
+    bigtree(c) {
+      ell(c, 60, 106, 44, 5, SHADOW);
+      box(c, 54, 92, 12, 12, 2, '#8a5a3a');
+      [[30, 58, 96], [36, 42, 78], [42, 28, 60]].forEach(([h, top, base], i) => { const w = 18 + i * 8; c.beginPath(); c.moveTo(60, top - 14); c.lineTo(60 + w + 14, base); c.lineTo(60 - w - 14, base); c.closePath(); c.fillStyle = '#2f5d50'; c.fill(); });
+      [[46, 40], [72, 46], [56, 58], [38, 70], [80, 70], [62, 76], [30, 90], [48, 88], [74, 90], [90, 88], [52, 30], [66, 34]].forEach(([x, y], i) => ell(c, x, y, 3.5, 3.5, [ACCENT, '#e8b94a', PINK, '#fff'][i % 4]));
+      box(c, 64, 62, 10, 8, 1.5, '#fbf7f0'); box(c, 36, 78, 10, 8, 1.5, '#fbf7f0');
+      c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5; const r = i % 2 ? 4 : 9; c.lineTo(60 + Math.cos(a) * r, 14 + Math.sin(a) * r); } c.closePath(); c.fillStyle = '#e8b94a'; c.fill();
+    },
     memory(c) {
       [[26, 26, ACCENT], [62, 26, '#fff'], [26, 62, '#fff'], [62, 62, PINK]].forEach(([x, y, f]) => box(c, x, y, 32, 32, 6, f));
       c.strokeStyle = '#ead9df'; c.lineWidth = 2; [[62, 26], [26, 62]].forEach(([x, y]) => { c.beginPath(); c.roundRect(x + 1, y + 1, 30, 30, 5); c.stroke(); });
@@ -126,6 +134,7 @@
     { group: 'quiz', title: 'Bestie test', text: 'Answer eight questions, send the link to a friend, and get your bestie score card.', href: '#/play/bestie', art: 'bestie', earn: '+10 berries per friend', cta: 'Play' },
     { group: 'send', title: 'Christmas postcard', text: 'Pick a front, write to someone you love, add a stamp and send the link. Opening it gives them 50 berries.', href: '#/play/postcard', art: 'postcard', earn: '+50 berries the first time', cta: 'Write a postcard' },
     { group: 'send', title: 'Christmas tree fortune', text: 'Hang ornaments, add a topper and lights, then read what your tree says about your next year. Send it to a friend.', href: '#/play/xmastree', art: 'tree', earn: '+10 berries for your first tree', cta: 'Decorate' },
+    { group: 'send', title: 'The big wish tree', text: 'One tree for everyone. Hang one decoration with a wish, then tap the others to read their wishes.', href: '#/play/wishtree', art: 'bigtree', earn: 'One decoration per person', cta: 'Hang a wish' },
     { group: 'send', title: 'Cake for a friend', text: 'Stack and frost a tiny cake, then send it as a birthday link.', href: '#/play/cake', art: 'cake', earn: '+15 berries for your first cake each day', cta: 'Bake' },
     { group: 'send', title: 'Wish lantern', text: 'Decorate a paper lantern, write a wish, and watch it float up with the other wishes.', href: '#/play/wishlantern', art: 'lantern', earn: '+10 berries the first time', cta: 'Make a wish' },
     { group: 'send', title: 'Pet name generator', text: 'Spin the reels for a name, hatch a little pet, and let it move into your burrow.', href: '#/play/petname', art: 'egg', earn: '+10 berries for your first pet each day', cta: 'Spin' },

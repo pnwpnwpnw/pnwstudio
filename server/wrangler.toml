@@ -1,0 +1,19 @@
+# Cute Studio API: the shared Christmas wish tree (first slice of docs/SYSTEM_PLAN.md, step 2).
+# Free plan only: Workers Free + D1 Free. See server/README.md for the deploy steps.
+name = "cute-studio-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Sites allowed to call the API (comma separated). Add the real domain on launch day.
+ALLOWED_ORIGINS = "https://pnwpnwpnw.github.io,http://localhost:8765,http://127.0.0.1:8765"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cute-studio"
+# Fill in after `npx wrangler d1 create cute-studio` (see README). No hard-coded account ids elsewhere.
+database_id = "REPLACE_WITH_DATABASE_ID"
+
+# Secrets, set with `npx wrangler secret put NAME` (never in this file):
+#   ADMIN_KEY         the key for the wish review page (#/wishreview)
+#   TURNSTILE_SECRET  optional: when set, new guest accounts need a Turnstile check
