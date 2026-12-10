@@ -62,7 +62,7 @@ const PAGES = {
     ],
     items: [
       { meta: 'Christmas', tab: 'christmas', title: 'Christmas and New Year postcard', text: 'Design a postcard, write to someone you love and send it as a link. They get 50 berries when they open it', img: 'assets/festive-postcard.png', play: 'postcard' },
-      { meta: 'Christmas', tab: 'christmas', title: 'Decorate a Christmas tree', text: 'Hang ornaments and lights on your tree', img: 'assets/festive-tree.png' },
+      { meta: 'Christmas', tab: 'christmas', title: 'Decorate a Christmas tree', text: 'Hang ornaments, add a topper and lights, then see what your tree says about your next year', img: 'assets/festive-tree.png', play: 'xmastree' },
       { meta: 'Christmas', tab: 'christmas', title: 'Build a snowman', text: 'Stack, dress and name your snowman', img: 'assets/festive-snowman.png' },
       { meta: 'Christmas', tab: 'christmas', title: 'Gingerbread fortune cookie', text: 'Decorate a cookie, bake it, then break it open for your December fortune', img: 'assets/festive-gingerbread.png', play: 'gingerbread' },
       { meta: 'Loy Krathong', tab: 'loykrathong', title: 'Loy Krathong', text: 'Make a krathong and float it', img: 'assets/festive-loykrathong.png' },
