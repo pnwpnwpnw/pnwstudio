@@ -10,7 +10,7 @@ import {
   Scene, PerspectiveCamera, WebGLRenderer, Group, Mesh, Vector2, Vector3, Quaternion, Euler, Box3, Plane, Raycaster, Color,
   BoxGeometry, PlaneGeometry, CylinderGeometry, SphereGeometry, RingGeometry,
   MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, PointLight, CanvasTexture, RepeatWrapping,
-  SRGBColorSpace, DoubleSide, MathUtils,
+  SRGBColorSpace, DoubleSide, MathUtils, PCFShadowMap, AdditiveBlending,
 } from 'three';
 import { makeBunny } from './hero-bunny.js';
 
@@ -64,6 +64,61 @@ function blobShadow(w, d) {
   const m = new Mesh(new PlaneGeometry(w, d), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
   m.rotation.x = -Math.PI / 2;
   m.position.y = 0.004;
+  return m;
+}
+
+// ---------- Shading painted into textures (cheap "ambient occlusion") ----------
+// Corners and the line where walls meet the floor get a soft darker band, like light that can't quite reach.
+// It costs nothing per frame, so even the low-power mode keeps it.
+function aoTex(edge, bottom, top) {
+  return canvasTex(256, 256, (ctx, w, hgt) => {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, hgt);
+    const band = (x0, y0, x1, y1, a) => {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, `rgba(150,100,120,${a})`);
+      g.addColorStop(1, 'rgba(150,100,120,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, hgt);
+    };
+    if (bottom) band(0, hgt, 0, hgt * (1 - bottom[0]), bottom[1]);
+    if (top) band(0, 0, 0, hgt * top[0], top[1]);
+    if (edge) { band(0, 0, w * edge[0], 0, edge[1]); band(w, 0, w * (1 - edge[0]), 0, edge[1]); }
+  });
+}
+// A see-through square laid on the floor that darkens towards the walls
+function floorAO(size) {
+  const t = canvasTex(256, 256, (ctx, w) => {
+    const sides = [[0, 0, 0, 1], [0, w, 0, -1], [0, 0, 1, 0], [w, 0, -1, 0]];
+    for (const [x0, y0, dx, dy] of sides) {
+      const g = ctx.createLinearGradient(x0, y0, x0 + dx * w * 0.16, y0 + dy * w * 0.16);
+      g.addColorStop(0, 'rgba(90,60,60,0.30)');
+      g.addColorStop(0.45, 'rgba(90,60,60,0.10)');
+      g.addColorStop(1, 'rgba(90,60,60,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, w);
+    }
+  });
+  const m = new Mesh(new PlaneGeometry(size, size), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.002;
+  m.receiveShadow = false;
+  return m;
+}
+// The warm patch of sunshine that falls on the floor in front of the balcony glass
+function sunPatch(w, d) {
+  const t = canvasTex(128, 256, (ctx, cw, ch) => {
+    const g = ctx.createLinearGradient(0, 0, 0, ch);
+    g.addColorStop(0, 'rgba(255,206,176,0.6)');
+    g.addColorStop(1, 'rgba(255,206,176,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(cw - 10, 0); ctx.lineTo(cw, ch); ctx.lineTo(20, ch); ctx.closePath(); ctx.fill();
+    // Soften the sides (ctx.filter blur isn't on every phone browser)
+    const side = ctx.createLinearGradient(0, 0, cw, 0);
+    side.addColorStop(0, 'rgba(0,0,0,0)'); side.addColorStop(0.22, '#000'); side.addColorStop(0.78, '#000'); side.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.fillStyle = side; ctx.fillRect(0, 0, cw, ch);
+  });
+  const m = new Mesh(new PlaneGeometry(w, d), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.55 }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.003;
   return m;
 }
 
@@ -155,6 +210,7 @@ function makeStandee(item) {
   const pic = new Mesh(new PlaneGeometry(size, size), new MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.35, side: DoubleSide }));
   pic.position.y = size / 2 + 0.03;
   card.add(pic);
+  // The cut-out casts a shadow in its own shape (alphaTest keeps the see-through parts out of it)
   // An invisible box that is easier to tap than the picture's outline
   const hit = new Mesh(new BoxGeometry(size * 0.8, size, 0.1), new MeshBasicMaterial({ visible: false }));
   hit.position.y = size / 2 + 0.03;
@@ -164,7 +220,7 @@ function makeStandee(item) {
   const base = new Mesh(new CylinderGeometry(size * 0.32, size * 0.34, 0.03, 28), new MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, transparent: true, opacity: 0.85 }));
   base.position.y = 0.015;
   g.add(base, blobShadow(size * 0.9, size * 0.6));
-  g.userData = { key: item.key, card, base, hit, isPet, phase: Math.random() * 6 };
+  g.userData = { key: item.key, card, base, hit, pic, isPet, phase: Math.random() * 6 };
   return g;
 }
 
@@ -192,17 +248,37 @@ export function mount(stage, opts) {
   const camera = new PerspectiveCamera(70, 1, 0.05, 60);
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  // Soft real-time shadows on most phones. Weak devices (low memory, few cores, data saver) skip them and
+  // keep the painted shading; any device that runs slowly in the first few seconds drops them too.
+  const conn = navigator.connection;
+  let shadows = opts.quality !== 'low' && !(navigator.deviceMemory < 4 || navigator.hardwareConcurrency < 4 || conn?.saveData);
+  renderer.shadowMap.enabled = shadows;
+  renderer.shadowMap.type = PCFShadowMap;
   const canvas = renderer.domElement;
   canvas.className = 'room-canvas';
   canvas.setAttribute('aria-label', 'Your room in 3D. Drag to look around, tap the floor to walk.');
   canvas.setAttribute('role', 'img');
 
-  // Light: soft and warm, no real-time shadows (blob shadows are painted under things instead)
-  scene.add(new HemisphereLight(0xffffff, 0xf6e4ea, 2.1));
-  const sun = new DirectionalLight(0xfff1e4, 1.3);
-  sun.position.set(-2, 5, 3);
-  scene.add(sun);
-  const warm = new PointLight(0xffe2b8, 1.6, 6, 1.6);
+  // Light: afternoon sun coming in through the balcony glass (back wall, right), a soft sky fill from
+  // above that fades to a warm bounce from the floor, and a small warm ceiling glow. The sun casts soft
+  // shadows; blob shadows stay painted under things as contact shadows.
+  scene.add(new HemisphereLight(0xfffafc, 0xf0d8cc, 2.0));
+  const sun = new DirectionalLight(0xffe9d2, 2.0);
+  sun.position.set(1.4, 6, -h - 1.6);
+  sun.target.position.set(0, 0, 0.6);
+  scene.add(sun, sun.target);
+  sun.castShadow = shadows;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.radius = 5;
+  sun.shadow.blurSamples = 12;
+  sun.shadow.bias = -0.002;
+  sun.shadow.normalBias = 0.03;
+  Object.assign(sun.shadow.camera, { left: -h - 1, right: h + 1, top: h + 1, bottom: -h - 1, near: 0.5, far: 14 });
+  // A soft fill from behind you so the window wall and the faces of things don't go grey
+  const fill = new DirectionalLight(0xfff0f4, 0.7);
+  fill.position.set(-1, 2.5, h + 2);
+  scene.add(fill);
+  const warm = new PointLight(0xffd8b0, 1.2, 6, 1.6);
   warm.position.set(0, WALL_H - 0.9, 0);
   scene.add(warm);
 
@@ -220,20 +296,27 @@ export function mount(stage, opts) {
   const floor = new Mesh(new PlaneGeometry(size, size), new MeshStandardMaterial({ map: floorTex, roughness: 0.95 }));
   floor.rotation.x = -Math.PI / 2;
   floor.userData.pick = { type: 'floor' };
-  shell.add(floor);
+  floor.receiveShadow = true;
+  shell.add(floor, floorAO(size));
+  const patch = sunPatch(1.25, 2.3);
+  patch.position.set(h - 0.8, 0.003, -h + 1.15);
+  shell.add(patch);
+  const wallAO = aoTex([0.12, 0.2], [0.16, 0.26], [0.08, 0.16]);
 
   const walls = {};
   for (const w of ['back', 'front', 'left', 'right']) {
     const g = new Group();
-    const wall = new Mesh(new PlaneGeometry(size, WALL_H), mat(C.wall, 1));
+    const wall = new Mesh(new PlaneGeometry(size, WALL_H), new MeshStandardMaterial({ color: C.wall, map: wallAO, roughness: 1, metalness: 0 }));
     wall.position.y = WALL_H / 2;
+    wall.receiveShadow = true;
     const skirting = box(size, 0.1, 0.03, mat(C.wallTrim), 0, 0.05, 0.015);
     g.add(wall, skirting);
     onWall(g, w, 0, h);
     shell.add(g);
     walls[w] = g;
   }
-  const ceiling = new Mesh(new PlaneGeometry(size, size), mat(C.ceiling, 1));
+  const ceilAO = aoTex([0.1, 0.16], [0.1, 0.16], [0.1, 0.16]);
+  const ceiling = new Mesh(new PlaneGeometry(size, size), new MeshStandardMaterial({ color: C.ceiling, map: ceilAO, roughness: 1, metalness: 0 }));
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.y = WALL_H;
   shell.add(ceiling);
@@ -267,12 +350,21 @@ export function mount(stage, opts) {
   }
 
 
+  // Solid furniture casts and catches shadows. Walls, doors, the ceiling and see-through things don't
+  // cast, so the sun can reach in through the balcony glass.
+  const castFrom = (root) => root.traverse((o) => {
+    if (!o.isMesh || o.material.transparent || o.material.depthWrite === false || o.userData.pick?.type === 'door') return;
+    o.castShadow = true; o.receiveShadow = true;
+  });
+  for (const o of shell.children) if (o !== floor && o !== ceiling && !Object.values(walls).includes(o)) castFrom(o);
+
   // ---------- Burrow bunny who lives here ----------
   const pal = makeBunny();
   const bunny = pal.bunny;
   bunny.scale.setScalar(0.3);
   bunny.position.set(-0.7, 0, -0.9);
   tagged(bunny, { type: 'bunny' });
+  castFrom(bunny);
   scene.add(bunny);
   const bun = { target: null, hop: 0, next: 3000, from: new Vector3(), to: new Vector3(), hopStart: -1, wave: -1 };
 
@@ -295,6 +387,7 @@ export function mount(stage, opts) {
   }
   function addItem(item, spot) {
     const g = makeStandee(item);
+    g.userData.pic.castShadow = true;
     items3d.set(item.key, g);
     placeAt(g, spot);
     scene.add(g);
@@ -593,9 +686,22 @@ export function mount(stage, opts) {
 
   let last = performance.now();
   const tmpQ = new Quaternion();
+  const perf = { frames: 0, slow: 0, start: 0 };
   const tick = (now) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const raw = now - last;
+    const dt = Math.min(0.05, raw / 1000);
     last = now;
+    // Watch the first few seconds: if most frames take longer than ~30 ms, turn the shadows off
+    if (shadows && perf.frames < 150 && raw > 0 && raw < 500) {
+      perf.frames++;
+      if (raw > 33) perf.slow++;
+      if (perf.frames === 150 && perf.slow > 90) {
+        shadows = false;
+        sun.castShadow = false;
+        renderer.shadowMap.enabled = false;
+        scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
+      }
+    }
     const t = now / 1000;
     step(dt);
     keyWalk(dt);
