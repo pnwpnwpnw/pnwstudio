@@ -1,5 +1,5 @@
 // Festival funnel: a seasonal game shared by link -> play with no gate -> finish ->
-// "You earned 50 berries, sign up to claim" -> your studio and 3D room.
+// "You earned 50 berries, sign up to claim" -> your burrow and 3D room.
 //
 //   FUNNEL.offer(festival, opts)   after a festival game ends: count "finish" and show the claim popup
 //                                  (only once per festival per device)
@@ -55,7 +55,7 @@
   // ---- The sign-up hook. Swap the body for the real call later. ----
   async function signUp({ name: n }) {
     n = String(n || '').trim().slice(0, 40);
-    if (!n) return { ok: false, error: 'Add a name so your studio knows you.' };
+    if (!n) return { ok: false, error: 'Add a name so your burrow knows you.' };
     window.ACCOUNT?.setName(n);
     state = load();
     state.signedUp = state.signedUp || Date.now();
@@ -126,7 +126,7 @@
       inner.innerHTML = `
         <div class="funnel-berries">${ICON}<span>+${REWARD}</span></div>
         <h3 id="funnel-title">${esc(opts.headline || `You earned ${REWARD} berries`)}</h3>
-        <p>${esc(opts.body || `A ${f.gift} for finishing.`)} ${known ? 'Claim them for your studio' : 'Sign up to claim them'} and spend them on your own 3D room.</p>
+        <p>${esc(opts.body || `A ${f.gift} for finishing.`)} ${known ? 'Claim them for your burrow' : 'Sign up to claim them'} and spend them on your own 3D room.</p>
         <form class="funnel-form" data-form novalidate>
           ${known ? '' : `
             <label for="funnel-name">Your name</label>
@@ -134,7 +134,7 @@
           ${err ? `<p class="funnel-err" role="alert">${esc(err)}</p>` : ''}
           <button class="btn btn-primary btn-block">${known ? `Claim ${REWARD} berries` : `Sign up and claim ${REWARD} berries`}</button>
         </form>
-        <p class="funnel-small">${known ? `Saved as ${esc(known)} on this device.` : 'Free. No email or password yet: your studio is saved on this device.'}</p>
+        <p class="funnel-small">${known ? `Saved as ${esc(known)} on this device.` : 'Free. No email or password yet: your burrow is saved on this device.'}</p>
         <button type="button" class="funnel-later" data-later>Not now</button>`;
       inner.querySelector('[data-later]').addEventListener('click', close);
       inner.querySelector('[data-form]').addEventListener('submit', async (e) => {
@@ -157,7 +157,7 @@
       const bal = window.WALLET ? window.WALLET.balance() : REWARD;
       inner.innerHTML = `
         <div class="funnel-berries">${ICON}<span>${bal}</span></div>
-        <h3 id="funnel-title">Welcome to your studio${name() ? `, ${esc(name())}` : ''}</h3>
+        <h3 id="funnel-title">Welcome to your burrow${name() ? `, ${esc(name())}` : ''}</h3>
         <p>${REWARD} berries are in your wallet. Your room starts empty, so pick your first decorations with them.</p>
         <a class="btn btn-primary btn-block" href="#/room" data-room>Go to my room</a>
         ${opts.share ? '<button type="button" class="btn btn-secondary btn-block" data-share>Send to a friend</button>' : ''}

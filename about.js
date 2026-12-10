@@ -1,4 +1,4 @@
-// About (#/about[/<section>]): the studio story, contact, and the privacy note and terms.
+// About (#/about[/<section>]): the burrow story, contact, and the privacy note and terms.
 // Reached from the footer and the profile menu, not the main nav.
 // The privacy note and terms are placeholders until sign-up and payments arrive (docs/TECH_STACK.md).
 
@@ -14,7 +14,7 @@
     root.innerHTML = `
       <section class="game about">
         <div class="game-head">
-          <h1>About Cute Studio</h1>
+          <h1>About Berry Burrow</h1>
           <p class="shop-sub">Short, cozy games for people who like cute things.</p>
         </div>
 
@@ -25,7 +25,7 @@
         <article class="about-body">
           <section id="about-story" aria-labelledby="about-story-h">
             <h2 id="about-story-h">Our story</h2>
-            <p>Cute Studio started as a small side project: a place to make one cute thing a day. It grew into a set of mini games you can finish on your phone in a few minutes, like a fortune cookie, a wish lantern or a cake for a friend.</p>
+            <p>Berry Burrow started as a small side project: a place to make one cute thing a day. It grew into a set of mini games you can finish on your phone in a few minutes, like a fortune cookie, a wish lantern or a cake for a friend.</p>
             <p>Every game ends with something you can keep or send. The berries you earn go towards your own 3D room, so each visit leaves a little of you behind.</p>
             <p>The bunny in the blue beret, the art and the games are all our own. Seasons matter to us, so you'll find Christmas, Loy Krathong and Songkran here as they come round.</p>
           </section>
@@ -58,7 +58,7 @@
               <li>Berries are play money. They have no cash value and can't be swapped back for money.</li>
               <li>Berry packs are a mock-up for now. No payment is taken.</li>
               <li>Be kind in what you write in wishes, postcards and gifts.</li>
-              <li>The characters and art belong to Cute Studio. Saving and sharing your own cards is always fine.</li>
+              <li>The characters and art belong to Berry Burrow. Saving and sharing your own cards is always fine.</li>
             </ul>
           </section>
         </article>

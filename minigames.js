@@ -1,5 +1,5 @@
 // Mini games (#/games[/<group>]): every short game on the site in one place.
-// window.MINIGAMES is the one list of games; My studio reads it too.
+// window.MINIGAMES is the one list of games; My burrow reads it too.
 // art: a key into ART below, a small flat drawing for the card picture.
 
 (() => {
@@ -105,6 +105,11 @@
       c.strokeStyle = '#ead9df'; c.lineWidth = 2; [[62, 26], [26, 62]].forEach(([x, y]) => { c.beginPath(); c.roundRect(x + 1, y + 1, 30, 30, 5); c.stroke(); });
       heart(c, 78, 44, 9, PINK); heart(c, 42, 80, 9, PINK);
     },
+    xmasquiz(c) {
+      const C = window.XMAS_CHARACTERS;
+      if (!C) return;
+      c.save(); c.translate(60, 110); c.scale(0.48, 0.48); C.jingle.draw(c); c.restore();
+    },
   };
   const draw = (canvas) => {
     const c = canvas.getContext('2d'); const k = canvas.width / 120;
@@ -116,13 +121,14 @@
     { group: 'daily', title: 'Bunny fortune cookie', text: 'Crack one cookie a day for a cute fortune, a lucky colour and a lucky number.', href: '#/play/bunnycookie', art: 'cookie', earn: '+5 berries a day, more on a streak', cta: 'Crack today\'s cookie' },
     { group: 'daily', title: 'Tarot bunny draw', text: 'Pick three face-down cards for love, work and luck. Save the card or send the link.', href: '#/play/tarot', art: 'tarot', earn: '+8 berries a day', cta: 'Draw cards' },
     { group: 'quiz', title: 'Which little gift are you?', text: 'Seven cozy questions and a result card to save and share.', href: '#/quiz', art: 'giftquiz', earn: '+10 berries the first time', cta: 'Take the quiz' },
+    { group: 'quiz', title: 'Which Christmas character are you?', text: 'Fifteen December questions, eight Christmas friends. Send yours and see if you match.', href: '#/play/xmasquiz', art: 'xmasquiz', earn: '+50 berries the first time', cta: 'Take the quiz' },
     { group: 'quiz', title: 'Which room are you?', text: 'Six questions about home. Your answer unlocks a decoration for your room.', href: '#/play/roomquiz', art: 'room', earn: '+10 berries and a room item', cta: 'Take the quiz' },
     { group: 'quiz', title: 'Bestie test', text: 'Answer eight questions, send the link to a friend, and get your bestie score card.', href: '#/play/bestie', art: 'bestie', earn: '+10 berries per friend', cta: 'Play' },
     { group: 'send', title: 'Christmas postcard', text: 'Pick a front, write to someone you love, add a stamp and send the link. Opening it gives them 50 berries.', href: '#/play/postcard', art: 'postcard', earn: '+50 berries the first time', cta: 'Write a postcard' },
     { group: 'send', title: 'Christmas tree fortune', text: 'Hang ornaments, add a topper and lights, then read what your tree says about your next year. Send it to a friend.', href: '#/play/xmastree', art: 'tree', earn: '+10 berries for your first tree', cta: 'Decorate' },
     { group: 'send', title: 'Cake for a friend', text: 'Stack and frost a tiny cake, then send it as a birthday link.', href: '#/play/cake', art: 'cake', earn: '+15 berries for your first cake each day', cta: 'Bake' },
     { group: 'send', title: 'Wish lantern', text: 'Decorate a paper lantern, write a wish, and watch it float up with the other wishes.', href: '#/play/wishlantern', art: 'lantern', earn: '+10 berries the first time', cta: 'Make a wish' },
-    { group: 'send', title: 'Pet name generator', text: 'Spin the reels for a name, hatch a little pet, and let it move into your studio.', href: '#/play/petname', art: 'egg', earn: '+10 berries for your first pet each day', cta: 'Spin' },
+    { group: 'send', title: 'Pet name generator', text: 'Spin the reels for a name, hatch a little pet, and let it move into your burrow.', href: '#/play/petname', art: 'egg', earn: '+10 berries for your first pet each day', cta: 'Spin' },
     { group: 'play', title: 'Berry basket', text: 'Catch falling strawberries for 45 seconds. Every berry goes to your wallet.', href: '#/play/berrybasket', art: 'basket', earn: '1 berry per catch', cta: 'Play' },
     { group: 'play', title: 'Seasonal memory', text: 'Find 8 pairs in Christmas, Loy Krathong or Songkran tiles, then send a friend your score to beat.', href: '#/play/memorymatch', art: 'memory', earn: '10 to 20 berries a round', cta: 'Play' },
   ];
@@ -147,7 +153,7 @@
       <section class="game minigames">
         <div class="game-head">
           <h1>Mini games</h1>
-          <p class="shop-sub">Short games, one to three minutes each. Every one earns berries for your studio.</p>
+          <p class="shop-sub">Short games, one to three minutes each. Every one earns berries for your burrow.</p>
         </div>
 
         <nav class="tabs" aria-label="Filter mini games">

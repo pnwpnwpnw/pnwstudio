@@ -1,6 +1,6 @@
 // Christmas and New Year postcard: pick a front, write to someone you love, add a stamp, send the link.
 // The person who opens it reads the card and gets 50 berries by signing up (funnel.js), so every
-// postcard sent can bring one new person into the studio.
+// postcard sent can bring one new person into the burrow.
 //
 //   #/play/postcard          make a postcard
 //   #/play/postcard/<code>   open a postcard someone sent (everything lives in the link, no server)
@@ -240,9 +240,9 @@
     c.strokeStyle = 'rgba(194,56,111,0.55)'; c.lineWidth = 2;
     c.beginPath(); c.arc(450, 120, 42, 0, Math.PI * 2); c.stroke();
     c.beginPath(); c.arc(450, 120, 35, 0, Math.PI * 2); c.stroke();
-    c.fillStyle = 'rgba(194,56,111,0.7)'; c.font = '600 10px Montserrat, system-ui, sans-serif'; c.textAlign = 'center';
+    c.fillStyle = 'rgba(194,56,111,0.7)'; c.font = '600 9px Montserrat, system-ui, sans-serif'; c.textAlign = 'center';
     const d = new Date();
-    c.fillText('Cute Studio', 450, 117);
+    c.fillText('Berry Burrow', 450, 117);
     c.fillText(`${d.toLocaleString('en', { month: 'short' })} ${d.getFullYear()}`, 450, 131);
     [0, 1, 2].forEach((i) => { c.beginPath(); c.moveTo(380, 160 + i * 8); c.bezierCurveTo(400, 154 + i * 8, 420, 166 + i * 8, 440, 160 + i * 8); c.stroke(); });
     c.restore();
@@ -251,7 +251,7 @@
     [236, 280, 324].forEach((y) => { c.beginPath(); c.moveTo(380, y); c.lineTo(568, y); c.stroke(); });
     if (card.to) title(c, card.to, 384, 226, 26, '#221d33');
     c.save(); c.fillStyle = muted; c.font = '500 12px Montserrat, system-ui, sans-serif'; c.textAlign = 'right';
-    c.fillText('Cute Studio ♡', 568, 372); c.restore();
+    c.fillText('Berry Burrow ♡', 568, 372); c.restore();
   }
 
   // ---------- Styles ----------
@@ -371,7 +371,7 @@
                 <button class="btn btn-secondary btn-sm" data-go="write">Edit</button>
                 <button class="btn btn-secondary btn-sm" data-act="another">Make another</button>
               </div>
-              <p class="panel-text" data-sent hidden>Sent. Whoever opens it gets ${F?.REWARD || 50} berries to start their own studio.</p>
+              <p class="panel-text" data-sent hidden>Sent. Whoever opens it gets ${F?.REWARD || 50} berries to start their own burrow.</p>
             </div>
 
             <div class="panel" data-panel="envelope" hidden>

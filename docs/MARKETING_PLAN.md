@@ -10,7 +10,7 @@ Every festival game follows the same five steps:
 2. **Play right away.** No sign-up, no gate, no pop-up before playing. The first screen is the game.
 3. **Finish (1 to 3 minutes).** The player ends with something they made: a postcard, a cookie, a score.
 4. **"You earned 50 berries. Sign up to claim."** One popup, after they finish, never before. 50 berries once per festival per device.
-5. **Into the studio.** Claimed berries land in the wallet, and "Go to my room" opens their empty 3D room, ready for the first decorations.
+5. **Into the burrow.** Claimed berries land in the wallet, and "Go to my room" opens their empty 3D room, ready for the first decorations.
 
 Then the loop: every finished game ends with **Send to a friend**, which starts step 1 for someone new.
 

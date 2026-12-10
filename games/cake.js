@@ -800,7 +800,7 @@
       } catch { /* ignore */ }
       $('[data-done-text]').innerHTML = `Send this link to ${esc(toName)}. They'll see your cake and blow out the candles.${earned ? ` <br>${window.WALLET.ICON} +${earned} berries for your first cake today.` : ''}`;
       setPhase('done');
-      drawCake(ctx, cake, { frosted: true, lit: true, t: 0.3, sign: `For ${toName} · Cute Studio` });
+      drawCake(ctx, cake, { frosted: true, lit: true, t: 0.3, sign: `For ${toName} · Berry Burrow` });
     });
     $('[data-act="copy"]').addEventListener('click', async (e) => {
       const btn = e.currentTarget;
@@ -875,7 +875,7 @@
     let confetti = null;
     let opened = false;
     let last = performance.now();
-    const sign = `${to ? `For ${to} · ` : ''}Cute Studio`;
+    const sign = `${to ? `For ${to} · ` : ''}Berry Burrow`;
 
     function loop(now) {
       if (!canvas.isConnected) return;

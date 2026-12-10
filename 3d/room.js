@@ -267,7 +267,7 @@ export function mount(stage, opts) {
   }
 
 
-  // ---------- Studio bunny who lives here ----------
+  // ---------- Burrow bunny who lives here ----------
   const pal = makeBunny();
   const bunny = pal.bunny;
   bunny.scale.setScalar(0.3);

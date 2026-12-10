@@ -224,7 +224,7 @@
 
     ctx.fillStyle = '#6f6884';
     ctx.font = `500 26px ${sans}`;
-    ctx.fillText('Cute Studio', W / 2, 1300);
+    ctx.fillText('Berry Burrow', W / 2, 1300);
   }
 
   function wrap(ctx, text, x, y, max, lh) {

@@ -1,4 +1,4 @@
-/* Cute Studio. Unslopped with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 */
+/* Berry Burrow. Unslopped with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 */
 
 :root {
   /* One neutral ramp, lightly tinted toward the lilac of the brand */
@@ -60,7 +60,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin: 0 auto;
   padding: 0 32px;
 }
-.logo {
+.logo { white-space: nowrap;
   font-family: var(--serif);
   font-style: italic;
   font-weight: 500;
@@ -621,7 +621,7 @@ main, .footer { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
   .quiz-answers { grid-template-columns: 1fr; }
 }
 
-/* My studio */
+/* My burrow */
 .studio .wallet-bar { margin-top: 24px; }
 .name-form { display: flex; gap: 8px; }
 .name-form input { width: 150px; height: 36px; padding: 0 12px; font: inherit; font-size: 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--text); }
@@ -1046,7 +1046,7 @@ body.room-mode #sub-view { max-width: none; padding: 0; margin: 0; }
   .minigames .studio-card .gift-body p { margin-bottom: 8px; }
   .minigames .studio-grid { gap: 10px; }
 
-  /* My studio tiles: keep the picture small so the words get the room */
+  /* My burrow tiles: keep the picture small so the words get the room */
   .studio-peek { min-width: 0; width: 96px; flex: none; overflow: hidden; }
   .studio-tile { padding-right: 14px; }
 
@@ -1090,3 +1090,15 @@ body.room-mode #sub-view { max-width: none; padding: 0; margin: 0; }
   .about-tabs .tab { flex: none; }
   .about-body h2 { font-size: 26px; line-height: 32px; }
 }
+@media (max-width: 380px) { .logo { font-size: 20px; } .logo .heart { margin-left: 2px; } }
+
+/* Christmas character quiz */
+.xq-peek { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 440px; }
+.xq-peek figure { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.xq-peek canvas { width: 100%; max-width: 88px; aspect-ratio: 1; }
+.xq-peek figcaption { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.xq-time { margin-top: -12px; color: var(--text-3); }
+.xq-match { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.xq-match canvas { width: 64px; height: 64px; flex: none; }
+.xq-match .panel-text { margin: 0; }
+.xq-compare { padding: 10px 12px; border-radius: 12px; background: var(--raised); color: var(--text); }
