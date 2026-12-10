@@ -1091,3 +1091,14 @@ body.room-mode #sub-view { max-width: none; padding: 0; margin: 0; }
   .about-body h2 { font-size: 26px; line-height: 32px; }
 }
 @media (max-width: 380px) { .logo { font-size: 20px; } .logo .heart { margin-left: 2px; } }
+
+/* Christmas character quiz */
+.xq-peek { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 440px; }
+.xq-peek figure { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.xq-peek canvas { width: 100%; max-width: 88px; aspect-ratio: 1; }
+.xq-peek figcaption { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.xq-time { margin-top: -12px; color: var(--text-3); }
+.xq-match { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.xq-match canvas { width: 64px; height: 64px; flex: none; }
+.xq-match .panel-text { margin: 0; }
+.xq-compare { padding: 10px 12px; border-radius: 12px; background: var(--raised); color: var(--text); }

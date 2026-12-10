@@ -98,6 +98,11 @@
       c.strokeStyle = '#ead9df'; c.lineWidth = 2; [[62, 26], [26, 62]].forEach(([x, y]) => { c.beginPath(); c.roundRect(x + 1, y + 1, 30, 30, 5); c.stroke(); });
       heart(c, 78, 44, 9, PINK); heart(c, 42, 80, 9, PINK);
     },
+    xmasquiz(c) {
+      const C = window.XMAS_CHARACTERS;
+      if (!C) return;
+      c.save(); c.translate(60, 110); c.scale(0.48, 0.48); C.jingle.draw(c); c.restore();
+    },
   };
   const draw = (canvas) => {
     const c = canvas.getContext('2d'); const k = canvas.width / 120;
@@ -109,6 +114,7 @@
     { group: 'daily', title: 'Bunny fortune cookie', text: 'Crack one cookie a day for a cute fortune, a lucky colour and a lucky number.', href: '#/play/bunnycookie', art: 'cookie', earn: '+5 berries a day, more on a streak', cta: 'Crack today\'s cookie' },
     { group: 'daily', title: 'Tarot bunny draw', text: 'Pick three face-down cards for love, work and luck. Save the card or send the link.', href: '#/play/tarot', art: 'tarot', earn: '+8 berries a day', cta: 'Draw cards' },
     { group: 'quiz', title: 'Which little gift are you?', text: 'Seven cozy questions and a result card to save and share.', href: '#/quiz', art: 'giftquiz', earn: '+10 berries the first time', cta: 'Take the quiz' },
+    { group: 'quiz', title: 'Which Christmas character are you?', text: 'Fifteen December questions, eight Christmas friends. Send yours and see if you match.', href: '#/play/xmasquiz', art: 'xmasquiz', earn: '+50 berries the first time', cta: 'Take the quiz' },
     { group: 'quiz', title: 'Which room are you?', text: 'Six questions about home. Your answer unlocks a decoration for your room.', href: '#/play/roomquiz', art: 'room', earn: '+10 berries and a room item', cta: 'Take the quiz' },
     { group: 'quiz', title: 'Bestie test', text: 'Answer eight questions, send the link to a friend, and get your bestie score card.', href: '#/play/bestie', art: 'bestie', earn: '+10 berries per friend', cta: 'Play' },
     { group: 'send', title: 'Christmas postcard', text: 'Pick a front, write to someone you love, add a stamp and send the link. Opening it gives them 50 berries.', href: '#/play/postcard', art: 'postcard', earn: '+50 berries the first time', cta: 'Write a postcard' },
