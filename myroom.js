@@ -335,8 +335,8 @@
     // The 3D file is fetched by hand so the bar shows real download progress (it counts unzipped bytes,
     // so ROOM_BYTES, the file's size on disk, is the total). Then it is run, the room is built, and the
     // first frame is drawn.
-    const ROOM_URL = './3d/room.min.js?v=4';
-    const ROOM_BYTES = 568478;
+    const ROOM_URL = './3d/room.min.js?v=5';
+    const ROOM_BYTES = 571354;
     async function fetchModule() {
       const res = await fetch(ROOM_URL);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
