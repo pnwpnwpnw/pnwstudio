@@ -6,7 +6,13 @@
 //   #/play/xmastree/<code>   look at a tree someone sent (the whole tree lives in the link, no server)
 //
 // Festival funnel (funnel.js): after the first reveal, the "earned 50 berries, sign up to claim" popup.
-// The scene is a 600 x 750 canvas drawn at 2x. Saved data: localStorage pnw.xmastree.v1.
+// The tree is 3D (3d/tree.min.js, Three.js) where the phone can run it, and a flat 600 x 680 drawing
+// everywhere else. Both use the same ornament data: { k: kind, a: angle round the trunk, h: height in
+// metres, w: wish text, p: shown to the world }. Saved data: localStorage pnw.xmastree.v1.
+//
+// Wish tags: a wish ticked "Show to the world" goes to WISHWALL.post(). Today that only keeps it on this
+// device and the wall shows sample wishes; when the Cloudflare Worker from docs/DATABASE_PLAN.md exists,
+// swap WISHWALL.list/post for API calls (with a word filter and a report button). Nothing else changes.
 
 (() => {
   const W = 600;
@@ -31,7 +37,10 @@
     { id: 'berry', label: 'Strawberry', theme: 'plenty', colour: ['Strawberry red', '#e0406e'] },
     { id: 'snow', label: 'Snowflake', theme: 'fresh', colour: ['Snow white', '#ffffff'] },
     { id: 'bunny', label: 'Gingerbread bunny', theme: 'soft', colour: ['Ginger brown', '#c98b55'] },
+    { id: 'wish', label: 'Wish tag', theme: 'fresh', colour: ['Paper cream', '#fbf3e4'] },
   ];
+  const WISH = ORNS.findIndex((o) => o.id === 'wish');
+  const MAX_WISH = 80;
   const TOPPERS = [
     { id: 'star', label: 'Star' },
     { id: 'heart', label: 'Heart' },
@@ -70,7 +79,7 @@
     fresh: {
       title: 'A clean-slate year',
       text: 'Something old ends early in the year, and that is good news. By the middle of the year you are doing a thing you cannot picture yet.',
-      what: 'snowflakes',
+      what: 'snowflakes and wish tags',
     },
   };
   const THEME_ORDER = ['love', 'plenty', 'soft', 'fun', 'fresh'];
@@ -126,21 +135,38 @@
     { a: [170, 482], c: [320, 556], b: [470, 512], n: 11 },
   ];
 
-  // ---------- Share codes: base64url of [1, topper, lights, from, [type, x, y, type, x, y, ...]] ----------
+  // ---------- Flat view <-> tree positions ----------
+  const H_MIN = 0.5;
+  const H_MAX = 2.1;
+  const PX = 1.6 / 440; // metres per flat-view pixel
+  const yOf = (h) => 560 - (h - H_MIN) / PX;
+  const hOf = (y) => H_MIN + (560 - y) * PX;
+  function half2d(y) {
+    let r = 0;
+    TIERS.forEach((t) => { if (y >= t.top && y <= t.base) r = Math.max(r, (t.half * (y - t.top)) / (t.base - t.top)); });
+    return r;
+  }
+  const to2d = (o) => { const y = yOf(o.h); return { x: CX + Math.sin(o.a) * half2d(y) * 0.88, y, front: Math.cos(o.a) }; };
+  function from2d(x, y) {
+    const r = half2d(y) * 0.88 || 1;
+    return { a: Math.asin(Math.max(-1, Math.min(1, (x - CX) / r))), h: hOf(y) };
+  }
+  const round2 = (n) => Math.round(n * 100) / 100;
+
+  // ---------- Share codes: base64url of [2, topper, lights, from, [[k, a*100, h*100, wish?], ...]] ----------
+  // Only wishes ticked "Show to the world" travel in a link. Private wish tags go as empty tags.
   const b64 = {
     enc: (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
     dec: (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))),
   };
-  const encode = (t) => b64.enc(JSON.stringify([1, TOPPERS.findIndex((x) => x.id === t.topper), LIGHTS.findIndex((x) => x.id === t.lights), t.from || '', t.orns.flatMap((o) => [o.k, Math.round(o.x), Math.round(o.y)])]));
+  const encode = (t) => b64.enc(JSON.stringify([2, TOPPERS.findIndex((x) => x.id === t.topper), LIGHTS.findIndex((x) => x.id === t.lights), t.from || '',
+    t.orns.map((o) => (o.k === WISH && o.p && o.w ? [o.k, Math.round(o.a * 100), Math.round(o.h * 100), o.w] : [o.k, Math.round(o.a * 100), Math.round(o.h * 100)]))]));
   function decode(code) {
     try {
-      const [v, top, li, from, flat] = JSON.parse(b64.dec(code));
-      if (v !== 1 || !Array.isArray(flat)) return null;
-      const orns = [];
-      for (let i = 0; i + 2 < flat.length && orns.length < MAX; i += 3) {
-        const [k, x, y] = flat.slice(i, i + 3).map(Number);
-        if (ORNS[k] && onTree(x, y)) orns.push({ k, x, y });
-      }
+      const [v, top, li, from, list] = JSON.parse(b64.dec(code));
+      if (v !== 2 || !Array.isArray(list)) return null;
+      const orns = list.slice(0, MAX).map(([k, a, h, w]) => ({ k: Number(k), a: Number(a) / 100, h: Number(h) / 100, ...(w ? { w: String(w).slice(0, MAX_WISH), p: true } : {}) }))
+        .filter((o) => ORNS[o.k] && Number.isFinite(o.a) && o.h >= H_MIN && o.h <= H_MAX);
       if (!orns.length) return null;
       return { topper: TOPPERS[top]?.id || 'star', lights: LIGHTS[li]?.id || 'warm', from: String(from || '').slice(0, 24), orns };
     } catch { return null; }
@@ -167,7 +193,7 @@
     const first = t.orns.find((o) => tied.includes(ORNS[o.k].theme));
     const theme = tied.length === 1 ? tied[0] : ORNS[first.k].theme;
     const topKind = Object.keys(byKind).map(Number).sort((a, b) => byKind[b] - byKind[a] || a - b)[0] ?? 0;
-    const sig = `${t.topper}|${t.lights}|${t.orns.map((o) => `${o.k},${Math.round(o.x / 10)},${Math.round(o.y / 10)}`).sort().join(';')}`;
+    const sig = `${t.topper}|${t.lights}|${t.orns.map((o) => `${o.k},${Math.round(o.a * 4)},${Math.round(o.h * 20)}`).sort().join(';')}`;
     const h = hash(sig);
     const pick = (arr, salt) => arr[hash(`${salt}${h}`) % arr.length];
     return {
@@ -268,6 +294,14 @@
       c.beginPath(); c.arc(x, y + 8, 5, 0.2, Math.PI - 0.2); c.stroke(); c.restore();
     },
   };
+  DRAW.wish = (c, x, y) => {
+    c.save(); c.translate(x, y); c.rotate(0.08);
+    c.strokeStyle = '#c2386f'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -20); c.lineTo(0, -10); c.stroke();
+    c.beginPath(); c.moveTo(-8, -12); c.lineTo(8, -12); c.lineTo(12, -6); c.lineTo(12, 20); c.lineTo(-12, 20); c.lineTo(-12, -6); c.closePath(); c.fillStyle = '#fbf3e4'; c.fill();
+    ell(c, 0, -6, 2.5, 2.5, '#c2386f');
+    c.fillStyle = '#d7a3b8'; [2, 8, 14].forEach((ly, i) => c.fillRect(-8, ly, i === 2 ? 10 : 16, 2));
+    c.restore();
+  };
   const drawOrn = (c, k, x, y) => DRAW[ORNS[k].id](c, x, y);
 
   const TOP = {
@@ -296,21 +330,17 @@
 
   function scene(c, t, { glow = 1, gifts = false, twinkle = -1 } = {}) {
     c.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-    // room
-    c.fillStyle = '#f3ebe3'; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#e8d3b4'; c.fillRect(0, 620, W, H - 620);
-    c.fillStyle = '#dcc3a0'; c.fillRect(0, 618, W, 4);
-    // window with snow
-    rect(c, 36, 64, 132, 160, 8, '#ffffff');
-    rect(c, 46, 74, 112, 140, 4, '#36457a');
-    c.fillStyle = 'rgba(255,255,255,0.8)';
-    [[60, 90], [92, 118], [134, 96], [70, 150], [120, 170], [146, 136], [84, 196], [56, 120], [110, 84]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 2.4, 0, Math.PI * 2); c.fill(); });
-    rect(c, 46, 184, 112, 30, 0, '#fbf7f0');
-    c.fillStyle = '#ffffff'; c.fillRect(100, 74, 4, 140); c.fillRect(46, 142, 112, 4);
-    // pot and trunk
-    rect(c, CX - 22, 552, 44, 48, 4, '#8a5a3a');
-    c.beginPath(); c.moveTo(CX - 58, 588); c.lineTo(CX + 58, 588); c.lineTo(CX + 46, 652); c.lineTo(CX - 46, 652); c.closePath(); c.fillStyle = '#c74a5a'; c.fill();
-    rect(c, CX - 64, 582, 128, 16, 5, '#a8394a');
+    // starry night and snow
+    c.fillStyle = '#18204a'; c.fillRect(0, 0, W, H);
+    let seed = 13;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 90; i++) { const x = rnd() * W, y = rnd() * 520, r = 0.8 + rnd() * 1.6; c.globalAlpha = 0.5 + rnd() * 0.5; ell(c, x, y, r, r, '#ffffff'); }
+    c.globalAlpha = 1;
+    ell(c, 96, 96, 30, 30, 'rgba(255,240,200,0.18)'); ell(c, 96, 96, 20, 20, '#fff4d6');
+    ell(c, 120, 600, 260, 70, '#dfe6f5'); ell(c, 520, 590, 220, 60, '#dfe6f5');
+    c.fillStyle = '#eef2fb'; c.fillRect(0, 600, W, H - 600);
+    ell(c, CX, 612, 110, 18, '#f7f9ff');
+    rect(c, CX - 16, 548, 32, 66, 4, '#7a4e32');
     // tree tiers, back to front, with a scalloped hem
     [...TIERS].reverse().forEach((tr) => {
       tri(c, CX, tr.top, CX + tr.half, tr.base, CX - tr.half, tr.base, '#2f5d50');
@@ -339,21 +369,24 @@
         }
       });
     }
-    t.orns.forEach((o) => drawOrn(c, o.k, o.x, o.y));
+    t.orns.map((o) => to2d(o)).map((p, i) => ({ ...p, k: t.orns[i].k })).filter((p) => p.front > -0.15)
+      .sort((p, q) => p.front - q.front).forEach((p) => drawOrn(c, p.k, p.x, p.y));
+    if (t.topper === 'star') { ell(c, CX, 106, 54, 54, 'rgba(255,215,120,0.16)'); ell(c, CX, 106, 38, 38, 'rgba(255,215,120,0.22)'); }
     TOP[t.topper]?.(c);
     // gifts appear when the tree is done
     if (gifts) {
       const gift = (x, w, h, col, rib) => {
-        rect(c, x, 652 - h, w, h, 4, col);
-        rect(c, x + w / 2 - 4, 652 - h, 8, h, 0, rib);
-        rect(c, x, 652 - h + h * 0.3, w, 7, 0, rib);
-        ell(c, x + w / 2 - 8, 652 - h - 4, 9, 5, rib, -0.4); ell(c, x + w / 2 + 8, 652 - h - 4, 9, 5, rib, 0.4);
+        const g = 626;
+        rect(c, x, g - h, w, h, 4, col);
+        rect(c, x + w / 2 - 4, g - h, 8, h, 0, rib);
+        rect(c, x, g - h + h * 0.3, w, 7, 0, rib);
+        ell(c, x + w / 2 - 8, g - h - 4, 9, 5, rib, -0.4); ell(c, x + w / 2 + 8, g - h - 4, 9, 5, rib, 0.4);
       };
       gift(392, 62, 48, '#f2a3bd', '#ffffff');
       gift(460, 44, 34, '#36457a', '#f3d98b');
       gift(206, 50, 38, '#e8b94a', '#c74a5a');
     }
-    bunnyFull(c, 96, 610, 0.72);
+    bunnyFull(c, 96, 630, 0.72);
   }
 
   function wrap(c, text, maxW) {
@@ -421,8 +454,25 @@
   // ---------- Styles ----------
   const CSS = `
     .xt-stage { max-width: min(520px, calc((100vh - 280px) * 0.88)); }
-    .xt-stage canvas { display: block; width: 100%; aspect-ratio: 600 / 680; border-radius: 16px; border: 1px solid var(--line); touch-action: none; cursor: pointer; background: #f3ebe3; }
-    .xt-stage[data-phase="reveal"] canvas, .xt-stage[data-phase="view"] canvas, .xt-stage[data-phase="finish"] canvas { cursor: default; }
+    .xt-view { position: relative; aspect-ratio: 600 / 680; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #18204a; touch-action: none; }
+    .xt-view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: pointer; }
+    .xt-view .xt-3d { cursor: grab; }
+    .xt-view[data-mode="3d"] .xt-2d { visibility: hidden; }
+    .xt-badge { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(24, 32, 74, 0.7); color: #fff; font-size: 12px; line-height: 18px; pointer-events: none; }
+    .xt-link { border: 0; background: none; padding: 6px 0; min-height: 44px; font: inherit; font-size: 14px; color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; align-self: center; }
+    .xt-link:hover { color: var(--text); }
+    .xt-wish-box textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font: inherit; font-size: 16px; color: var(--text); resize: none; }
+    .xt-wish-box textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .xt-wish-box label.xt-check { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 4px; font-size: 15px; line-height: 21px; color: var(--text); cursor: pointer; text-align: left; }
+    .xt-wish-box .xt-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); flex: none; }
+    .xt-wish-box .xt-check small { display: block; color: var(--text-3); font-size: 13px; line-height: 18px; }
+    .xt-wish-box .btn { margin-top: 12px; }
+    .xt-wish-box .funnel-later { display: block; margin: 8px auto 0; min-height: 44px; }
+    .xt-wish-box .xt-wish-read { font-family: var(--serif); font-size: 22px; line-height: 1.35; color: var(--text); margin: 8px 0 6px; }
+    .xt-wall { display: grid; gap: 8px; max-height: min(52dvh, 420px); overflow-y: auto; margin: 12px 0 4px; padding: 0; }
+    .xt-their .xt-wall { max-height: none; margin: 6px 0 0; }
+    .xt-wall li { list-style: none; padding: 10px 12px; border-radius: 10px; background: #fbf3e4; font-size: 15px; line-height: 21px; color: var(--text); text-align: left; }
+    .xt-wall li small { display: block; margin-top: 2px; font-size: 12px; color: var(--text-3); }
     .xt-orns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .xt-tops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .xt-pick { display: grid; place-items: center; min-height: 48px; aspect-ratio: 1; padding: 0; border: 1px solid var(--line-strong); border-radius: 10px; background: #2f5d50; transition: box-shadow var(--fast) var(--ease), transform var(--fast) var(--ease); }
@@ -463,6 +513,34 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
   function store(patch) { try { localStorage.setItem(KEY, JSON.stringify({ ...load(), ...patch })); } catch { /* private mode */ } }
 
+  // ---- Wish wall. The one place to swap for the server later (see the top of this file). ----
+  const SAMPLE_WISHES = [
+    'A calm year for my mum and dad',
+    'Pass my driving test on the first try',
+    'More picnics, fewer late nights at work',
+    'A little flat with a window that gets morning sun',
+    'That my cat stays healthy',
+    'Visit Japan in the spring',
+    'Find people who like the same weird music as me',
+    'Be kinder to myself when things go wrong',
+    'Learn to swim properly',
+    'My brother finds a job he likes',
+    'Bake one new thing every month',
+    'Call my grandma every Sunday',
+  ];
+  const WISHWALL = {
+    async list() {
+      const mine = (load().wall || []).map((w) => ({ text: w.text, mine: true }));
+      return [...mine, ...SAMPLE_WISHES.map((text) => ({ text, sample: true }))];
+    },
+    async post(text) {
+      const wall = load().wall || [];
+      if (!wall.some((w) => w.text === text)) store({ wall: [{ text, t: Date.now() }, ...wall].slice(0, 30) });
+      return { ok: true };
+    },
+    async remove(text) { store({ wall: (load().wall || []).filter((w) => w.text !== text) }); },
+  };
+
   const fortuneHtml = (f) => `
     <p class="xt-title">${esc(f.title)}</p>
     <p class="panel-text">${esc(f.text)}</p>
@@ -474,7 +552,74 @@
     <div class="xt-lucky"><span>Lucky month: ${esc(f.month)}</span><span>Lucky colour: <i class="xt-dot" style="--c:${f.colour[1]}"></i>${esc(f.colour[0])}</span></div>
     <p class="xt-why">${esc(f.why)}</p>`;
 
+  // ---------- Small dialogs: write a wish, read a wish, the wish wall ----------
+  let dialog = null;
+  function closeDialog() {
+    if (!dialog) return;
+    dialog.remove();
+    dialog = null;
+    document.removeEventListener('keydown', onDialogKey);
+  }
+  function onDialogKey(e) { if (e.key === 'Escape') closeDialog(); }
+  window.addEventListener('hashchange', closeDialog);
+  function openDialog(html, label, bind) {
+    closeDialog();
+    dialog = document.createElement('div');
+    dialog.className = 'modal';
+    dialog.innerHTML = `<div class="modal-box xt-wish-box" role="dialog" aria-modal="true" aria-label="${label}">${html}</div>`;
+    document.body.appendChild(dialog);
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDialog(); });
+    document.addEventListener('keydown', onDialogKey);
+    dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeDialog));
+    bind(dialog.querySelector('.modal-box'));
+  }
+
+  function writeWish(onDone) {
+    openDialog(`
+      <h3>Write a wish</h3>
+      <p>It hangs on your tree as a paper tag.</p>
+      <form data-wish novalidate>
+        <textarea name="w" rows="3" maxlength="${MAX_WISH}" placeholder="What do you wish for next year?" aria-label="Your wish"></textarea>
+        <label class="xt-check"><input type="checkbox" name="p" /><span>Show to the world<small>Anyone can read it on the wish wall. Your name is not shown.</small></span></label>
+        <button class="btn btn-primary btn-block">Hang my wish</button>
+      </form>
+      <button type="button" class="funnel-later" data-close>Cancel</button>`, 'Write a wish', (box) => {
+      const form = box.querySelector('[data-wish]');
+      const ta = form.querySelector('textarea');
+      ta.focus({ preventScroll: true });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = ta.value.replace(/\s+/g, ' ').trim().slice(0, MAX_WISH);
+        if (!text) { ta.focus(); ta.placeholder = 'Write a few words first'; return; }
+        closeDialog();
+        onDone(text, form.querySelector('[name="p"]').checked);
+      });
+    });
+  }
+
+  function readWish(o, { canRemove, onRemove }) {
+    openDialog(`
+      <h3>${o.w ? 'A wish' : 'A private wish'}</h3>
+      <p class="xt-wish-read">${o.w ? esc(o.w) : 'Only the person who wrote it can read this one.'}</p>
+      ${o.w ? `<p>${o.p ? 'Shown to the world on the wish wall.' : 'Only on this device.'}</p>` : ''}
+      ${canRemove ? '<button type="button" class="btn btn-secondary btn-block" data-remove>Take it off the tree</button>' : ''}
+      <button type="button" class="funnel-later" data-close>Close</button>`, 'A wish', (box) => {
+      box.querySelector('[data-remove]')?.addEventListener('click', () => { closeDialog(); onRemove(); });
+    });
+  }
+
+  async function openWall() {
+    const list = await WISHWALL.list();
+    openDialog(`
+      <h3>Wish wall</h3>
+      <p>Wishes people chose to show the world. Sharing between phones starts soon. Until then you see your own and some samples.</p>
+      <ul class="xt-wall">${list.map((w) => `<li>${esc(w.text)}${w.mine ? '<small>Your wish</small>' : w.sample ? '<small>Sample wish</small>' : ''}</li>`).join('')}</ul>
+      <button type="button" class="funnel-later" data-close>Close</button>`, 'Wish wall', () => {});
+  }
+
   // ---------- Game ----------
+  const validOrn = (o) => o && ORNS[o.k] && Number.isFinite(o.a) && o.h >= H_MIN && o.h <= H_MAX;
+
   function mount(root, { backHref, backLabel }) {
     injectCss();
     const F = window.FUNNEL;
@@ -487,15 +632,17 @@
       topper: draft?.topper || 'star',
       lights: draft?.lights || 'warm',
       from: '',
-      orns: (draft?.orns || []).filter((o) => ORNS[o.k] && onTree(o.x, o.y)).slice(0, MAX),
+      orns: (draft?.orns || []).filter(validOrn).slice(0, MAX),
     };
     let phase = got ? 'view' : 'decorate';
     let kind = 0;
     const undo = [];
     let fortune = null;
     let anim = 0;
+    let view3d = null;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const owner = got?.from || '';
+    const theirWishes = got ? got.orns.filter((o) => o.w) : [];
 
     root.innerHTML = `
       <section class="game xt-game">
@@ -512,7 +659,10 @@
 
         <div class="game-body">
           <div class="stage xt-stage" data-phase="${phase}">
-            <canvas width="${W * SCALE}" height="${H * SCALE}" role="img" aria-label="A Christmas tree"></canvas>
+            <div class="xt-view" data-mode="2d">
+              <canvas class="xt-2d" width="${W * SCALE}" height="${H * SCALE}" role="img" aria-label="A Christmas tree in the snow under a starry night"></canvas>
+              <span class="xt-badge" data-badge hidden>Loading the 3D tree</span>
+            </div>
             <p class="stage-hint" aria-live="polite" data-hint></p>
           </div>
 
@@ -527,6 +677,7 @@
                 <button class="btn btn-secondary btn-sm" data-act="fill">Fill for me</button>
               </div>
               <button class="btn btn-primary btn-block" data-go="finish">Next: topper and lights</button>
+              <button class="xt-link" data-act="wall">Read the wish wall</button>
             </div>
 
             <div class="panel" data-panel="finish" hidden>
@@ -545,6 +696,7 @@
             <div class="panel" data-panel="reveal" hidden>
               <span class="tool-label">${got ? (owner ? `${esc(owner)}'s ${year()}` : `Their ${year()}`) : `Your ${year()}`}</span>
               <div data-fortune></div>
+              ${theirWishes.length ? `<div class="xt-their"><span class="tool-label">Their wishes</span><ul class="xt-wall">${theirWishes.map((o) => `<li>${esc(o.w)}</li>`).join('')}</ul></div>` : ''}
               <p class="xt-earned" data-earned hidden></p>
               ${got ? `
                 <p class="panel-text">Every tree gives a different year. Decorate yours to see your own, it takes about two minutes.</p>
@@ -553,6 +705,7 @@
                 <button class="btn btn-primary btn-block" data-act="send">Send my tree</button>
                 <button class="btn btn-secondary btn-block" data-act="save">Save picture</button>
                 <button class="btn btn-secondary btn-sm" data-act="again">Decorate again</button>`}
+              <button class="xt-link" data-act="wall">Read the wish wall</button>
             </div>
           </div>
         </div>
@@ -560,20 +713,29 @@
     `;
 
     const $ = (s) => root.querySelector(s);
-    const canvas = $('canvas');
+    const viewEl = $('.xt-view');
+    const canvas = $('.xt-2d');
     const ctx = canvas.getContext('2d');
     const stage = $('.xt-stage');
     const hint = $('[data-hint]');
     const press = (attr, val) => root.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(val))));
     const done = () => phase === 'reveal' || phase === 'view';
-    const render = (opts = {}) => scene(ctx, tree, { gifts: done(), ...opts });
+    const cols = () => (LIGHTS.find((l) => l.id === tree.lights) || LIGHTS[0]).cols;
+    const paint = (opts = {}) => {
+      scene(ctx, tree, { gifts: done(), ...opts });
+      view3d?.update(tree, { gifts: done(), cols: cols() });
+    };
     const keep = () => { if (!got) store({ draft: { topper: tree.topper, lights: tree.lights, orns: tree.orns } }); };
 
     const countEl = $('[data-count]');
     const updateCount = () => { countEl.textContent = `${tree.orns.length} on the tree`; };
     const decorateHint = () => {
-      hint.textContent = tree.orns.length ? `Tap the tree to hang a ${ORNS[kind].label.toLowerCase()}. Drag one to move it, tap it to take it off.` : `Tap the tree to hang a ${ORNS[kind].label.toLowerCase()}`;
+      const what = kind === WISH ? 'a wish tag and write your wish' : `a ${ORNS[kind].label.toLowerCase()}`;
+      hint.textContent = view3d
+        ? `Tap a branch to hang ${what}. Drag to turn the tree.`
+        : `Tap the tree to hang ${what}. Tap one to take it off.`;
     };
+    const changed = () => { keep(); updateCount(); decorateHint(); paint(); };
 
     function setPhase(next) {
       phase = next;
@@ -587,10 +749,10 @@
         li.classList.toggle('done', d < 0);
       });
       if (next === 'decorate') { decorateHint(); updateCount(); }
-      if (next === 'finish') hint.textContent = 'Pick what goes on top';
-      if (done()) hint.textContent = '';
+      if (next === 'finish') hint.textContent = view3d ? 'Pick what goes on top. Drag to turn the tree.' : 'Pick what goes on top';
+      if (done()) hint.textContent = view3d ? 'Drag to turn the tree. Tap a wish tag to read it.' : '';
       cancelAnimationFrame(anim);
-      render();
+      paint();
     }
 
     // Thumbnails
@@ -604,77 +766,87 @@
       const c = b.querySelector('canvas').getContext('2d');
       c.setTransform(1.1, 0, 0, 1.1, -CX * 1.1 + 44, -106 * 1.1 + 46);
       TOP[b.dataset.top](c);
-      b.addEventListener('click', () => { tree.topper = b.dataset.top; press('data-top', tree.topper); keep(); render(); });
+      b.addEventListener('click', () => { tree.topper = b.dataset.top; press('data-top', tree.topper); keep(); paint(); });
     });
     root.querySelectorAll('[data-lights]').forEach((b) => b.addEventListener('click', () => {
-      tree.lights = b.dataset.lights; press('data-lights', tree.lights); keep(); render();
+      tree.lights = b.dataset.lights; press('data-lights', tree.lights); keep(); paint();
     }));
 
-    // ---- Hanging, moving and taking off ornaments ----
-    const toLocal = (e) => {
-      const r = canvas.getBoundingClientRect();
-      return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
-    };
+    // ---- Hanging and taking off ornaments (the same for the 3D and the flat tree) ----
     const snapshot = () => { undo.push(tree.orns.map((o) => ({ ...o }))); if (undo.length > 60) undo.shift(); };
-    let drag = null;
-    canvas.addEventListener('pointerdown', (e) => {
+    function addAt(a, h) {
       if (phase !== 'decorate') return;
-      const p = toLocal(e);
-      let hit = -1;
-      for (let i = tree.orns.length - 1; i >= 0; i--) {
-        if (Math.hypot(tree.orns[i].x - p.x, tree.orns[i].y - p.y) < 20) { hit = i; break; }
-      }
-      if (hit >= 0) {
-        snapshot();
-        const o = tree.orns.splice(hit, 1)[0];
-        tree.orns.push(o); // bring to front while moving
-        drag = { o, sx: p.x, sy: p.y, ox: o.x, oy: o.y, moved: false };
-        canvas.setPointerCapture(e.pointerId);
+      if (a == null) { hint.textContent = view3d ? 'Tap the green branches to hang it' : 'Hang it on the green part of the tree'; return; }
+      if (tree.orns.length >= MAX) { hint.textContent = `The tree is full at ${MAX}. Tap one to take it off.`; return; }
+      const o = { k: kind, a: round2(a), h: round2(h) };
+      if (kind === WISH) {
+        writeWish((text, pub) => {
+          snapshot();
+          tree.orns.push({ ...o, w: text, p: pub });
+          if (pub) WISHWALL.post(text);
+          changed();
+          hint.textContent = pub ? 'Your wish is on the tree and on the wish wall' : 'Your wish is on the tree. Only you can read it.';
+        });
         return;
       }
-      if (!onTree(p.x, p.y)) { hint.textContent = 'Hang it on the green part of the tree'; return; }
-      if (tree.orns.length >= MAX) { hint.textContent = `The tree is full at ${MAX}. Tap one to take it off.`; return; }
       snapshot();
-      tree.orns.push({ k: kind, x: Math.round(p.x), y: Math.round(p.y) });
-      keep(); updateCount(); decorateHint(); render();
+      tree.orns.push(o);
+      changed();
+    }
+    function tapOrn(i) {
+      const o = tree.orns[i];
+      if (!o) return;
+      if (o.k === WISH) {
+        readWish(o, {
+          canRemove: phase === 'decorate',
+          onRemove: () => { snapshot(); tree.orns.splice(tree.orns.indexOf(o), 1); if (o.p) WISHWALL.remove(o.w); changed(); },
+        });
+        return;
+      }
+      if (phase !== 'decorate') return;
+      snapshot();
+      tree.orns.splice(i, 1);
+      changed();
+    }
+
+    // Flat tree taps
+    canvas.addEventListener('pointerdown', (e) => {
+      if (view3d) return;
+      const r = canvas.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * W;
+      const y = ((e.clientY - r.top) / r.height) * H;
+      let hit = -1;
+      let best = 22;
+      tree.orns.forEach((o, i) => {
+        const p = to2d(o);
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (p.front > -0.15 && d < best) { best = d; hit = i; }
+      });
+      if (hit >= 0) { tapOrn(hit); return; }
+      if (!onTree(x, y)) { addAt(null); return; }
+      const p = from2d(x, y);
+      addAt(p.a, p.h);
     });
-    canvas.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      const p = toLocal(e);
-      if (!drag.moved && Math.hypot(p.x - drag.sx, p.y - drag.sy) < 6) return;
-      drag.moved = true;
-      drag.o.x = Math.round(drag.ox + p.x - drag.sx);
-      drag.o.y = Math.round(drag.oy + p.y - drag.sy);
-      render();
-    });
-    const endDrag = () => {
-      if (!drag) return;
-      const { o, moved } = drag;
-      if (!moved) tree.orns.splice(tree.orns.indexOf(o), 1);
-      else if (!onTree(o.x, o.y)) { o.x = drag.ox; o.y = drag.oy; }
-      drag = null;
-      keep(); updateCount(); decorateHint(); render();
-    };
-    canvas.addEventListener('pointerup', endDrag);
-    canvas.addEventListener('pointercancel', endDrag);
 
     $('[data-act="undo"]').addEventListener('click', () => {
       const prev = undo.pop();
       if (!prev) return;
       tree.orns = prev;
-      keep(); updateCount(); render();
+      changed();
     });
     $('[data-act="fill"]').addEventListener('click', () => {
       snapshot();
       let tries = 0;
       const want = Math.min(MAX, tree.orns.length + 8);
-      while (tree.orns.length < want && tries++ < 400) {
-        const x = 120 + Math.random() * 400;
-        const y = 160 + Math.random() * 390;
-        if (onTree(x, y) && tree.orns.every((o) => Math.hypot(o.x - x, o.y - y) > 40)) tree.orns.push({ k: Math.floor(Math.random() * ORNS.length), x: Math.round(x), y: Math.round(y) });
+      const pos = (o) => { const r = half2d(yOf(o.h)) * PX * 0.88; return [Math.sin(o.a) * r, o.h, Math.cos(o.a) * r]; };
+      while (tree.orns.length < want && tries++ < 500) {
+        const o = { k: Math.floor(Math.random() * (ORNS.length - 1)), a: round2(view3d ? Math.random() * Math.PI * 2 - Math.PI : (Math.random() - 0.5) * 2.4), h: round2(0.62 + Math.random() * 1.3) };
+        const p = pos(o);
+        if (tree.orns.every((q) => { const s = pos(q); return Math.hypot(p[0] - s[0], p[1] - s[1], p[2] - s[2]) > 0.17; })) tree.orns.push(o);
       }
-      keep(); updateCount(); decorateHint(); render();
+      changed();
     });
+    root.querySelectorAll('[data-act="wall"]').forEach((b) => b.addEventListener('click', openWall));
 
     root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.go === 'finish' && tree.orns.length < MIN) {
@@ -693,12 +865,13 @@
       tree.from = window.ACCOUNT?.profile().name || '';
       showFortune();
       setPhase('reveal');
-      if (!reduce) {
+      if (view3d) view3d.reveal();
+      else if (!reduce) {
         const start = performance.now();
         const tick = (now) => {
           if (!canvas.isConnected) return;
           const ms = now - start;
-          if (ms < 1800) { render({ twinkle: ms, glow: Math.min(ms / 400, 1) }); anim = requestAnimationFrame(tick); } else render();
+          if (ms < 1800) { scene(ctx, tree, { gifts: true, twinkle: ms, glow: Math.min(ms / 400, 1) }); anim = requestAnimationFrame(tick); } else paint();
         };
         anim = requestAnimationFrame(tick);
       }
@@ -734,8 +907,9 @@
     $('[data-act="save"]').addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       cancelAnimationFrame(anim);
-      render();
-      const out = cardCanvas(tree, fortune, canvas);
+      paint();
+      const pic = view3d ? view3d.snapshot(W * SCALE, H * SCALE) : canvas;
+      const out = cardCanvas(tree, fortune, pic);
       const blob = await new Promise((r) => out.toBlob(r, 'image/png'));
       const file = new File([blob], `my-${year()}-tree.png`, { type: 'image/png' });
       if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
@@ -754,6 +928,26 @@
     });
     $('[data-act="own"]')?.addEventListener('click', () => { location.hash = '#/play/xmastree'; });
 
+    // ---- 3D, where the phone can run it. The flat tree shows (and works) until it is ready. ----
+    function load3D() {
+      const weak = navigator.deviceMemory < 2 || navigator.hardwareConcurrency < 4 || navigator.connection?.saveData;
+      const test = document.createElement('canvas');
+      const webgl = !!(window.WebGLRenderingContext && (test.getContext('webgl2') || test.getContext('webgl')));
+      if (weak || !webgl || /[?&]flat\b/.test(location.search)) return;
+      const badge = $('[data-badge]');
+      badge.hidden = false;
+      import(new URL('3d/tree.min.js?v=1', document.baseURI).href)
+        .then((m) => {
+          if (!viewEl.isConnected) return;
+          view3d = m.mount(viewEl, { kinds: ORNS.map((o) => o.id), onTapTree: (a, h) => addAt(a, h), onTapOrn: tapOrn, reduce });
+          viewEl.dataset.mode = '3d';
+          paint();
+          setPhase(phase);
+        })
+        .catch(() => { /* keep the flat tree */ })
+        .finally(() => { badge.hidden = true; });
+    }
+
     // ---- Start ----
     press('data-orn', kind);
     press('data-top', tree.topper);
@@ -763,10 +957,11 @@
     if (code && !got) hint.textContent = 'That tree link looks broken, so here is a new tree to decorate';
     else if (draft?.orns?.length) hint.textContent = 'Your tree from last time is still here. Keep going.';
     F?.track('start', FESTIVAL, { game: got ? 'xmastree-open' : 'xmastree' });
-    document.fonts?.ready.then(() => { if (canvas.isConnected) render(); });
+    document.fonts?.ready.then(() => { if (canvas.isConnected) scene(ctx, tree, { gifts: done() }); });
+    load3D();
   }
 
-  window.XMASTREE = { fortuneOf, encode, decode, ORNS };
+  window.XMASTREE = { fortuneOf, encode, decode, ORNS, WISHWALL };
   window.GAMES = Object.assign(window.GAMES || {}, {
     xmastree: { title: 'Christmas tree fortune', back: { href: '#/festive/christmas', label: 'Festive activities' }, mount },
   });
