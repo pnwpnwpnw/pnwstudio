@@ -14,7 +14,9 @@ CREATE TABLE IF NOT EXISTS tree_decorations (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tree TEXT NOT NULL,                -- e.g. christmas-2026
   account_id TEXT NOT NULL,
-  kind TEXT NOT NULL,                -- red, pink, gold, bow, bell, cane, berry, snow, bunny, wish
+  kind TEXT NOT NULL,                -- drawn (the person's own drawing), or an older ready-made kind
+  art TEXT,                          -- the drawing as a small PNG data: URL, for kind = drawn
+  tag TEXT NOT NULL DEFAULT 'kraft', -- the wish tag: kraft, snow, berry, pine, pink
   a REAL NOT NULL,                   -- angle round the trunk, radians
   h REAL NOT NULL,                   -- height on the tree, 0..1
   wish TEXT NOT NULL,

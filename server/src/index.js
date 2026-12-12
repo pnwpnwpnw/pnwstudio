@@ -3,6 +3,7 @@
 //
 //   POST   /api/session                    make a guest account          -> { token }
 //   GET    /api/tree/:tree                 the tree: everyone's visible decorations, and yours
+//   GET    /api/tree/:tree/art?ids=1,2     the drawings for up to 100 decorations
 //   PUT    /api/tree/:tree/mine            hang or change your one decoration + wish
 //   DELETE /api/tree/:tree/mine            take yours down
 //   POST   /api/tree/:tree/report/:id      report a wish (3 reports hide it)
@@ -15,7 +16,11 @@
 import { checkWish } from './filter.js';
 
 const TREES = ['christmas-2026'];
-const KINDS = ['red', 'pink', 'gold', 'bow', 'bell', 'cane', 'berry', 'snow', 'bunny', 'wish'];
+const KINDS = ['drawn', 'red', 'pink', 'gold', 'bow', 'bell', 'cane', 'berry', 'snow', 'bunny', 'wish'];
+const TAGS = ['kraft', 'snow', 'berry', 'pine', 'pink'];
+const MAX_ART = 16000;      // characters of a data: URL; a 96 x 96 drawing is usually 2 to 8 KB
+const ART_RE = /^data:image\/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const ART_BATCH = 100;
 const MAX_WISH = 80;
 const MAX_NAME = 24;
 const SHOW = 600;            // decorations sent per request: the newest ones, plus yours
@@ -60,7 +65,7 @@ async function account(req, env) {
 }
 
 async function body(req) {
-  if (Number(req.headers.get('content-length') || 0) > 4000) return null;
+  if (Number(req.headers.get('content-length') || 0) > MAX_ART + 4000) return null;
   try { return await req.json(); } catch { return null; }
 }
 
@@ -89,22 +94,38 @@ async function newSession(req, env) {
   return json({ token });
 }
 
-const publicRow = (r, me) => ({ id: r.id, kind: r.kind, a: r.a, h: r.h, wish: r.wish, name: r.name, ...(me && r.account_id === me ? { mine: true } : {}) });
+const publicRow = (r, me) => ({
+  id: r.id, kind: r.kind, a: r.a, h: r.h, wish: r.wish, name: r.name, tag: r.tag, v: r.updated, drawn: Boolean(r.drawn),
+  ...(me && r.account_id === me ? { mine: true } : {}),
+});
 
 async function getTree(env, tree, me) {
   const visible = 'tree = ? AND blocked = 0 AND reports < ?';
   const [count, rows, mine] = await env.DB.batch([
     env.DB.prepare(`SELECT COUNT(*) AS n FROM tree_decorations WHERE ${visible}`).bind(tree, HIDE_AT),
-    env.DB.prepare(`SELECT id, account_id, kind, a, h, wish, name FROM tree_decorations WHERE ${visible} ORDER BY id DESC LIMIT ?`).bind(tree, HIDE_AT, SHOW),
-    env.DB.prepare('SELECT id, account_id, kind, a, h, wish, name, reports, blocked FROM tree_decorations WHERE tree = ? AND account_id = ?').bind(tree, me || ''),
+    env.DB.prepare(`SELECT id, account_id, kind, a, h, wish, name, tag, updated, art IS NOT NULL AS drawn FROM tree_decorations WHERE ${visible} ORDER BY id DESC LIMIT ?`).bind(tree, HIDE_AT, SHOW),
+    env.DB.prepare('SELECT id, account_id, kind, a, h, wish, name, tag, updated, art, art IS NOT NULL AS drawn, reports, blocked FROM tree_decorations WHERE tree = ? AND account_id = ?').bind(tree, me || ''),
   ]);
   const m = mine.results[0];
   return json({
     tree,
     count: count.results[0].n,
     items: rows.results.map((r) => publicRow(r, me)),
-    mine: m ? { ...publicRow(m, me), hidden: m.blocked === 1 || m.reports >= HIDE_AT } : null,
+    mine: m ? { ...publicRow(m, me), art: m.art, hidden: m.blocked === 1 || m.reports >= HIDE_AT } : null,
   }, 200, { 'cache-control': me ? 'private, no-store' : 'public, max-age=15' });
+}
+
+// Drawings are sent separately, in batches, so the tree itself loads quickly. A drawing only changes
+// with its decoration's version (v), which the page adds to the address, so it can be cached.
+async function getArt(env, tree, idsParam) {
+  const ids = [...new Set(String(idsParam || '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, ART_BATCH);
+  if (!ids.length) return json({ art: {} });
+  const rows = await env.DB.prepare(`SELECT id, art FROM tree_decorations
+      WHERE tree = ? AND blocked = 0 AND reports < ? AND art IS NOT NULL AND id IN (${ids.map(() => '?').join(',')})`)
+    .bind(tree, HIDE_AT, ...ids).all();
+  const art = {};
+  rows.results.forEach((r) => { art[r.id] = r.art; });
+  return json({ art }, 200, { 'cache-control': 'public, max-age=600' });
 }
 
 async function putMine(req, env, tree, me) {
@@ -115,7 +136,10 @@ async function putMine(req, env, tree, me) {
   const h = Number(b.h);
   const wish = clean(b.wish, MAX_WISH);
   const name = clean(b.name, MAX_NAME);
+  const tag = TAGS.includes(b.tag) ? b.tag : 'kraft';
+  const art = kind === 'drawn' ? String(b.art || '') : null;
   if (!KINDS.includes(kind)) return fail(400, 'Pick a decoration.');
+  if (kind === 'drawn' && (art.length > MAX_ART || !ART_RE.test(art))) return fail(400, 'Draw your decoration again, it did not save.');
   if (!(a >= -Math.PI - 0.01 && a <= Math.PI + 0.01) || !(h >= 0 && h <= 1)) return fail(400, 'Hang it on the tree.');
   if (!wish) return fail(400, 'Write a wish first.');
   const bad = checkWish(wish) || (name && checkWish(name));
@@ -124,11 +148,11 @@ async function putMine(req, env, tree, me) {
   const old = await env.DB.prepare('SELECT id, updated FROM tree_decorations WHERE tree = ? AND account_id = ?').bind(tree, me).first();
   if (old && now - old.updated < EDIT_COOLDOWN) return fail(429, 'Wait a few seconds before changing it again.');
   // An edit clears reports (the text changed) but not a block from the review page.
-  await env.DB.prepare(`INSERT INTO tree_decorations (tree, account_id, kind, a, h, wish, name, created, updated)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT (tree, account_id) DO UPDATE SET kind = excluded.kind, a = excluded.a, h = excluded.h, wish = excluded.wish,
-        name = excluded.name, updated = excluded.updated, reports = 0`)
-    .bind(tree, me, kind, Math.round(a * 1000) / 1000, Math.round(h * 1000) / 1000, wish, name, now, now).run();
+  await env.DB.prepare(`INSERT INTO tree_decorations (tree, account_id, kind, art, tag, a, h, wish, name, created, updated)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (tree, account_id) DO UPDATE SET kind = excluded.kind, art = excluded.art, tag = excluded.tag, a = excluded.a, h = excluded.h,
+        wish = excluded.wish, name = excluded.name, updated = excluded.updated, reports = 0`)
+    .bind(tree, me, kind, art, tag, Math.round(a * 1000) / 1000, Math.round(h * 1000) / 1000, wish, name, now, now).run();
   if (old) await env.DB.prepare('DELETE FROM tree_reports WHERE decoration_id = ?').bind(old.id).run();
   return getTree(env, tree, me);
 }
@@ -157,7 +181,7 @@ async function admin(req, env, path) {
   const key = req.headers.get('x-admin-key') || '';
   if (!env.ADMIN_KEY || key.length < 16 || key !== env.ADMIN_KEY) return fail(401, 'Wrong review key.');
   if (req.method === 'GET' && path === '/api/admin/reported') {
-    const rows = await env.DB.prepare(`SELECT id, tree, kind, wish, name, reports, blocked, updated FROM tree_decorations
+    const rows = await env.DB.prepare(`SELECT id, tree, kind, art, tag, wish, name, reports, blocked, updated FROM tree_decorations
         WHERE reports > 0 OR blocked = 1 ORDER BY blocked ASC, reports DESC, updated DESC LIMIT 200`).all();
     return json({ items: rows.results, hideAt: HIDE_AT });
   }
@@ -178,12 +202,13 @@ async function route(req, env) {
   const path = url.pathname.replace(/\/+$/, '');
   if (path === '/api/session' && req.method === 'POST') return newSession(req, env);
   if (path.startsWith('/api/admin/')) return admin(req, env, path);
-  const t = path.match(/^\/api\/tree\/([\w-]+)(\/mine|\/report\/(\d+))?$/);
+  const t = path.match(/^\/api\/tree\/([\w-]+)(\/mine|\/art|\/report\/(\d+))?$/);
   if (t) {
     const tree = t[1];
     if (!TREES.includes(tree)) return fail(404, 'No such tree.');
     const me = await account(req, env);
     if (!t[2] && req.method === 'GET') return getTree(env, tree, me);
+    if (t[2] === '/art' && req.method === 'GET') return getArt(env, tree, url.searchParams.get('ids'));
     if (!me) return fail(401, 'Start a guest account first.');
     if (t[2] === '/mine' && req.method === 'PUT') return putMine(req, env, tree, me);
     if (t[2] === '/mine' && req.method === 'DELETE') return deleteMine(env, tree, me);
