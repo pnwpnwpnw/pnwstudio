@@ -79,4 +79,19 @@ r = await call('GET', '/api/tree/other-tree');
 assert.equal(r.status, 404); ok('unknown trees are refused');
 r = await fetch(API + `/api/tree/${T}`, { headers: { origin: 'https://evil.example' } });
 assert.equal(r.headers.get('access-control-allow-origin'), null); ok('other sites get no CORS');
+
+// A drawn decoration: the drawing is stored, left out of the tree list, and served by /art
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+r = await call('PUT', `/api/tree/${T}/mine`, { token: d, body: { kind: 'drawn', art: PNG, tag: 'pine', a: -1, h: 0.3, wish: 'A tree I drew myself' } });
+assert.equal(r.status, 200); assert.equal(r.data.mine.art, PNG); assert.equal(r.data.mine.tag, 'pine'); assert.equal(r.data.mine.drawn, true);
+const drawnItem = r.data.items.find((it) => it.id === r.data.mine.id);
+assert.equal(drawnItem.art, undefined); assert.equal(drawnItem.drawn, true); ok('hang a drawn decoration with a tag');
+r = await call('GET', `/api/tree/${T}/art?ids=${drawnItem.id},999999,abc`);
+assert.equal(r.status, 200); assert.deepEqual(Object.keys(r.data.art), [String(drawnItem.id)]); assert.equal(r.data.art[drawnItem.id], PNG); ok('drawings come in batches');
+await wait(5200);
+for (const art of ['', 'data:text/html;base64,PGI+', 'javascript:alert(1)', `data:image/png;base64,${'A'.repeat(17000)}`]) {
+  r = await call('PUT', `/api/tree/${T}/mine`, { token: d, body: { kind: 'drawn', art, a: -1, h: 0.3, wish: 'x' } });
+  assert.equal(r.status, 400, `art ${art.slice(0, 30)}`);
+}
+ok('refuses drawings that are not small pictures');
 console.log(`all ${n} passed`);

@@ -75,14 +75,15 @@
     ['ขอให้ได้เจอเพื่อนเก่าบ่อยๆ', ''], ['Get braver at saying no', ''], ['Draw something every day', 'Pim'], ['Fewer worries, more naps', ''],
     ['Learn to cook my grandma\'s curry', 'Bank'], ['ขอให้หายป่วยไวๆ', ''], ['A year with less screen time', ''],
   ];
+  const TAGS = ['kraft', 'snow', 'berry', 'pine', 'pink'];
   const KINDS = ['red', 'pink', 'gold', 'bow', 'bell', 'cane', 'berry', 'snow', 'bunny', 'wish'];
   function sampleItems() {
     let s = 7;
     const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     const out = [];
-    for (let i = 0; i < 140; i++) {
+    for (let i = 0; i < 96; i++) {
       const [wish, name] = SAMPLES[i % SAMPLES.length];
-      out.push({ id: 1000 + i, kind: KINDS[Math.floor(r() * KINDS.length)], a: r() * Math.PI * 2 - Math.PI, h: 0.06 + r() * 0.86, wish, name, sample: true });
+      out.push({ id: 1000 + i, kind: KINDS[Math.floor(r() * KINDS.length)], tag: TAGS[Math.floor(r() * TAGS.length)], a: r() * Math.PI * 2 - Math.PI, h: 0.06 + r() * 0.86, wish, name, sample: true });
     }
     return out;
   }
@@ -104,8 +105,23 @@
     async get() { return live() ? request('GET', `/api/tree/${TREE}`) : previewTree(); },
     async hang(d) {
       if (live()) return request('PUT', `/api/tree/${TREE}/mine`, d, { auth: true });
-      savePreview({ ...loadPreview(), mine: { kind: d.kind, a: d.a, h: d.h, wish: String(d.wish).trim().slice(0, 80), name: d.name || '' } });
+      savePreview({ ...loadPreview(), mine: { kind: d.kind, art: d.art || null, drawn: Boolean(d.art), tag: d.tag || 'kraft', v: Date.now(), a: d.a, h: d.h, wish: String(d.wish).trim().slice(0, 80), name: d.name || '' } });
       return previewTree();
+    },
+    // Drawings come separately, 100 at a time; each address names the versions so it can be cached.
+    async art(items) {
+      const out = {};
+      if (!live()) return out;
+      const need = items.filter((it) => it.drawn && !it.mine);
+      for (let i = 0; i < need.length; i += 100) {
+        const part = need.slice(i, i + 100);
+        const v = part.reduce((m, it) => Math.max(m, it.v || 0), 0);
+        try {
+          const d = await request('GET', `/api/tree/${TREE}/art?ids=${part.map((it) => it.id).join(',')}&v=${v}`);
+          Object.assign(out, d.art || {});
+        } catch { /* the doodle stands in */ }
+      }
+      return out;
     },
     async remove() {
       if (live()) return request('DELETE', `/api/tree/${TREE}/mine`, null, { auth: true });

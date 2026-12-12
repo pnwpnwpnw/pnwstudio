@@ -12,7 +12,7 @@ import {
   BufferGeometry, Float32BufferAttribute, ConeGeometry, CylinderGeometry, SphereGeometry, CircleGeometry, BoxGeometry,
   LatheGeometry, TubeGeometry, ExtrudeGeometry, CatmullRomCurve3, CapsuleGeometry,
   MeshStandardMaterial, MeshBasicMaterial, PointsMaterial, SpriteMaterial, HemisphereLight, DirectionalLight, PointLight,
-  CanvasTexture, SRGBColorSpace, PCFSoftShadowMap, TorusGeometry, PlaneGeometry, DoubleSide, RepeatWrapping, AdditiveBlending, MathUtils, InstancedMesh, Matrix4, Quaternion, Euler,
+  CanvasTexture, SRGBColorSpace, PCFShadowMap, TorusGeometry, PlaneGeometry, DoubleSide, RepeatWrapping, AdditiveBlending, MathUtils, InstancedMesh, InstancedBufferAttribute, Matrix4, Quaternion, Euler,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeBunny } from './hero-bunny.js';
@@ -279,6 +279,35 @@ function topperMesh(id) {
 // ---------- Scene ----------
 // shared: the big tree everyone decorates. It is bigger, can be zoomed and panned, and draws the other
 // people's decorations with setShared() instead of update().
+// A hand-drawn looking pattern for decorations without a drawing (the preview's sample wishes).
+const DOODLE_BASES = ['#c8323f', '#f2a9bf', '#e8b94a', '#2f5d45', '#36457a', '#fbf3e4', '#8fc1d9', '#b06ab3'];
+const DOODLE_INKS = ['#ffffff', '#fbe7a1', '#2b2b38', '#ffd1df', '#c8323f', '#2f5d45'];
+export function doodle(c, x, y, size, seed) {
+  const r = rng(Math.floor(seed * 7919) % 2147483646 + 1);
+  r(); r();
+  const cx = x + size / 2, cy = y + size / 2, R = size / 2 - 1;
+  const base = DOODLE_BASES[Math.floor(r() * DOODLE_BASES.length)];
+  let ink = DOODLE_INKS[Math.floor(r() * DOODLE_INKS.length)];
+  if (ink === base) ink = '#ffffff';
+  c.save();
+  c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.clip();
+  c.fillStyle = base; c.fillRect(x, y, size, size);
+  c.strokeStyle = ink; c.fillStyle = ink; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.lineWidth = size * (0.05 + r() * 0.04);
+  const k = size / 64;
+  const style = Math.floor(r() * 6);
+  if (style === 0) { for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(x, cy + i * 13 * k); for (let t = 0; t <= 8; t++) c.lineTo(x + t * 8 * k, cy + i * 13 * k + (t % 2 ? -4 : 4) * k); c.stroke(); } }
+  else if (style === 1) { for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(x + (8 + r() * 48) * k, y + (8 + r() * 48) * k, (2.5 + r() * 3) * k, 0, Math.PI * 2); c.fill(); } }
+  else if (style === 2) { c.beginPath(); c.moveTo(cx, cy + 14 * k); c.bezierCurveTo(cx - 22 * k, cy, cx - 12 * k, cy - 16 * k, cx, cy - 6 * k); c.bezierCurveTo(cx + 12 * k, cy - 16 * k, cx + 22 * k, cy, cx, cy + 14 * k); c.fill(); }
+  else if (style === 3) { for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3; c.beginPath(); c.moveTo(cx - Math.cos(a) * 20 * k, cy - Math.sin(a) * 20 * k); c.lineTo(cx + Math.cos(a) * 20 * k, cy + Math.sin(a) * 20 * k); c.stroke(); } }
+  else if (style === 4) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = (i % 2 ? 8 : 19) * k; c.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } c.closePath(); c.fill(); }
+  else { for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(x, y + (32 + i * 10) * k - 20 * k); c.lineTo(x + size, y + (32 + i * 10) * k + 20 * k); c.stroke(); } }
+  // a soft shine, as on a painted glass bauble
+  c.fillStyle = 'rgba(255,255,255,0.28)';
+  c.beginPath(); c.ellipse(cx - R * 0.35, cy - R * 0.4, R * 0.28, R * 0.16, -0.6, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+
 export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared = false } = {}) {
   const S = shared ? 2.2 : 1;
   const scene = new Scene();
@@ -288,9 +317,9 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   camera.lookAt(0, 1.18, 0);
 
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false; // redrawn only when something moves
   const canvas = renderer.domElement;
   canvas.className = 'xt-3d';
@@ -632,42 +661,134 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   // list: [{ id, kind, a, h }] with h in tree units. special: { mine, pending } drawn on their own with a glow.
   const instGroup = new Group();
   tree.add(instGroup);
+    // ---------- Drawn decorations on the shared tree ----------
+  // Every decoration is a puffy painted bauble with the person's own drawing on it, a gold cap, and a
+  // wish tag on a thread. The drawings share one 2048 x 2048 picture (64 px a cell, 1024 cells), so
+  // the whole tree is three instanced meshes however many people hang one.
+  const CELL = 64;
+  const ATLAS = 2048;
+  const PER = ATLAS / CELL;
+  const PAD = 2;
+  const atlasCanvas = document.createElement('canvas');
+  atlasCanvas.width = atlasCanvas.height = ATLAS;
+  const actx = atlasCanvas.getContext('2d');
+  const atlasTex = new CanvasTexture(atlasCanvas);
+  atlasTex.colorSpace = SRGBColorSpace;
+  atlasTex.anisotropy = 4;
+  const cells = new Map(); // key -> { slot, real }
+  let nextCell = 0;
+  function cellFor(it) {
+    const key = it.key ?? String(it.id);
+    let c = cells.get(key);
+    if (!c) {
+      if (nextCell >= PER * PER) { cells.clear(); nextCell = 0; }
+      c = { slot: nextCell++, real: false, drawn: false };
+      cells.set(key, c);
+    }
+    if (!c.drawn || (it.img && !c.real)) {
+      const x = (c.slot % PER) * CELL, y = Math.floor(c.slot / PER) * CELL;
+      actx.clearRect(x, y, CELL, CELL);
+      if (it.img) actx.drawImage(it.img, x, y, CELL, CELL);
+      else doodle(actx, x, y, CELL, Number(it.seed ?? it.id) || 1);
+      c.drawn = true; c.real = Boolean(it.img);
+      atlasTex.needsUpdate = true;
+    }
+    const x = (c.slot % PER) * CELL, y = Math.floor(c.slot / PER) * CELL;
+    return [(x + PAD) / ATLAS, 1 - (y + CELL - PAD) / ATLAS, (CELL - PAD * 2) / ATLAS, (CELL - PAD * 2) / ATLAS];
+  }
+
+  const BR = 0.058;
+  const baubleGeo = (() => {
+    const g = new SphereGeometry(BR, 22, 16);
+    const pos = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      pos.setZ(i, z * 0.55);
+      // the drawing is projected straight onto the front (and, mirrored, the back)
+      uv.setXY(i, 0.5 + (z >= 0 ? x : -x) / (2 * BR), 0.5 + y / (2 * BR));
+    }
+    g.computeVertexNormals();
+    return g;
+  })();
+  const capGeo = (() => {
+    const parts = [];
+    const tint = (g, hex) => {
+      const c = new Color(hex), n = g.attributes.position.count, col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+      g.setAttribute('color', new Float32BufferAttribute(col, 3));
+      g.deleteAttribute('uv');
+      return g;
+    };
+    const cap = new CylinderGeometry(0.013, 0.015, 0.018, 14); cap.translate(0, BR + 0.006, 0); parts.push(tint(cap, 0xd9b04f));
+    const loop = new TorusGeometry(0.009, 0.0024, 6, 14); loop.translate(0, BR + 0.022, 0); parts.push(tint(loop, 0xd9b04f));
+    // thread from the cap down to the tag beside the bauble
+    const thread = new CylinderGeometry(0.002, 0.002, 0.095, 5);
+    thread.rotateZ(0.55); thread.translate(BR * 0.95, -0.0, 0.012); parts.push(tint(thread, 0xb8323f));
+    return mergeGeometries(parts.map((g) => g.toNonIndexed()));
+  })();
+  const tagGeo = (() => {
+    const sh = new Shape();
+    const w = 0.025, h = 0.038, n = 0.009;
+    sh.moveTo(-w, -h); sh.lineTo(w, -h); sh.lineTo(w, h - n); sh.lineTo(w - n, h); sh.lineTo(-w + n, h); sh.lineTo(-w, h - n); sh.closePath();
+    const hole = new Shape(); hole.absarc(0, h - 0.011, 0.0045, 0, Math.PI * 2, true); sh.holes.push(hole);
+    const g = new ExtrudeGeometry(sh, { depth: 0.002, bevelEnabled: false });
+    g.rotateZ(-0.12);
+    g.translate(BR * 1.3, -0.068, 0.012);
+    return g;
+  })();
+  const TAG_COLS = { kraft: 0xc9a274, snow: 0xf4f1ea, berry: 0xb8323f, pine: 0x2f5d45, pink: 0xf2a9bf };
+  const baubleMat = new MeshStandardMaterial({ map: atlasTex, roughness: 0.32, metalness: 0.08 });
+  baubleMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec4 aRect;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n  vMapUv = vMapUv * aRect.zw + aRect.xy;\n#endif');
+  };
+  const capMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.6 });
+  const tagMat = new MeshStandardMaterial({ roughness: 0.85 });
   const tmpM = new Matrix4();
   const tmpQ = new Quaternion();
   const tmpE = new Euler();
-  const tmpS = new Vector3(1.35, 1.35, 1.35);
+  const tmpS = new Vector3(1, 1, 1);
+  const tmpP = new Vector3();
+  const tmpC = new Color();
+
   function setShared(list, { mine = null, pending = null, cols = ['#ffd98a'], topperId: top = 'star' } = {}) {
-    instGroup.children.forEach((m) => m.dispose?.());
+    instGroup.children.forEach((m) => { if (m.isInstancedMesh) m.dispose(); });
     instGroup.clear();
-    const byKind = {};
-    list.forEach((it) => { if (BUILD[it.kind]) (byKind[it.kind] = byKind[it.kind] || []).push(it); });
-    Object.entries(byKind).forEach(([kind, its]) => {
-      const im = new InstancedMesh(bakeKind(kind), bakedMat, its.length);
-      im.userData.ids = its.map((it) => it.id);
-      its.forEach((it, i) => {
-        const rr = surface(it.a, it.h) * 0.9 + 0.04;
-        tmpE.set(0, it.a, 0);
-        tmpQ.setFromEuler(tmpE);
-        tmpM.compose(new Vector3(Math.sin(it.a) * rr, it.h, Math.cos(it.a) * rr), tmpQ, tmpS);
-        im.setMatrixAt(i, tmpM);
-      });
-      im.instanceMatrix.needsUpdate = true;
-      im.computeBoundingSphere();
-      instGroup.add(im);
-    });
     ornGroup.clear();
-    [['mine', mine], ['pending', pending]].forEach(([tag, it]) => {
-      if (!it || !BUILD[it.kind]) return;
-      const m = proto(it.kind).clone();
-      m.scale.setScalar(1.6);
-      placeAt(m, it.a, it.h, 0.04);
-      m.traverse((c) => { c.userData.index = tag; });
-      const halo = glow(tag === 'pending' ? 0xffe3a8 : 0xffb8d0, 0.38, 0.9);
-      halo.position.z = -0.03;
-      halo.userData.index = tag;
-      m.add(halo);
-      ornGroup.add(m);
-    });
+    const all = [...list];
+    if (mine) all.push({ ...mine, id: 'mine', key: mine.key ?? 'mine' });
+    if (pending) all.push({ ...pending, id: 'pending', key: pending.key ?? 'pending' });
+    const n = all.length;
+    if (n) {
+      const geo = baubleGeo.clone();
+      const rects = new Float32Array(n * 4);
+      const bauble = new InstancedMesh(geo, baubleMat, n);
+      const caps = new InstancedMesh(capGeo, capMat, n);
+      const tags = new InstancedMesh(tagGeo, tagMat, n);
+      const ids = all.map((it) => it.id);
+      [bauble, caps, tags].forEach((m) => { m.userData.ids = ids; });
+      all.forEach((it, i) => {
+        rects.set(cellFor(it), i * 4);
+        const own = it.id === 'mine' || it.id === 'pending';
+        const rr = surface(it.a, it.h) * 0.9 + 0.05;
+        const wob = Math.sin((Number(it.id) || 7) * 12.9898) * 0.25;
+        tmpE.set(0.08, it.a + wob * 0.4, wob * 0.3);
+        tmpQ.setFromEuler(tmpE);
+        tmpS.setScalar(own ? 1.25 : 1);
+        tmpM.compose(tmpP.set(Math.sin(it.a) * rr, it.h, Math.cos(it.a) * rr), tmpQ, tmpS);
+        bauble.setMatrixAt(i, tmpM); caps.setMatrixAt(i, tmpM); tags.setMatrixAt(i, tmpM);
+        tags.setColorAt(i, tmpC.setHex(TAG_COLS[it.tag] ?? TAG_COLS.kraft));
+        if (own) {
+          const halo = glow(it.id === 'pending' ? 0xffe3a8 : 0xffb8d0, 0.42, 0.85);
+          halo.position.set(Math.sin(it.a) * (rr - 0.04), it.h, Math.cos(it.a) * (rr - 0.04));
+          halo.userData.index = it.id;
+          ornGroup.add(halo);
+        }
+      });
+      geo.setAttribute('aRect', new InstancedBufferAttribute(rects, 4));
+      [bauble, caps, tags].forEach((m) => { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); instGroup.add(m); });
+    }
     if (top !== topperId) {
       topperId = top;
       if (topper) scene.remove(topper);
@@ -700,7 +821,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
     let to = -a;
     while (to - from.r > Math.PI) to -= Math.PI * 2;
     while (to - from.r < -Math.PI) to += Math.PI * 2;
-    focusAnim = { from, to: { r: to, d: 4.8, y: h * S }, start: performance.now(), ms: reduce ? 1 : 900 };
+    focusAnim = { from, to: { r: to, d: 5.6, y: h * S }, start: performance.now(), ms: reduce ? 1 : 900 };
     spinVel = 0;
     dirty = true;
   }
