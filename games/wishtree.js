@@ -158,9 +158,11 @@
     .wt-titles h1 { display: inline-block; margin: 0; padding-bottom: 4px; border-bottom: 1.5px solid var(--wt-gold); font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.15; color: var(--wt-green-ink); }
     .wt-meta { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--wt-ink); }
     .wt-meta b { font-weight: 600; color: var(--wt-gold-ink); }
-    .wt-brand { display: none; }
+    .wt-brand { position: absolute; z-index: 2; right: 16px; bottom: calc(138px + env(safe-area-inset-bottom)); padding: 4px 10px; border-radius: 999px; background: rgba(255, 253, 248, 0.85);
+      font-family: var(--serif); font-style: italic; font-size: 14px; line-height: 20px; color: var(--wt-ink); text-decoration: none; }
+    .wt-brand span { color: var(--wt-red); font-style: normal; }
 
-    .wt-zoom { position: absolute; z-index: 2; right: 16px; bottom: calc(150px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+    .wt-zoom { position: absolute; z-index: 2; right: 16px; bottom: calc(176px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
     .wt-zoom button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(255, 253, 248, 0.92); color: var(--wt-ink); font-size: 22px; line-height: 1; box-shadow: 0 1px 6px rgba(80, 50, 30, 0.14); }
 
     .wt-dock { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 10px;
@@ -257,13 +259,11 @@
     .wt-dialog .funnel-later { display: block; margin: 8px auto 0; min-height: 44px; }
 
     @media (min-width: 900px) {
-      .wt-top { grid-template-columns: 44px auto 1fr 44px; padding: 20px 24px 48px; }
-      .wt-brand { display: block; align-self: center; font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--wt-ink); text-decoration: none; }
-      .wt-brand span { color: var(--wt-red); font-style: normal; }
-      .wt-titles { grid-column: 3; justify-self: center; transform: translateX(-60px); }
+      .wt-top { padding: 20px 24px 48px; }
+      .wt-brand { right: 24px; bottom: 24px; font-size: 15px; }
       .wt-titles h1 { font-size: 34px; }
       .wt-meta { font-size: 14px; }
-      .wt-zoom { right: 24px; bottom: 120px; }
+      .wt-zoom { right: 24px; bottom: 72px; }
       .wt-dock { padding-bottom: 28px; }
       .wt-dock-row { max-width: 380px; }
       .wt-sheet { left: auto; top: 16px; right: 16px; bottom: 16px; width: 400px; max-height: none; border-radius: 24px; padding: 20px 24px 24px; box-shadow: 0 12px 40px rgba(80, 50, 30, 0.2); }
@@ -275,10 +275,10 @@
       /* with a panel open, the tree and its controls move into the space beside it */
       .wt-app[data-sheet] .wt-scene, .wt-app[data-sheet] .wt-top, .wt-app[data-sheet] .wt-dock { right: 432px; }
       .wt-app[data-sheet] .wt-zoom { right: 448px; }
-      .wt-app[data-sheet] .wt-titles { transform: none; }
+      .wt-app[data-sheet] .wt-brand { right: 448px; }
     }
     @media (max-width: 899px) {
-      .wt-app[data-sheet] .wt-dock, .wt-app[data-sheet] .wt-zoom { display: none; }
+      .wt-app[data-sheet] .wt-dock, .wt-app[data-sheet] .wt-zoom, .wt-app[data-sheet] .wt-brand { display: none; }
     }`;
 
   function injectCss() {
@@ -340,13 +340,13 @@
         </div>
         <header class="wt-top">
           <a class="wt-round" href="#/" aria-label="Close the tree and go to Berry Burrow">${ICON_X}</a>
-          <a class="wt-brand" href="#/">Berry Burrow <span>&#9825;</span></a>
           <div class="wt-titles">
             <h1>The big wish tree</h1>
             <p class="wt-meta"><b>Christmas 2026</b><span data-count></span></p>
           </div>
           <button type="button" class="wt-round" data-act="share" aria-label="Share the tree">${ICON_SHARE}</button>
         </header>
+        <a class="wt-brand" href="#/" aria-label="Berry Burrow home">Berry Burrow <span aria-hidden="true">&#9825;</span></a>
         <div class="wt-zoom" data-zoom hidden>
           <button type="button" data-z="1" aria-label="Zoom in">+</button>
           <button type="button" data-z="-1" aria-label="Zoom out">&minus;</button>
