@@ -1,4 +1,4 @@
-// The big wish tree (#/tree): one shared Christmas tree for everyone.
+// Christmas wish (#/tree; "The big wish tree" until pnw renamed it, Dec 14): one shared Christmas tree for everyone.
 //
 // Its own full-screen place, not a mini game (pnw, Dec 14): no Berry Burrow header, menu or footer, a soft
 // beige scene, deep red and gold with pine green. You land on the tree. "Hang your wish" opens a panel
@@ -232,9 +232,19 @@
     .wt-from { margin: 12px 0 0; font-size: 14px; line-height: 20px; color: #6f6458; }
     .wt-from b { font-weight: 600; color: var(--wt-ink); }
     .wt-chip { display: inline-block; margin-left: 6px; padding: 2px 9px; border-radius: 999px; background: #f6ecd0; color: var(--wt-gold-ink); font-size: 12px; font-weight: 600; line-height: 18px; vertical-align: 1px; }
-    .wt-pager { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
-    .wt-pager span { text-align: center; font-size: 13px; color: #6f6458; }
-    .wt-pager button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #f1e9dc; font: inherit; font-size: 15px; font-weight: 600; color: var(--wt-ink); cursor: pointer; }
+    .wt-pager { display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: center; gap: 8px; }
+    .wt-pos { margin-top: -4px; text-align: center; font-size: 13px; color: #6f6458; }
+    .wt-rand { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .wt-rand svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .wt-rand svg circle { fill: currentColor; stroke: none; }
+    .wt-pager .wt-rand { background: #fff; box-shadow: inset 0 0 0 1.5px var(--wt-gold); }
+    .wt-dock-row .wt-quiet { flex: none; padding: 0 14px; white-space: nowrap; }
+    .wt-dock-row .wt-cta { white-space: nowrap; padding: 0 14px; }
+    .wt-three .wt-quiet { flex: none; padding: 0 12px; font-size: 15px; }
+    .wt-three .wt-icon { width: 52px; padding: 0; }
+    .wt-three .wt-icon svg { width: 22px; height: 22px; }
+    .wt-three .wt-cta { padding: 0 12px; font-size: 16px; }
+    .wt-pager button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: #f1e9dc; font: inherit; font-size: 15px; font-weight: 600; color: var(--wt-ink); cursor: pointer; }
     .wt-pager button[disabled] { opacity: 0.4; cursor: default; }
     .wt-link { align-self: center; min-height: 44px; border: 0; background: none; font: inherit; font-size: 14px; color: #6f6458; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
@@ -311,6 +321,7 @@
 
 
   const ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>';
+  const ICON_DICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="9" cy="9" r="1.2" /><circle cx="15" cy="15" r="1.2" /><circle cx="15" cy="9" r="1.2" /><circle cx="9" cy="15" r="1.2" /></svg>';
   const ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>';
 
   function mount(root) {
@@ -341,8 +352,8 @@
         <header class="wt-top">
           <a class="wt-round" href="#/" aria-label="Close the tree and go to Berry Burrow">${ICON_X}</a>
           <div class="wt-titles">
-            <h1>The big wish tree</h1>
-            <p class="wt-meta"><b>Christmas 2026</b><span data-count></span></p>
+            <h1>Christmas wish</h1>
+            <p class="wt-meta"><b>2026</b><span data-count></span></p>
           </div>
           <button type="button" class="wt-round" data-act="share" aria-label="Share the tree">${ICON_SHARE}</button>
         </header>
@@ -354,10 +365,12 @@
         <div class="wt-dock" data-dock hidden>
           <p class="wt-hint" aria-live="polite" data-hint></p>
           <div class="wt-dock-row" data-dock-new>
+            <button type="button" class="wt-quiet wt-rand" data-act="random">${ICON_DICE}Random wish</button>
             <button type="button" class="wt-cta" data-act="make">Hang your wish</button>
           </div>
-          <div class="wt-dock-row" data-dock-mine hidden>
+          <div class="wt-dock-row wt-three" data-dock-mine hidden>
             <button type="button" class="wt-quiet" data-act="mine">Your wish</button>
+            <button type="button" class="wt-quiet wt-rand wt-icon" data-act="random2" aria-label="Random wish" title="Random wish">${ICON_DICE}</button>
             <button type="button" class="wt-cta" data-act="invite">Invite friends</button>
           </div>
         </div>
@@ -417,9 +430,10 @@
             </div>
             <div class="wt-pager">
               <button type="button" data-act="prev" aria-label="Previous wish">&lsaquo; Prev</button>
-              <span data-readpos></span>
-              <button type="button" data-act="next">Next wish &rsaquo;</button>
+              <button type="button" class="wt-rand" data-act="random3">${ICON_DICE}Random</button>
+              <button type="button" data-act="next" aria-label="Next wish">Next &rsaquo;</button>
             </div>
+            <span class="wt-pos" data-readpos></span>
             <button type="button" class="wt-quiet wt-block" data-act="make2">Hang your own wish</button>
             <button type="button" class="wt-link" data-act="report" hidden>Report this wish</button>
           </div>
@@ -777,7 +791,7 @@
     });
     const inviteInfo = () => ({
       url: F ? F.shareUrl('#/tree', FESTIVAL) : `${location.href.split('#')[0]}#/tree`,
-      title: 'The big wish tree',
+      title: 'Christmas wish',
       text: data?.mine
         ? 'I drew a decoration and hung my wish on the big Christmas tree. Make yours and hang it next to mine.'
         : 'One big Christmas tree for everyone. Draw a decoration, write a wish and hang it.',
@@ -818,6 +832,15 @@
       // turn the tree to it, on wide screens where the panel leaves the tree in view
       if (view && matchMedia('(min-width: 900px)').matches) view.focus(it.a, toLocal(it.h));
     };
+    // A wish picked at random, not the one open now
+    function randomWish() {
+      const all = allWishes().filter((x) => x.id !== reading?.id);
+      if (!all.length) return;
+      const it = all[Math.floor(Math.random() * all.length)];
+      read(it.id);
+      if (view && matchMedia('(min-width: 900px)').matches) view.focus(it.a, toLocal(it.h));
+    }
+    ['random', 'random2', 'random3'].forEach((a) => $(`[data-act="${a}"]`).addEventListener('click', randomWish));
     $('[data-act="prev"]').addEventListener('click', () => step1(-1));
     $('[data-act="next"]').addEventListener('click', () => step1(1));
     $('[data-act="report"]').addEventListener('click', () => reading && confirmReport(reading));
@@ -912,10 +935,10 @@
 
   window.GAMES = Object.assign(window.GAMES || {}, {
     // old links; app.js sends #/play/wishtree to #/tree before it gets here
-    wishtree: { title: 'The big wish tree', back: { href: '#/festive/christmas', label: 'Festive activities' }, mount: () => location.replace('#/tree') },
+    wishtree: { title: 'Christmas wish', back: { href: '#/festive/christmas', label: 'Festive activities' }, mount: () => location.replace('#/tree') },
   });
   window.VIEWS = Object.assign(window.VIEWS || {}, {
-    tree: { title: 'The big wish tree', mount: (root) => mount(root) },
+    tree: { title: 'Christmas wish', mount: (root) => mount(root) },
     wishreview: { title: 'Wish review', mount: review },
   });
 })();
