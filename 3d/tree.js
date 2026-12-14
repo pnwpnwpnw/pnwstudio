@@ -309,11 +309,12 @@ export function doodle(c, x, y, size, seed) {
 }
 
 export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared = false, cozy = false, fill = false } = {}) {
-  // cozy: the wish tree's own look (pnw, Dec 14): a soft beige sky, cream snow and sage pines, no moon or stars.
+  // cozy: Christmas wish's own look (pnw, Dec 14): a warm night (deep indigo sky, moon and stars, cream snow,
+  // dark pines, the tree's lights glowing gold) with bunnies hopping round the foot of the tree.
   // fill: the canvas fills its host (a full-screen page) instead of keeping a 600:680 shape.
   const S = shared ? 2.2 : 1;
   const C = cozy
-    ? { sky: 0xf3e7d7, hemiSky: 0xf6e4c8, hemiGround: 0x6e5a4a, key: 0xfff0dc, snow: 0xfbf6ee, hill: 0xefe2cf, pine: 0x7f9a83, pineSnow: 0xfbf6ee, flake: 0xffffff, mineGlow: 0xffd27a }
+    ? { sky: 0x1e1f38, hemiSky: 0x9a93c8, hemiGround: 0x3a2e2a, key: 0xeae4ff, snow: 0xf4ece0, hill: 0xd8d2e4, pine: 0x2c4a3b, pineSnow: 0xf1ebe2, flake: 0xffffff, mineGlow: 0xffd27a }
     : { sky: 0x18204a, hemiSky: 0x8e9be0, hemiGround: 0x232a44, key: 0xdfe6ff, snow: 0xeef2fb, hill: 0xdfe6f5, pine: 0x22365a, pineSnow: 0xe3e9f6, flake: 0xffffff, mineGlow: 0xffb8d0 };
   const scene = new Scene();
   scene.background = new Color(C.sky);
@@ -332,9 +333,9 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   canvas.setAttribute('aria-label', 'A Christmas tree in the snow under a starry night. Drag to turn it.');
   host.appendChild(canvas);
 
-  scene.add(new HemisphereLight(C.hemiSky, C.hemiGround, cozy ? 0.75 : 0.55));
+  scene.add(new HemisphereLight(C.hemiSky, C.hemiGround, cozy ? 0.6 : 0.55));
   // Moonlight from the front left: the tree throws a long soft shadow across the snow behind it
-  const moonLight = new DirectionalLight(C.key, cozy ? 1.55 : 1.75);
+  const moonLight = new DirectionalLight(C.key, 1.75);
   moonLight.position.set(-3.2 * S, 5 * S, 3.2 * S);
   moonLight.castShadow = true;
   const sh = moonLight.shadow;
@@ -356,14 +357,14 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   for (let i = 0; i < 520; i++) starPos.push((r() - 0.5) * 60, 1 + r() * 26, -28 - r() * 4);
   const sg = new BufferGeometry();
   sg.setAttribute('position', new Float32BufferAttribute(starPos, 3));
-  if (!cozy) scene.add(new Points(sg, new PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, map: dotTex, transparent: true, alphaTest: 0.3 })));
+  scene.add(new Points(sg, new PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, map: dotTex, transparent: true, alphaTest: 0.3 })));
   const bright = new Group();
   for (let i = 0; i < 14; i++) { const s = glow(0xfff6d8, 0.5 + r() * 0.5, 0.8); s.position.set((r() - 0.5) * 40, 4 + r() * 16, -27); bright.add(s); }
-  if (!cozy) scene.add(bright);
+  scene.add(bright);
   const moon = new Mesh(new CircleGeometry(1.1, 40), new MeshBasicMaterial({ color: 0xfff4d6 }));
   moon.position.set(-9, 11, -27);
   const moonGlow = glow(0xfff0c8, 6, 0.35); moonGlow.position.copy(moon.position);
-  if (!cozy) scene.add(moon, moonGlow);
+  scene.add(moon, moonGlow);
 
   // Snowy ground, hills and far pines
   const snow = mat(C.snow, 1);
@@ -559,6 +560,38 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   if (shared) pal.bunny.position.set(-2.3, 0, 1.2); else pal.bunny.position.set(-0.8, 0, 1.0);
   pal.bunny.rotation.y = 0.5;
   scene.add(pal.bunny);
+
+  // More bunnies hopping round the foot of the tree, in Christmas-coloured berets (pnw, Dec 14)
+  const hoppers = [];
+  if (shared && cozy) {
+    const beretCol = new Color(0x8f96e0);
+    const hats = [0x8e1f2b, 0x2f5d45, 0xc9a24a, 0xf4f1ea, 0xb8323f];
+    [[-0.62, 0.25], [-0.3, 0.21], [0.02, 0.26], [0.32, 0.2], [0.62, 0.24]].forEach(([a0, sc], i) => {
+      const b = makeBunny();
+      b.bunny.scale.setScalar(sc);
+      b.bunny.traverse((o) => {
+        const c = o.isMesh && o.material?.color;
+        if (c && Math.abs(c.r - beretCol.r) + Math.abs(c.g - beretCol.g) + Math.abs(c.b - beretCol.b) < 0.03) {
+          o.material = o.material.clone();
+          o.material.color.setHex(hats[i]);
+        }
+      });
+      scene.add(b.bunny);
+      hoppers.push({ g: b.bunny, a0, r: 2.55 + (i % 2) * 0.45, ph: i * 1.9, sp: 3 + (i % 3) * 0.5, sw: 0.18 + (i % 2) * 0.08 });
+    });
+  }
+  function placeHoppers(now) {
+    const t = now / 1000;
+    hoppers.forEach((h) => {
+      const k = t * h.sw + h.ph;
+      const a = h.a0 + Math.sin(k) * 0.16;
+      const hop = reduce ? 0 : Math.abs(Math.sin(t * h.sp + h.ph));
+      h.g.position.set(Math.sin(a) * h.r, hop * 0.26, Math.cos(a) * h.r);
+      h.g.rotation.y = a + (Math.cos(k) >= 0 ? Math.PI / 2 : -Math.PI / 2);
+      h.g.rotation.x = reduce ? 0 : -0.15 * Math.cos(t * h.sp * 2 + h.ph * 2) * Math.min(1, hop * 2);
+    });
+  }
+  placeHoppers(0);
 
   // Gifts under the tree, shown when it is finished
   [[0.55, 0.45, 0.26, 0xf2a3bd, 0xffffff], [-0.6, 0.38, 0.2, 0xe8b94a, 0xc74a5a], [0.25, 0.78, 0.18, 0x36457a, 0xf3d98b], [0.95, -0.1, 0.2, 0xc74a5a, 0xffffff]].forEach(([x, z, s, c, rib]) => {
@@ -930,7 +963,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
       camera.updateProjectionMatrix();
       if (shared) {
         // a narrow phone screen steps back so the whole tree fits across
-        const far = 9.4 * Math.max(1, 0.6 / camera.aspect);
+        const far = 9.4 * Math.max(1.18, 0.66 / camera.aspect);
         if (cam.d >= FAR - 0.01) cam.d = far;
         FAR = far;
         applyCam();
@@ -960,6 +993,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
       }
       p.needsUpdate = true;
       if (topper?.userData.spin) topper.rotation.y = Math.sin(now / 1400) * 0.35;
+      if (hoppers.length) placeHoppers(now);
       moving = true;
     }
     if (!down && Math.abs(spinVel) > 0.0004) { tree.rotation.y += spinVel; spinVel *= 0.92; moving = true; }
