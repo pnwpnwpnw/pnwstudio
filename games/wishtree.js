@@ -1,7 +1,7 @@
 // Christmas wish (#/tree; "The big wish tree" until pnw renamed it, Dec 14): one shared Christmas tree for everyone.
 //
-// Its own full-screen place, not a mini game (pnw, Dec 14): no Berry Burrow header, menu or footer, a soft
-// beige scene, deep red and gold with pine green. You land on the tree. "Hang your wish" opens a panel
+// Its own full-screen place, not a mini game (pnw, Dec 14): no Berry Burrow header, menu or footer, a warm
+// night scene with hopping bunnies, deep red and gold with pine green. You land on the tree. "Hang your wish" opens a panel
 // over it with three steps: 1. draw on a bauble, 2. pick a tag, 3. write your wish on the tag. Then Hang it,
 // and the tree turns to yours, glowing gold. Tap any decoration to read its wish; Prev / Next walks
 // through them. Old links to #/play/wishtree land here too (app.js).
@@ -135,29 +135,29 @@
   };
 
 
-  // The wish tree is its own full-screen place (pnw, Dec 14): no Berry Burrow header, menu or footer, a soft
-  // beige scene, deep red buttons with gold trim and pine green titles. Panels open over the tree: a bottom
+  // The wish tree is its own full-screen place (pnw, Dec 14): no Berry Burrow header, menu or footer, a warm
+  // night scene with hopping bunnies, deep red buttons with gold trim and pine green titles. Panels open over the tree: a bottom
   // sheet on phones, a panel on the right on wider screens, so the tree stays in view.
   const CSS = `
-    body.wt-full { --accent: #8e1f2b; --accent-hover: #771a24; background: #f3e7d7; overflow: hidden; }
+    body.wt-full { --accent: #8e1f2b; --accent-hover: #771a24; background: #1e1f38; overflow: hidden; }
     body.wt-full .nav, body.wt-full .footer, body.wt-full .tabbar { display: none !important; }
     body.wt-full #sub-view { padding: 0; margin: 0; max-width: none; }
-    .wt-app { --wt-red: #8e1f2b; --wt-red-hover: #771a24; --wt-gold: #c9a24a; --wt-gold-ink: #85661c; --wt-green: #2f5d45; --wt-green-ink: #24463a; --wt-beige: #f3e7d7; --wt-cream: #fffdf8; --wt-ink: #3b2f2a;
-      position: fixed; inset: 0; z-index: 30; overflow: hidden; background: var(--wt-beige); color: var(--wt-ink); }
-    .wt-scene.xt-view { position: absolute; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; background: var(--wt-beige); }
+    .wt-app { --wt-red: #8e1f2b; --wt-red-hover: #771a24; --wt-gold: #c9a24a; --wt-gold-ink: #85661c; --wt-green: #2f5d45; --wt-green-ink: #24463a; --wt-beige: #f3e7d7; --wt-night: #1e1f38; --wt-cream: #fffdf8; --wt-ink: #3b2f2a;
+      position: fixed; inset: 0; z-index: 30; overflow: hidden; background: var(--wt-night); color: var(--wt-ink); }
+    .wt-scene.xt-view { position: absolute; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; background: var(--wt-night); }
     .wt-scene .xt-2d { display: none; }
     .wt-scene canvas.xt-3d { touch-action: none; }
 
     .wt-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: start; gap: 8px;
-      padding: calc(14px + env(safe-area-inset-top)) 16px 44px; background: linear-gradient(rgba(243, 231, 215, 0.96) 55%, rgba(243, 231, 215, 0)); pointer-events: none; }
+      padding: calc(14px + env(safe-area-inset-top)) 16px 44px; background: linear-gradient(rgba(30, 31, 56, 0.9) 45%, rgba(30, 31, 56, 0)); pointer-events: none; }
     .wt-top > * { pointer-events: auto; }
     .wt-round { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 253, 248, 0.92); color: var(--wt-ink); box-shadow: 0 1px 6px rgba(80, 50, 30, 0.14); padding: 0; cursor: pointer; }
     .wt-round svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .wt-round:focus-visible, .wt-cta:focus-visible, .wt-quiet:focus-visible, .wt-sheet button:focus-visible { outline: 2px solid var(--wt-gold); outline-offset: 2px; }
     .wt-titles { text-align: center; min-width: 0; }
-    .wt-titles h1 { display: inline-block; margin: 0; padding-bottom: 4px; border-bottom: 1.5px solid var(--wt-gold); font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.15; color: var(--wt-green-ink); }
-    .wt-meta { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--wt-ink); }
-    .wt-meta b { font-weight: 600; color: var(--wt-gold-ink); }
+    .wt-titles h1 { display: inline-block; margin: 0; padding-bottom: 4px; border-bottom: 1.5px solid var(--wt-gold); font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.15; color: #fbf3e4; }
+    .wt-meta { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: #e9e3f2; }
+    .wt-meta b { font-weight: 600; color: #e6c66f; }
     .wt-brand { position: absolute; z-index: 2; right: 16px; bottom: calc(138px + env(safe-area-inset-bottom)); padding: 4px 10px; border-radius: 999px; background: rgba(255, 253, 248, 0.85);
       font-family: var(--serif); font-style: italic; font-size: 14px; line-height: 20px; color: var(--wt-ink); text-decoration: none; }
     .wt-brand span { color: var(--wt-red); font-style: normal; }
@@ -249,13 +249,13 @@
     .wt-link { align-self: center; min-height: 44px; border: 0; background: none; font: inherit; font-size: 14px; color: #6f6458; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
     /* No 3D: the wishes as a list */
-    .wt-list { position: absolute; inset: 0; overflow-y: auto; margin: 0; display: grid; gap: 8px; align-content: start; background: var(--wt-beige);
+    .wt-list { position: absolute; inset: 0; overflow-y: auto; margin: 0; display: grid; gap: 8px; align-content: start; background: var(--wt-night);
       padding: calc(130px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom)); }
     .wt-list li { list-style: none; }
     .wt-list button { width: 100%; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid rgba(59, 47, 42, 0.12); border-radius: 12px; background: #fff; font: inherit; font-size: 15px; line-height: 21px; color: var(--wt-ink); text-align: left; cursor: pointer; }
     .wt-list canvas { flex: none; width: 40px; height: 40px; }
     .wt-list small { display: block; color: #6f6458; font-size: 12px; }
-    .wt-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #6f6458; font-size: 15px; }
+    .wt-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #e9e3f2; font-size: 15px; }
     .wt-loading[hidden] { display: none; }
 
     /* Review page */
@@ -317,7 +317,7 @@
   }
 
   let module3d = null;
-  const load3D = () => (module3d = module3d || import(new URL('3d/tree.min.js?v=7', document.baseURI).href));
+  const load3D = () => (module3d = module3d || import(new URL('3d/tree.min.js?v=8', document.baseURI).href));
 
 
   const ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>';
@@ -468,6 +468,12 @@
     const sheet = $('[data-sheet]');
     const hint = $('[data-hint]');
     const pad = $('[data-pad]');
+    // The hint fades after a few seconds, so the bunnies under the tree stay in view
+    let hintTimer = 0;
+    new MutationObserver(() => {
+      clearTimeout(hintTimer);
+      if (hint.textContent) hintTimer = setTimeout(() => { hint.textContent = ''; }, 6000);
+    }).observe(hint, { childList: true, characterData: true, subtree: true });
     document.body.classList.add('wt-full');
 
     // ---------- The panel over the tree ----------
