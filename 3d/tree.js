@@ -308,10 +308,15 @@ export function doodle(c, x, y, size, seed) {
   c.restore();
 }
 
-export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared = false } = {}) {
+export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared = false, cozy = false, fill = false } = {}) {
+  // cozy: the wish tree's own look (pnw, Dec 14): a soft beige sky, cream snow and sage pines, no moon or stars.
+  // fill: the canvas fills its host (a full-screen page) instead of keeping a 600:680 shape.
   const S = shared ? 2.2 : 1;
+  const C = cozy
+    ? { sky: 0xf3e7d7, hemiSky: 0xf6e4c8, hemiGround: 0x6e5a4a, key: 0xfff0dc, snow: 0xfbf6ee, hill: 0xefe2cf, pine: 0x7f9a83, pineSnow: 0xfbf6ee, flake: 0xffffff, mineGlow: 0xffd27a }
+    : { sky: 0x18204a, hemiSky: 0x8e9be0, hemiGround: 0x232a44, key: 0xdfe6ff, snow: 0xeef2fb, hill: 0xdfe6f5, pine: 0x22365a, pineSnow: 0xe3e9f6, flake: 0xffffff, mineGlow: 0xffb8d0 };
   const scene = new Scene();
-  scene.background = new Color(0x18204a);
+  scene.background = new Color(C.sky);
   const camera = new PerspectiveCamera(34, 600 / 680, 0.1, 80);
   camera.position.set(0, 1.42, 4.7);
   camera.lookAt(0, 1.18, 0);
@@ -327,9 +332,9 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   canvas.setAttribute('aria-label', 'A Christmas tree in the snow under a starry night. Drag to turn it.');
   host.appendChild(canvas);
 
-  scene.add(new HemisphereLight(0x8e9be0, 0x232a44, 0.55));
+  scene.add(new HemisphereLight(C.hemiSky, C.hemiGround, cozy ? 0.75 : 0.55));
   // Moonlight from the front left: the tree throws a long soft shadow across the snow behind it
-  const moonLight = new DirectionalLight(0xdfe6ff, 1.75);
+  const moonLight = new DirectionalLight(C.key, cozy ? 1.55 : 1.75);
   moonLight.position.set(-3.2 * S, 5 * S, 3.2 * S);
   moonLight.castShadow = true;
   const sh = moonLight.shadow;
@@ -351,29 +356,29 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   for (let i = 0; i < 520; i++) starPos.push((r() - 0.5) * 60, 1 + r() * 26, -28 - r() * 4);
   const sg = new BufferGeometry();
   sg.setAttribute('position', new Float32BufferAttribute(starPos, 3));
-  scene.add(new Points(sg, new PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, map: dotTex, transparent: true, alphaTest: 0.3 })));
+  if (!cozy) scene.add(new Points(sg, new PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, map: dotTex, transparent: true, alphaTest: 0.3 })));
   const bright = new Group();
   for (let i = 0; i < 14; i++) { const s = glow(0xfff6d8, 0.5 + r() * 0.5, 0.8); s.position.set((r() - 0.5) * 40, 4 + r() * 16, -27); bright.add(s); }
-  scene.add(bright);
+  if (!cozy) scene.add(bright);
   const moon = new Mesh(new CircleGeometry(1.1, 40), new MeshBasicMaterial({ color: 0xfff4d6 }));
   moon.position.set(-9, 11, -27);
-  scene.add(moon);
-  const moonGlow = glow(0xfff0c8, 6, 0.35); moonGlow.position.copy(moon.position); scene.add(moonGlow);
+  const moonGlow = glow(0xfff0c8, 6, 0.35); moonGlow.position.copy(moon.position);
+  if (!cozy) scene.add(moon, moonGlow);
 
   // Snowy ground, hills and far pines
-  const snow = mat(0xeef2fb, 1);
+  const snow = mat(C.snow, 1);
   const ground = new Mesh(new CircleGeometry(40, 48), snow);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
   [[-7, -14, 7, 0.24], [6, -16, 9, 0.18], [0, -22, 12, 0.14]].forEach(([x, z, s, k]) => {
-    const hill = new Mesh(new SphereGeometry(1, 32, 16), mat(0xdfe6f5, 1));
+    const hill = new Mesh(new SphereGeometry(1, 32, 16), mat(C.hill, 1));
     hill.scale.set(s, s * k * 3, s * 0.6);
     hill.position.set(x, 0, z);
     scene.add(hill);
   });
-  const pineMat = mat(0x22365a, 1, { flatShading: true });
-  const pineSnow = mat(0xe3e9f6, 1, { flatShading: true });
+  const pineMat = mat(C.pine, 1, { flatShading: true });
+  const pineSnow = mat(C.pineSnow, 1, { flatShading: true });
   [[-4.2, -5, 1.3], [-3.1, -7, 1.7], [3.6, -5.5, 1.5], [4.8, -8, 2], [-6, -9, 2.1], [2.3, -10, 1.6], [6.6, -6.5, 1.2]].forEach(([x, z, s]) => {
     const p = new Group();
     [0, 1, 2].forEach((i) => {
@@ -780,7 +785,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
         bauble.setMatrixAt(i, tmpM); caps.setMatrixAt(i, tmpM); tags.setMatrixAt(i, tmpM);
         tags.setColorAt(i, tmpC.setHex(TAG_COLS[it.tag] ?? TAG_COLS.kraft));
         if (own) {
-          const halo = glow(it.id === 'pending' ? 0xffe3a8 : 0xffb8d0, 0.42, 0.85);
+          const halo = glow(it.id === 'pending' ? 0xffe3a8 : C.mineGlow, 0.42, 0.85);
           halo.position.set(Math.sin(it.a) * (rr - 0.04), it.h, Math.cos(it.a) * (rr - 0.04));
           halo.userData.index = it.id;
           ornGroup.add(halo);
@@ -803,7 +808,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
 
   // Camera for the shared tree: distance (zoom) and the height it looks at
   const cam = { d: 9.4, y: 2.55 };
-  const FAR = 9.4;
+  let FAR = 9.4;
   const NEAR = 2.6;
   function applyCam() {
     if (!shared) return;
@@ -918,8 +923,19 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   }
   const resize = () => {
     const w = host.clientWidth || 300;
-    const h = Math.round((w * 680) / 600);
+    const h = fill ? host.clientHeight || Math.round((w * 680) / 600) : Math.round((w * 680) / 600);
     renderer.setSize(w, h, false);
+    if (fill) {
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      if (shared) {
+        // a narrow phone screen steps back so the whole tree fits across
+        const far = 9.4 * Math.max(1, 0.6 / camera.aspect);
+        if (cam.d >= FAR - 0.01) cam.d = far;
+        FAR = far;
+        applyCam();
+      }
+    }
     dirty = true;
   };
   if (shared) applyCam();
