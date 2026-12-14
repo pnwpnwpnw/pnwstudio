@@ -4,6 +4,7 @@
 //   #/about[/<section>] About: story, contact, privacy, terms (about.js). Linked from the footer and profile menu.
 //   #/relaxation[/tab]  #/gift[/tab]  #/festive[/tab]
 //   #/play/<game>       a playable game from games/*.js
+//   #/tree              The big wish tree: its own full-screen page, no header or footer (games/wishtree.js)
 //   #/games[/<group>]   Mini games: every short game, filterable (minigames.js)
 //   #/room              My room: stand inside your 3D room (myroom.js, 3d/room.js). Phones open here.
 //   #/mystudio          My burrow: berries, gift shop, gift box (mystudio.js)
@@ -64,7 +65,7 @@ const PAGES = {
       { meta: 'Christmas', tab: 'christmas', title: 'Christmas and New Year postcard', text: 'Design a postcard, write to someone you love and send it as a link. They get 50 berries when they open it', img: 'assets/festive-postcard.png', play: 'postcard' },
       { meta: 'Christmas', tab: 'christmas', title: 'Which Christmas character are you?', text: 'Fifteen questions about your December. Meet your Christmas character and send it to a friend to see if you match', img: 'assets/festive-xmasquiz.png', play: 'xmasquiz' },
       { meta: 'Christmas', tab: 'christmas', title: 'Decorate a Christmas tree', text: 'Hang ornaments, add a topper and lights, then see what your tree says about your next year', img: 'assets/festive-tree.png', play: 'xmastree' },
-      { meta: 'Christmas', tab: 'christmas', title: 'The big wish tree', text: 'One tree for everyone. Hang one decoration with a wish and read what other people wished for', img: 'assets/festive-tree.png', play: 'wishtree' },
+      { meta: 'Christmas', tab: 'christmas', title: 'The big wish tree', text: 'One tree for everyone. Hang one decoration with a wish and read what other people wished for', img: 'assets/festive-tree.png', play: 'wishtree', href: '#/tree' },
       { meta: 'Christmas', tab: 'christmas', title: 'Build a snowman', text: 'Stack, dress and name your snowman', img: 'assets/festive-snowman.png' },
       { meta: 'Christmas', tab: 'christmas', title: 'Gingerbread fortune cookie', text: 'Decorate a cookie, bake it, then break it open for your December fortune', img: 'assets/festive-gingerbread.png', play: 'gingerbread' },
       { meta: 'Loy Krathong', tab: 'loykrathong', title: 'Loy Krathong', text: 'Make a krathong and float it', img: 'assets/festive-loykrathong.png' },
@@ -161,6 +162,8 @@ function setTab(page) {
 
 function route() {
   closeMenu();
+  // The wish tree moved out of the mini games to its own page (pnw, Dec 14); old shared links still work
+  if (location.hash.startsWith('#/play/wishtree')) history.replaceState(null, '', `${location.pathname}${location.search}#/tree`);
   const [, page = '', tab, ...rest] = location.hash.split('/');
   setTab(page);
 

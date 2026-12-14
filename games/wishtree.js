@@ -1,10 +1,10 @@
-// The big wish tree (#/play/wishtree): one shared Christmas tree for everyone.
+// The big wish tree (#/tree): one shared Christmas tree for everyone.
 //
-// Flow (pnw, Dec 12): you don't see the tree first. You make your decoration in three steps:
-//   1. draw on a bauble, 2. pick a tag, 3. write your wish on the tag,
-// then Hang it, and the tree appears with yours glowing on it. After that you can look round the tree
-// and tap anyone's decoration to read the wish on its tag. People who already hung one go straight to
-// the tree.
+// Its own full-screen place, not a mini game (pnw, Dec 14): no Berry Burrow header, menu or footer, a soft
+// beige scene, deep red and gold with pine green. You land on the tree. "Hang your wish" opens a panel
+// over it with three steps: 1. draw on a bauble, 2. pick a tag, 3. write your wish on the tag. Then Hang it,
+// and the tree turns to yours, glowing gold. Tap any decoration to read its wish; Prev / Next walks
+// through them. Old links to #/play/wishtree land here too (app.js).
 //
 // Data comes from window.TREEAPI (api.js): the Worker in server/ when config.js has its address,
 // otherwise a preview with sample wishes. Wishes show at once (pnw's choice): the Worker has a word
@@ -134,63 +134,153 @@
     return [w, h];
   };
 
+
+  // The wish tree is its own full-screen place (pnw, Dec 14): no Berry Burrow header, menu or footer, a soft
+  // beige scene, deep red buttons with gold trim and pine green titles. Panels open over the tree: a bottom
+  // sheet on phones, a panel on the right on wider screens, so the tree stays in view.
   const CSS = `
-    .wt-sub { margin-top: 8px; font-size: 15px; line-height: 22px; color: var(--text-2); }
-    .wt-count { font-weight: 600; color: var(--text); }
-    .wt-zoom { z-index: 1; position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .wt-zoom button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.92); color: var(--text); font-size: 22px; line-height: 1; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); }
-    .wt-game .xt-badge { z-index: 1; }
-    .wt-list { position: absolute; inset: 0; overflow-y: auto; padding: 12px; margin: 0; display: grid; gap: 8px; align-content: start; background: #18204a; }
-    .wt-list li { list-style: none; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #fbf3e4; font-size: 15px; line-height: 21px; color: var(--text); }
-    .wt-list li canvas { flex: none; width: 40px; height: 40px; }
-    .wt-list li small { display: block; color: var(--text-3); font-size: 12px; }
-    .wt-quote { font-family: var(--serif); font-size: 22px; line-height: 1.35; color: var(--text); }
+    body.wt-full { --accent: #8e1f2b; --accent-hover: #771a24; background: #f3e7d7; overflow: hidden; }
+    body.wt-full .nav, body.wt-full .footer, body.wt-full .tabbar { display: none !important; }
+    body.wt-full #sub-view { padding: 0; margin: 0; max-width: none; }
+    .wt-app { --wt-red: #8e1f2b; --wt-red-hover: #771a24; --wt-gold: #c9a24a; --wt-gold-ink: #85661c; --wt-green: #2f5d45; --wt-green-ink: #24463a; --wt-beige: #f3e7d7; --wt-cream: #fffdf8; --wt-ink: #3b2f2a;
+      position: fixed; inset: 0; z-index: 30; overflow: hidden; background: var(--wt-beige); color: var(--wt-ink); }
+    .wt-scene.xt-view { position: absolute; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; background: var(--wt-beige); }
+    .wt-scene .xt-2d { display: none; }
+    .wt-scene canvas.xt-3d { touch-action: none; }
+
+    .wt-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: start; gap: 8px;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 44px; background: linear-gradient(rgba(243, 231, 215, 0.96) 55%, rgba(243, 231, 215, 0)); pointer-events: none; }
+    .wt-top > * { pointer-events: auto; }
+    .wt-round { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 253, 248, 0.92); color: var(--wt-ink); box-shadow: 0 1px 6px rgba(80, 50, 30, 0.14); padding: 0; cursor: pointer; }
+    .wt-round svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .wt-round:focus-visible, .wt-cta:focus-visible, .wt-quiet:focus-visible, .wt-sheet button:focus-visible { outline: 2px solid var(--wt-gold); outline-offset: 2px; }
+    .wt-titles { text-align: center; min-width: 0; }
+    .wt-titles h1 { display: inline-block; margin: 0; padding-bottom: 4px; border-bottom: 1.5px solid var(--wt-gold); font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.15; color: var(--wt-green-ink); }
+    .wt-meta { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--wt-ink); }
+    .wt-meta b { font-weight: 600; color: var(--wt-gold-ink); }
+    .wt-brand { display: none; }
+
+    .wt-zoom { position: absolute; z-index: 2; right: 16px; bottom: calc(150px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+    .wt-zoom button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(255, 253, 248, 0.92); color: var(--wt-ink); font-size: 22px; line-height: 1; box-shadow: 0 1px 6px rgba(80, 50, 30, 0.14); }
+
+    .wt-dock { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 0 16px calc(20px + env(safe-area-inset-bottom)); pointer-events: none; }
+    .wt-dock > * { pointer-events: auto; }
+    .wt-hint { margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(255, 253, 248, 0.9); font-size: 13px; line-height: 18px; color: var(--wt-ink); text-align: center; max-width: 100%; }
+    .wt-hint:empty { display: none; }
+    .wt-dock-row { display: flex; gap: 10px; width: 100%; max-width: 420px; }
+    .wt-cta { flex: 1; min-height: 52px; padding: 0 20px; border: 1.5px solid var(--wt-gold); border-radius: 16px; background: var(--wt-red); color: #fffaf0; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+    .wt-cta:hover { background: var(--wt-red-hover); }
+    .wt-cta[disabled] { opacity: 0.7; cursor: default; }
+    .wt-quiet { min-height: 52px; padding: 0 18px; border: 1.5px solid var(--wt-green); border-radius: 16px; background: var(--wt-cream); color: var(--wt-green); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .wt-quiet:hover { background: #f1f5f0; }
+    .wt-block { display: block; width: 100%; }
+
+    .wt-sheet { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain;
+      background: var(--wt-cream); border-radius: 28px 28px 0 0; box-shadow: 0 -8px 30px rgba(80, 50, 30, 0.18);
+      padding: 12px 20px calc(24px + env(safe-area-inset-bottom)); }
+    .wt-sheet[hidden] { display: none; }
+    .wt-handle { width: 40px; height: 5px; border-radius: 3px; background: #e2d8c8; margin: 0 auto 8px; }
+    .wt-x { position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #f1e9dc; color: var(--wt-ink); display: grid; place-items: center; padding: 0; cursor: pointer; }
+    .wt-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .wt-pane { display: flex; flex-direction: column; gap: 12px; }
+    .wt-pane[hidden] { display: none; }
+    .wt-pane h2 { margin: 0; padding-right: 52px; font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.2; color: var(--wt-green-ink); }
+    .wt-step-title { font-size: 13px; line-height: 18px; color: #6f6458; }
+    .wt-steps { display: flex; gap: 6px; margin-right: 56px; margin-top: 8px; }
+    .wt-steps span { flex: 1; height: 4px; border-radius: 2px; background: #e8decf; }
+    .wt-steps span[data-on] { background: var(--wt-gold); }
+    .wt-label { font-size: 13px; line-height: 18px; color: #6f6458; }
+    .wt-err { margin: 0; color: #b3261e; font-size: 14px; line-height: 20px; }
+    .wt-note { margin: 0; font-size: 14px; line-height: 20px; color: #6f6458; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Making a decoration */
+    .wt-maker { position: relative; align-self: center; width: min(100%, 300px, 25dvh); aspect-ratio: 1; display: grid; place-items: center; touch-action: none; }
+    .wt-maker canvas { display: block; }
+    .wt-pad { width: 100%; aspect-ratio: 1; cursor: crosshair; touch-action: none; }
+    .wt-pair { display: grid; grid-template-columns: 0.85fr 1fr; gap: 4%; align-items: center; width: 100%; }
+    .wt-pair canvas { width: 100%; }
+    .wt-pair .wt-pairtag { aspect-ratio: 3 / 4; }
+    .wt-pair .wt-pairball { aspect-ratio: 1 / 1.1; }
+    .wt-swatches { display: flex; gap: 8px; overflow-x: auto; padding: 4px; margin: -4px; scrollbar-width: none; }
+    .wt-swatches .wt-sw { flex: none; }
+    .wt-sw { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--wt-cream); box-shadow: 0 0 0 1px rgba(59, 47, 42, 0.18); padding: 0; cursor: pointer; }
+    .wt-sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--wt-cream), 0 0 0 4px var(--wt-gold); }
+    .wt-sizes { display: flex; gap: 6px; }
+    .wt-size { flex: 1; min-height: 44px; display: grid; place-items: center; border: 1px solid rgba(59, 47, 42, 0.18); border-radius: 12px; background: #fff; padding: 0; cursor: pointer; }
+    .wt-size i { display: block; border-radius: 50%; background: var(--wt-ink); }
+    .wt-size[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--wt-gold); border-color: transparent; }
+    .wt-row { display: flex; gap: 8px; }
+    .wt-row > * { flex: 1; }
+    .wt-small { min-height: 44px; border: 1px solid rgba(59, 47, 42, 0.18); border-radius: 12px; background: #fff; font: inherit; font-size: 15px; color: var(--wt-ink); cursor: pointer; }
+    .wt-tags { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .wt-tagbtn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 1px solid rgba(59, 47, 42, 0.18); border-radius: 12px; background: #fff; font-size: 12px; line-height: 16px; color: #6f6458; min-height: 44px; cursor: pointer; }
+    .wt-tagbtn canvas { width: 100%; max-width: 54px; aspect-ratio: 3 / 4; }
+    .wt-tagbtn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--wt-gold); border-color: transparent; color: var(--wt-ink); }
     .wt-field { display: flex; flex-direction: column; gap: 6px; }
-    .wt-field input, .wt-field textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font: inherit; font-size: 16px; color: var(--text); resize: none; }
-    .wt-field input:focus, .wt-field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-    .wt-err { color: #b3261e; font-size: 14px; line-height: 20px; }
-    .wt-status { font-size: 13px; line-height: 19px; color: var(--text-3); }
-    .wt-dialog .btn { margin-top: 12px; }
-    .wt-dialog .funnel-later { display: block; margin: 8px auto 0; min-height: 44px; }
-    .wt-read { display: grid; grid-template-columns: 0.8fr 1fr; gap: 12px; align-items: center; margin: 8px 0 4px; }
-    .wt-read canvas { width: 100%; height: auto; }
+    .wt-field input, .wt-field textarea { width: 100%; padding: 10px 12px; border: 1px solid rgba(59, 47, 42, 0.22); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: var(--wt-ink); resize: none; }
+    .wt-field input:focus, .wt-field textarea:focus { outline: 2px solid var(--wt-gold); outline-offset: 1px; }
+
+    /* Reading a wish */
+    .wt-readball { align-self: center; width: 132px; height: 145px; margin-top: 4px; }
+    .wt-tagcard { position: relative; padding: 28px 20px 18px; border: 1.5px solid var(--wt-gold); border-radius: 16px; background: #fff; text-align: center; }
+    .wt-tagcard::before { content: ""; position: absolute; top: 10px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; box-shadow: inset 0 0 0 3px #e3d6bf; }
+    .wt-wish { margin: 0; font-family: var(--serif); font-size: 26px; line-height: 1.3; color: var(--wt-ink); overflow-wrap: anywhere; }
+    .wt-from { margin: 12px 0 0; font-size: 14px; line-height: 20px; color: #6f6458; }
+    .wt-from b { font-weight: 600; color: var(--wt-ink); }
+    .wt-chip { display: inline-block; margin-left: 6px; padding: 2px 9px; border-radius: 999px; background: #f6ecd0; color: var(--wt-gold-ink); font-size: 12px; font-weight: 600; line-height: 18px; vertical-align: 1px; }
+    .wt-pager { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+    .wt-pager span { text-align: center; font-size: 13px; color: #6f6458; }
+    .wt-pager button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #f1e9dc; font: inherit; font-size: 15px; font-weight: 600; color: var(--wt-ink); cursor: pointer; }
+    .wt-pager button[disabled] { opacity: 0.4; cursor: default; }
+    .wt-link { align-self: center; min-height: 44px; border: 0; background: none; font: inherit; font-size: 14px; color: #6f6458; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+    /* No 3D: the wishes as a list */
+    .wt-list { position: absolute; inset: 0; overflow-y: auto; margin: 0; display: grid; gap: 8px; align-content: start; background: var(--wt-beige);
+      padding: calc(130px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom)); }
+    .wt-list li { list-style: none; }
+    .wt-list button { width: 100%; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid rgba(59, 47, 42, 0.12); border-radius: 12px; background: #fff; font: inherit; font-size: 15px; line-height: 21px; color: var(--wt-ink); text-align: left; cursor: pointer; }
+    .wt-list canvas { flex: none; width: 40px; height: 40px; }
+    .wt-list small { display: block; color: #6f6458; font-size: 12px; }
+    .wt-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #6f6458; font-size: 15px; }
+    .wt-loading[hidden] { display: none; }
+
+    /* Review page */
+    .wt-sub { margin-top: 8px; font-size: 15px; line-height: 22px; color: var(--text-2); }
+    .wt-quote { font-family: var(--serif); font-size: 22px; line-height: 1.35; color: var(--text); }
     .wt-review { margin: 16px 0 0; padding: 0; }
     .wt-review li { list-style: none; display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
     .wt-review li img { width: 56px; height: 56px; border-radius: 50%; flex: none; }
     .wt-review small { display: block; margin-top: 4px; color: var(--text-2); font-size: 14px; line-height: 20px; }
-    .xt-view[data-mode="list"] .xt-2d, .xt-view[data-mode="loading"] .xt-2d { display: none; }
+    .wt-dialog .btn { margin-top: 12px; }
+    .wt-dialog .funnel-later { display: block; margin: 8px auto 0; min-height: 44px; }
 
-    .wt-steps { display: flex; gap: 6px; }
-    .wt-steps span { flex: 1; height: 4px; border-radius: 2px; background: var(--line-strong); }
-    .wt-steps span[data-on] { background: var(--accent); }
-    .wt-step-title { font-size: 13px; line-height: 18px; color: var(--text-3); }
-    .wt-h { font-size: 17px; line-height: 24px; font-weight: 600; color: var(--text); margin: 0; }
-    .wt-maker { position: relative; aspect-ratio: 600 / 680; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #18204a; display: grid; place-items: center; touch-action: none; }
-    .wt-maker[hidden], .xt-view[hidden] { display: none; }
-    .wt-maker canvas { display: block; position: relative; }
-    .wt-paper { position: absolute !important; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .wt-pad { width: 84%; aspect-ratio: 1; cursor: crosshair; touch-action: none; }
-    .wt-pair { position: relative; display: grid; grid-template-columns: 0.85fr 1fr; gap: 4%; align-items: center; width: 88%; }
-    .wt-pair canvas { width: 100%; }
-    .wt-pair .wt-pairtag { aspect-ratio: 3 / 4; }
-    .wt-pair .wt-pairball { aspect-ratio: 1 / 1.1; }
-    .wt-swatches { display: grid; grid-template-columns: repeat(4, 44px); gap: 8px; justify-content: space-between; max-width: 300px; }
-    .wt-sw { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--line-strong); padding: 0; }
-    .wt-sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
-    .wt-sizes { display: flex; gap: 6px; }
-    .wt-size { flex: 1; min-height: 44px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); padding: 0; }
-    .wt-size i { display: block; border-radius: 50%; background: var(--text); }
-    .wt-size[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); border-color: transparent; }
-    .wt-tags { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-    .wt-tagbtn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font-size: 12px; line-height: 16px; color: var(--text-2); min-height: 44px; }
-    .wt-tagbtn canvas { width: 100%; max-width: 54px; aspect-ratio: 3 / 4; }
-    .wt-tagbtn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); border-color: transparent; color: var(--text); }
-    .wt-nav { display: flex; gap: 8px; }
-    .wt-nav .btn-primary { flex: 1; }
-    @media (max-width: 760px) {
-      body.play-mode .wt-game .xt-stage { max-width: min(100%, 44dvh); }
-      body.play-mode .wt-game .xt-stage[data-phase="draw"], body.play-mode .wt-game .xt-stage[data-phase="tag"], body.play-mode .wt-game .xt-stage[data-phase="write"] { max-width: min(100%, 36dvh); }
+    @media (min-width: 900px) {
+      .wt-top { grid-template-columns: 44px auto 1fr 44px; padding: 20px 24px 48px; }
+      .wt-brand { display: block; align-self: center; font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--wt-ink); text-decoration: none; }
+      .wt-brand span { color: var(--wt-red); font-style: normal; }
+      .wt-titles { grid-column: 3; justify-self: center; transform: translateX(-60px); }
+      .wt-titles h1 { font-size: 34px; }
+      .wt-meta { font-size: 14px; }
+      .wt-zoom { right: 24px; bottom: 120px; }
+      .wt-dock { padding-bottom: 28px; }
+      .wt-dock-row { max-width: 380px; }
+      .wt-sheet { left: auto; top: 16px; right: 16px; bottom: 16px; width: 400px; max-height: none; border-radius: 24px; padding: 20px 24px 24px; box-shadow: 0 12px 40px rgba(80, 50, 30, 0.2); }
+      .wt-handle { display: none; }
+      .wt-maker { width: min(100%, 300px, 34dvh); }
+      .wt-swatches { flex-wrap: wrap; overflow: visible; }
+      .wt-readball { width: 150px; height: 165px; }
+      .wt-wish { font-size: 28px; }
+      /* with a panel open, the tree and its controls move into the space beside it */
+      .wt-app[data-sheet] .wt-scene, .wt-app[data-sheet] .wt-top, .wt-app[data-sheet] .wt-dock { right: 432px; }
+      .wt-app[data-sheet] .wt-zoom { right: 448px; }
+      .wt-app[data-sheet] .wt-titles { transform: none; }
+    }
+    @media (max-width: 899px) {
+      .wt-app[data-sheet] .wt-dock, .wt-app[data-sheet] .wt-zoom { display: none; }
     }`;
+
   function injectCss() {
     if (document.getElementById('wt-css')) return;
     const st = document.createElement('style');
@@ -217,9 +307,13 @@
   }
 
   let module3d = null;
-  const load3D = () => (module3d = module3d || import(new URL('3d/tree.min.js?v=6', document.baseURI).href));
+  const load3D = () => (module3d = module3d || import(new URL('3d/tree.min.js?v=7', document.baseURI).href));
 
-  function mount(root, { backHref, backLabel }) {
+
+  const ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>';
+  const ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>';
+
+  function mount(root) {
     const XT = window.XMASTREE;
     XT.injectCss();
     injectCss();
@@ -227,144 +321,210 @@
     const F = window.FUNNEL;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let data = null;      // { count, items, mine, preview }
-    let mode = 'loading'; // loading | error | draw | tag | write | tree
-    let view = null;      // the 3D tree, once shown
+    let step = '';        // draw | tag | write, while making a decoration
+    let pane = '';        // the open panel: make | read | mine | error, or '' for none
+    let reading = null;   // the wish open in the read panel
+    let view = null;      // the 3D tree
     let flat = false;     // no 3D: wishes as a list
     const draft = { base: BASES[0][0], ink: INKS[0][0], size: 1, strokes: [], underlay: null, tag: 'kraft', wish: '', name: window.ACCOUNT?.profile().name || '' };
     let editing = false;
     let busy = false;
     let timer = 0;
     const imgs = new Map(); // key -> loaded Image of a drawing
-    const INTRO = 'Draw a decoration, write your wish on its tag, and hang it on one big tree with everyone else\'s.';
 
     root.innerHTML = `
-      <section class="game xt-game wt-game">
-        <div class="game-head">
-          <a class="back-link" href="${backHref}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>${backLabel}</a>
-          <h1>The big wish tree</h1>
-          <p class="wt-sub" data-sub>${INTRO}</p>
+      <section class="wt-app">
+        <div class="xt-view wt-scene" data-mode="loading">
+          <canvas class="xt-2d" width="10" height="10" aria-hidden="true"></canvas>
+          <p class="wt-loading" data-loading>Getting the tree ready</p>
         </div>
-        <div class="game-body">
-          <div class="stage xt-stage" data-phase="loading">
-            <div class="wt-maker" data-maker>
-              <canvas class="wt-paper" data-paper aria-hidden="true"></canvas>
+        <header class="wt-top">
+          <a class="wt-round" href="#/" aria-label="Close the tree and go to Berry Burrow">${ICON_X}</a>
+          <a class="wt-brand" href="#/">Berry Burrow <span>&#9825;</span></a>
+          <div class="wt-titles">
+            <h1>The big wish tree</h1>
+            <p class="wt-meta"><b>Christmas 2026</b><span data-count></span></p>
+          </div>
+          <button type="button" class="wt-round" data-act="share" aria-label="Share the tree">${ICON_SHARE}</button>
+        </header>
+        <div class="wt-zoom" data-zoom hidden>
+          <button type="button" data-z="1" aria-label="Zoom in">+</button>
+          <button type="button" data-z="-1" aria-label="Zoom out">&minus;</button>
+        </div>
+        <div class="wt-dock" data-dock hidden>
+          <p class="wt-hint" aria-live="polite" data-hint></p>
+          <div class="wt-dock-row" data-dock-new>
+            <button type="button" class="wt-cta" data-act="make">Hang your wish</button>
+          </div>
+          <div class="wt-dock-row" data-dock-mine hidden>
+            <button type="button" class="wt-quiet" data-act="mine">Your wish</button>
+            <button type="button" class="wt-cta" data-act="invite">Invite friends</button>
+          </div>
+        </div>
+
+        <aside class="wt-sheet" data-sheet hidden aria-labelledby="wt-sheet-title">
+          <div class="wt-handle" aria-hidden="true"></div>
+          <button type="button" class="wt-x" data-act="close" aria-label="Close">${ICON_X}</button>
+
+          <div class="wt-pane" data-pane="make" hidden>
+            <div class="wt-steps" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="wt-step-title" data-steptitle></span>
+            <h2 data-steph></h2>
+            <div class="wt-maker">
               <canvas class="wt-pad" data-pad hidden role="img" aria-label="Your bauble. Draw on it with your finger or mouse."></canvas>
               <div class="wt-pair" data-pair hidden><canvas class="wt-pairball" data-pairball aria-hidden="true"></canvas><canvas class="wt-pairtag" data-pairtag role="img" aria-label="Your tag"></canvas></div>
             </div>
-            <div class="xt-view" data-mode="loading" hidden>
-              <canvas class="xt-2d" width="10" height="10" aria-hidden="true"></canvas>
-              <span class="xt-badge" data-badge hidden>Preview with sample wishes</span>
-              <div class="wt-zoom" data-zoom hidden>
-                <button type="button" data-z="1" aria-label="Zoom in">+</button>
-                <button type="button" data-z="-1" aria-label="Zoom out">&minus;</button>
-              </div>
-            </div>
-            <p class="stage-hint" aria-live="polite" data-hint></p>
-          </div>
-          <div>
-            <div class="panel" data-panel="loading"><p class="panel-text">Getting the tree ready</p></div>
-            <div class="panel" data-panel="error" hidden>
-              <p class="panel-text" data-errtext></p>
-              <button class="btn btn-primary btn-block" data-act="retry">Try again</button>
-            </div>
-            <div class="panel" data-panel="draw" hidden>
-              <div class="wt-steps" aria-hidden="true"><span data-on></span><span></span><span></span></div>
-              <span class="wt-step-title">Step 1 of 3</span>
-              <h2 class="wt-h">Draw your decoration</h2>
-              <span class="tool-label">Bauble colour</span>
+            <div class="wt-pane" data-step="draw" hidden>
+              <span class="wt-label">Bauble colour</span>
               <div class="wt-swatches" role="group" aria-label="Bauble colour">${BASES.map(([c, l]) => `<button type="button" class="wt-sw" data-base="${c}" style="background:${c}" aria-label="${l} bauble" aria-pressed="false"></button>`).join('')}</div>
-              <span class="tool-label">Pen</span>
+              <span class="wt-label">Pen</span>
               <div class="wt-swatches" role="group" aria-label="Pen colour">${INKS.map(([c, l]) => `<button type="button" class="wt-sw" data-ink="${c}" style="background:${c}" aria-label="${l} pen" aria-pressed="false"></button>`).join('')}</div>
               <div class="wt-sizes" role="group" aria-label="Pen size">${SIZES.map(([l, w], i) => `<button type="button" class="wt-size" data-size="${i}" aria-label="${l} pen" aria-pressed="false"><i style="width:${Math.round(w * 160)}px;height:${Math.round(w * 160)}px"></i></button>`).join('')}</div>
-              <div class="tool-row">
-                <button class="btn btn-secondary btn-sm" data-act="undo">Undo</button>
-                <button class="btn btn-secondary btn-sm" data-act="clear">Start over</button>
+              <div class="wt-row">
+                <button type="button" class="wt-small" data-act="undo">Undo</button>
+                <button type="button" class="wt-small" data-act="clear">Start over</button>
               </div>
               <p class="wt-err" data-err="draw" role="alert" hidden></p>
-              <button class="btn btn-primary btn-block" data-act="to-tag">Next: pick a tag</button>
+              <button type="button" class="wt-cta wt-block" data-act="to-tag">Next: pick a tag</button>
             </div>
-            <div class="panel" data-panel="tag" hidden>
-              <div class="wt-steps" aria-hidden="true"><span data-on></span><span data-on></span><span></span></div>
-              <span class="wt-step-title">Step 2 of 3</span>
-              <h2 class="wt-h">Pick a tag for your wish</h2>
+            <div class="wt-pane" data-step="tag" hidden>
               <div class="wt-tags" role="group" aria-label="Tags">${TAGS.map((t) => `<button type="button" class="wt-tagbtn" data-tag="${t.id}" aria-pressed="false"><canvas width="108" height="144" aria-hidden="true"></canvas>${t.label}</button>`).join('')}</div>
-              <div class="wt-nav">
-                <button class="btn btn-secondary" data-act="to-draw">Back</button>
-                <button class="btn btn-primary" data-act="to-write">Next: write your wish</button>
+              <div class="wt-row">
+                <button type="button" class="wt-quiet" data-act="to-draw">Back</button>
+                <button type="button" class="wt-cta" data-act="to-write">Next: write it</button>
               </div>
             </div>
-            <div class="panel" data-panel="write" hidden>
-              <div class="wt-steps" aria-hidden="true"><span data-on></span><span data-on></span><span data-on></span></div>
-              <span class="wt-step-title">Step 3 of 3</span>
-              <label class="wt-field"><span class="wt-h">Write your wish on the tag</span>
+            <div class="wt-pane" data-step="write" hidden>
+              <label class="wt-field"><span class="wt-label">Your wish</span>
                 <textarea data-in="wish" rows="2" maxlength="${XT.MAX_WISH}" placeholder="What do you wish for next year?"></textarea></label>
-              <label class="wt-field"><span class="tool-label">Sign it (optional)</span>
+              <label class="wt-field"><span class="wt-label">Sign it (optional)</span>
                 <input data-in="name" maxlength="24" placeholder="Leave empty to stay anonymous" autocomplete="nickname" /></label>
-              <p class="wt-status">Everyone can read the wishes on the tree, so leave out anything private.</p>
+              <p class="wt-note">Everyone can read the wishes on the tree, so leave out anything private.</p>
               <p class="wt-err" data-err="write" role="alert" hidden></p>
-              <button class="btn btn-primary btn-block" data-act="hang">Hang it on the tree</button>
-              <button class="btn btn-secondary btn-block" data-act="to-tag2">Back</button>
-            </div>
-            <div class="panel" data-panel="tree" hidden>
-              <span class="tool-label">Your decoration</span>
-              <p class="wt-quote" data-minewish></p>
-              <p class="wt-status" data-minestatus></p>
-              <button class="btn btn-primary btn-block" data-act="invite">Invite friends to hang one</button>
-              <button class="btn btn-secondary btn-block" data-act="find">Find mine on the tree</button>
-              <div class="tool-row">
-                <button class="btn btn-secondary btn-sm" data-act="edit">Change it</button>
-                <button class="btn btn-secondary btn-sm" data-act="remove">Take it down</button>
+              <div class="wt-row">
+                <button type="button" class="wt-quiet" data-act="to-tag2">Back</button>
+                <button type="button" class="wt-cta" data-act="hang">Hang it</button>
               </div>
             </div>
-            <a class="xt-link" href="#/play/xmastree" style="display:block;text-align:center">Decorate your own tree and see your next year</a>
           </div>
-        </div>
+
+          <div class="wt-pane" data-pane="read" hidden>
+            <h2 class="sr-only" data-readh></h2>
+            <canvas class="wt-readball" width="300" height="330" aria-hidden="true" data-readball></canvas>
+            <div class="wt-tagcard">
+              <p class="wt-wish" data-readwish></p>
+              <p class="wt-from" data-readfrom></p>
+            </div>
+            <div class="wt-pager">
+              <button type="button" data-act="prev" aria-label="Previous wish">&lsaquo; Prev</button>
+              <span data-readpos></span>
+              <button type="button" data-act="next">Next wish &rsaquo;</button>
+            </div>
+            <button type="button" class="wt-quiet wt-block" data-act="make2">Hang your own wish</button>
+            <button type="button" class="wt-link" data-act="report" hidden>Report this wish</button>
+          </div>
+
+          <div class="wt-pane" data-pane="mine" hidden>
+            <h2>Your wish</h2>
+            <canvas class="wt-readball" width="300" height="330" aria-hidden="true" data-mineball></canvas>
+            <div class="wt-tagcard">
+              <p class="wt-wish" data-minewish></p>
+              <p class="wt-from" data-minefrom></p>
+            </div>
+            <p class="wt-err" data-minehidden hidden>Hidden for now: people reported it, and it stays hidden until it has been checked. Change the wish to show it again.</p>
+            <button type="button" class="wt-quiet wt-block" data-act="find">Find it on the tree</button>
+            <div class="wt-row">
+              <button type="button" class="wt-small" data-act="edit">Change it</button>
+              <button type="button" class="wt-small" data-act="remove">Take it down</button>
+            </div>
+          </div>
+
+          <div class="wt-pane" data-pane="error" hidden>
+            <h2>The tree didn't load</h2>
+            <p class="wt-note" data-errtext></p>
+            <button type="button" class="wt-cta wt-block" data-act="retry">Try again</button>
+          </div>
+          <span id="wt-sheet-title" class="sr-only" data-sheettitle></span>
+        </aside>
       </section>`;
 
     const $ = (s) => root.querySelector(s);
-    const viewEl = $('.xt-view');
-    const maker = $('[data-maker]');
-    const stage = $('.xt-stage');
+    const app = $('.wt-app');
+    const viewEl = $('.wt-scene');
+    const sheet = $('[data-sheet]');
     const hint = $('[data-hint]');
     const pad = $('[data-pad]');
-    const paper = $('[data-paper]');
-    const making = () => ['draw', 'tag', 'write'].includes(mode);
+    document.body.classList.add('wt-full');
 
-    // ---------- The maker (steps 1 to 3) ----------
+    // ---------- The panel over the tree ----------
+    let opener = null;
+    function openPane(name, title) {
+      if (!sheet.hidden && pane === name) return;
+      if (sheet.hidden) opener = document.activeElement;
+      pane = name;
+      sheet.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== name; });
+      $('[data-sheettitle]').textContent = title;
+      sheet.hidden = false;
+      sheet.scrollTop = 0;
+      app.dataset.sheet = name;
+      sheet.querySelector('[data-act="close"]').focus({ preventScroll: true });
+    }
+    function closePane() {
+      if (sheet.hidden) return;
+      sheet.hidden = true;
+      pane = '';
+      step = '';
+      delete app.dataset.sheet;
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    }
+    $('[data-act="close"]').addEventListener('click', closePane);
+    const onKey = (e) => { if (e.key === 'Escape' && !dialog && root.isConnected) closePane(); };
+    document.addEventListener('keydown', onKey);
+
+    // ---------- Making a decoration (3 steps) ----------
     const press = () => {
       root.querySelectorAll('[data-base]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.base === draft.base)));
       root.querySelectorAll('[data-ink]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ink === draft.ink)));
       root.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.size) === draft.size)));
       root.querySelectorAll('[data-tag]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tag === draft.tag)));
     };
-    function drawPaper() {
-      const [w, h] = sizeCanvas(paper);
-      const c = paper.getContext('2d');
-      c.fillStyle = '#18204a'; c.fillRect(0, 0, w, h);
-      // soft stars, so the maker feels like the same night as the tree
-      let s = 3;
-      const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-      c.fillStyle = 'rgba(255,255,255,0.5)';
-      for (let i = 0; i < 60; i++) { c.beginPath(); c.arc(r() * w, r() * h, (0.4 + r() * 1.1) * (w / 300), 0, Math.PI * 2); c.fill(); }
-    }
     function drawPad() {
+      if (step !== 'draw') return;
       const [w] = sizeCanvas(pad);
       paintBauble(pad.getContext('2d'), w, draft);
     }
     function drawPair() {
-      if (mode !== 'tag' && mode !== 'write') return;
+      if (step !== 'tag' && step !== 'write') return;
       const ball = $('[data-pairball]'), tag = $('[data-pairtag]');
       const [bw, bh] = sizeCanvas(ball);
       drawBaubleScene(ball.getContext('2d'), bw, bh, (c, size) => paintBauble(c, size, draft));
       const [tw, th] = sizeCanvas(tag);
-      drawTag(tag.getContext('2d'), tw, th, draft.tag, draft.wish.trim(), draft.name.trim(), { placeholder: mode === 'write' ? 'Your wish goes here' : '' });
+      drawTag(tag.getContext('2d'), tw, th, draft.tag, draft.wish.trim(), draft.name.trim(), { placeholder: step === 'write' ? 'Your wish goes here' : '' });
     }
-    function drawMaker() {
-      if (!making()) return;
-      pad.hidden = mode !== 'draw';
-      $('[data-pair]').hidden = mode === 'draw';
-      drawPaper();
-      if (mode === 'draw') drawPad(); else drawPair();
+    const drawMaker = () => (step === 'draw' ? drawPad() : drawPair());
+    const STEPS = {
+      draw: ['Step 1 of 3', 'Draw your decoration', 'Draw on the bauble with your finger or mouse.'],
+      tag: ['Step 2 of 3', 'Pick a tag for your wish', 'Your wish goes on the tag. It hangs beside your bauble.'],
+      write: ['Step 3 of 3', 'Write your wish', 'Your tag shows the wish as you type.'],
+    };
+    function setStep(next) {
+      step = next;
+      openPane('make', 'Hang your wish');
+      const n = Object.keys(STEPS).indexOf(next);
+      sheet.querySelectorAll('.wt-steps span').forEach((s, i) => { if (i <= n) s.setAttribute('data-on', ''); else s.removeAttribute('data-on'); });
+      $('[data-steptitle]').textContent = STEPS[next][0];
+      $('[data-steph]').textContent = STEPS[next][1];
+      sheet.querySelectorAll('[data-step]').forEach((p) => { p.hidden = p.dataset.step !== next; });
+      pad.hidden = next !== 'draw';
+      $('[data-pair]').hidden = next === 'draw';
+      press();
+      if (next === 'write') { $('[data-in="wish"]').value = draft.wish; $('[data-in="name"]').value = draft.name; $('[data-err="write"]').hidden = true; }
+      requestAnimationFrame(drawMaker);
+    }
+    function startMaking() {
+      if (data?.mine) { openMine(); return; }
+      editing = false;
+      setStep('draw');
     }
     root.querySelectorAll('[data-tag]').forEach((b) => {
       const cv = b.querySelector('canvas');
@@ -410,6 +570,18 @@
       return url;
     }
 
+    $('[data-act="to-tag"]').addEventListener('click', () => {
+      if (!draft.strokes.length && !draft.underlay) {
+        const e = $('[data-err="draw"]'); e.textContent = 'Draw something on your bauble first: a heart, a star, your initials.'; e.hidden = false; return;
+      }
+      setStep('tag');
+    });
+    $('[data-act="to-draw"]').addEventListener('click', () => setStep('draw'));
+    $('[data-act="to-write"]').addEventListener('click', () => { setStep('write'); $('[data-in="wish"]').focus({ preventScroll: true }); });
+    $('[data-act="to-tag2"]').addEventListener('click', () => setStep('tag'));
+    $('[data-in="wish"]').addEventListener('input', (e) => { draft.wish = e.target.value; $('[data-err="write"]').hidden = true; drawPair(); });
+    $('[data-in="name"]').addEventListener('input', (e) => { draft.name = e.target.value; drawPair(); });
+
     // ---------- The tree ----------
     const others = () => (data?.items || []).filter((it) => !it.mine);
     const keyOf = (it) => `${it.id}:${it.v || 0}`;
@@ -427,24 +599,33 @@
       if (img) { c.save(); c.beginPath(); c.arc(cv.width / 2, cv.height / 2, cv.width / 2, 0, Math.PI * 2); c.clip(); c.drawImage(img, 0, 0, cv.width, cv.height); c.restore(); }
       else load3D().then((m) => m.doodle(c, 0, 0, cv.width, seed)).catch(() => {});
     }
+    // Every wish in reading order: yours first, then everyone else's
+    const allWishes = () => [...(data?.mine ? [{ ...data.mine, id: 'mine', mine: true }] : []), ...others()];
+
+    function drawDock() {
+      if (!data) return;
+      const n = data.count || 0;
+      $('[data-count]').textContent = n ? ` · ${fmt(n)} ${n === 1 ? 'wish' : 'wishes'} hanging${data.preview ? ' (samples for now)' : ''}` : '';
+      $('[data-dock]').hidden = false;
+      $('[data-dock-new]').hidden = !!data.mine;
+      $('[data-dock-mine]').hidden = !data.mine;
+    }
     function drawTree() {
-      if (!data || mode !== 'tree') return;
-      $('[data-sub]').innerHTML = data.count > 1
-        ? `<span class="wt-count">${fmt(data.count)} wishes on the tree.</span> Tap any decoration to read the wish on its tag.`
-        : 'Yours is the first wish on the tree. Invite friends to hang theirs next to it.';
-      $('[data-badge]').hidden = !data.preview;
+      if (!data) return;
+      drawDock();
       if (view) {
         const m = data.mine;
         const mine = m ? { key: `mine:${m.v || 0}`, seed: 7, img: mineImg(), tag: m.tag, a: m.a, h: toLocal(m.h) } : null;
-        view.setShared(others().map(itemFor), { mine, cols: ['#ffd98a', '#f7a8c6', '#9fd3c7', '#a9b4f5'] });
+        view.setShared(others().map(itemFor), { mine, cols: ['#ffd98a', '#f4b7a1', '#f7e3b0', '#e9a36f'] });
       } else if (flat) {
         let list = viewEl.querySelector('.wt-list');
         if (!list) { list = document.createElement('ul'); list.className = 'wt-list'; viewEl.appendChild(list); }
-        const all = [...(data.mine ? [{ ...data.mine, mine: true }] : []), ...others()];
-        list.innerHTML = all.map((it, i) => `<li><canvas width="80" height="80" data-li="${i}" aria-hidden="true"></canvas><span>${esc(it.wish)}<small>${it.mine ? 'Your wish' : it.name ? `from ${esc(it.name)}` : 'from someone'}${it.sample ? ' · sample' : ''}</small></span></li>`).join('');
-        list.querySelectorAll('[data-li]').forEach((cv) => {
-          const it = all[Number(cv.dataset.li)];
-          paintThumb(cv, it.mine ? mineImg() : imgs.get(keyOf(it)), it.mine ? 7 : it.id);
+        const all = allWishes();
+        list.innerHTML = all.map((it, i) => `<li><button type="button" data-li="${i}"><canvas width="80" height="80" aria-hidden="true"></canvas><span>${esc(it.wish)}<small>${it.mine ? 'Your wish' : it.name ? `from ${esc(it.name)}` : 'from someone'}${it.sample ? ' · sample' : ''}</small></span></button></li>`).join('');
+        list.querySelectorAll('[data-li]').forEach((b) => {
+          const it = all[Number(b.dataset.li)];
+          paintThumb(b.querySelector('canvas'), it.mine ? mineImg() : imgs.get(keyOf(it)), it.mine ? 7 : it.id);
+          b.addEventListener('click', () => read(it.id));
         });
       }
     }
@@ -465,71 +646,36 @@
     }
 
     function show3D() {
-      maker.hidden = true;
-      viewEl.hidden = false;
       if (view || flat) { drawTree(); return Promise.resolve(); }
       const weak = navigator.deviceMemory < 2 || navigator.hardwareConcurrency < 4 || navigator.connection?.saveData;
       const test = document.createElement('canvas');
       const webgl = !!(window.WebGLRenderingContext && (test.getContext('webgl2') || test.getContext('webgl')));
-      const useList = () => { flat = true; viewEl.dataset.mode = 'list'; drawTree(); };
+      const done = () => { $('[data-loading]').hidden = true; };
+      const useList = () => { flat = true; viewEl.dataset.mode = 'list'; done(); drawTree(); hint.textContent = 'Tap a wish to read it.'; };
       if (weak || !webgl || /[?&]flat\b/.test(location.search)) { useList(); return Promise.resolve(); }
       return load3D()
         .then((m) => {
           if (!viewEl.isConnected) return;
-          view = m.mount(viewEl, { kinds: XT.ORNS.map((o) => o.id), shared: true, reduce, onTapTree: () => {}, onTapOrn: read });
+          view = m.mount(viewEl, { kinds: XT.ORNS.map((o) => o.id), shared: true, cozy: true, fill: true, reduce, onTapTree: () => {}, onTapOrn: read });
           viewEl.dataset.mode = '3d';
           $('[data-zoom]').hidden = false;
+          done();
+          hint.textContent = 'Drag to turn the tree. Tap a decoration to read its wish.';
           drawTree();
         })
         .catch((e) => { console.warn('wish tree 3D failed', e); useList(); });
     }
 
-    function setMode(next) {
-      mode = next;
-      stage.dataset.phase = next;
-      root.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== next; });
-      if (making()) {
-        maker.hidden = false;
-        viewEl.hidden = true;
-        $('[data-sub]').textContent = INTRO;
-        press();
-        hint.textContent = { draw: 'Draw on the bauble with your finger or mouse.', tag: 'Your wish goes on the tag. It hangs beside your bauble.', write: 'Your tag shows the wish as you type.' }[next];
-        if (next === 'write') { $('[data-in="wish"]').value = draft.wish; $('[data-in="name"]').value = draft.name; $('[data-err="write"]').hidden = true; }
-        requestAnimationFrame(drawMaker);
-      } else if (next === 'tree') {
-        const m = data.mine;
-        $('[data-minewish]').textContent = m?.wish || '';
-        $('[data-minestatus]').textContent = m?.hidden
-          ? 'Hidden for now: people reported it, and it stays hidden until it has been checked. Change the wish to show it again.'
-          : `${m?.name ? `Signed ${m.name}` : 'Anonymous'}${data.preview ? ' · saved on this device until the shared tree goes live' : ''}`;
-        hint.textContent = 'Drag to turn the tree. Pinch or use + to look closer. Tap a decoration to read its wish.';
-      } else hint.textContent = '';
-    }
-
     async function refresh(first = false) {
       try {
         data = await API.get();
-        if (first || mode === 'loading' || mode === 'error') {
-          if (data.mine) { setMode('tree'); await show3D(); } else setMode('draw');
-        } else drawTree();
+        if (first) await show3D(); else drawTree();
+        if (pane === 'mine' && data.mine) fillMine();
         fetchArt();
       } catch (e) {
-        if (first || !data) { $('[data-errtext]').textContent = e.message; setMode('error'); }
+        if (first || !data) { $('[data-loading]').hidden = true; $('[data-errtext]').textContent = e.message; openPane('error', 'The tree didn\'t load'); }
       }
     }
-
-    // ---------- Steps ----------
-    $('[data-act="to-tag"]').addEventListener('click', () => {
-      if (!draft.strokes.length && !draft.underlay) {
-        const e = $('[data-err="draw"]'); e.textContent = 'Draw something on your bauble first: a heart, a star, your initials.'; e.hidden = false; return;
-      }
-      setMode('tag');
-    });
-    $('[data-act="to-draw"]').addEventListener('click', () => setMode('draw'));
-    $('[data-act="to-write"]').addEventListener('click', () => { setMode('write'); $('[data-in="wish"]').focus({ preventScroll: true }); });
-    $('[data-act="to-tag2"]').addEventListener('click', () => setMode('tag'));
-    $('[data-in="wish"]').addEventListener('input', (e) => { draft.wish = e.target.value; $('[data-err="write"]').hidden = true; drawPair(); });
-    $('[data-in="name"]').addEventListener('input', (e) => { draft.name = e.target.value; drawPair(); });
 
     function spotForMe() {
       // A spot on the side the camera starts on, away from the others
@@ -543,6 +689,9 @@
       }
       return best;
     }
+    const showMine = () => {
+      if (view && data?.mine) { view.focus(data.mine.a, toLocal(data.mine.h)); hint.textContent = 'Yours is the one with the gold glow.'; }
+    };
 
     $('[data-act="hang"]').addEventListener('click', async (e) => {
       if (busy) return;
@@ -557,23 +706,44 @@
       try {
         data = await API.hang({ kind: 'drawn', art: exportArt(), tag: draft.tag, a: Math.round(spot.a * 1000) / 1000, h: Math.round(spot.h * 1000) / 1000, wish, name: draft.name.trim() });
         editing = false;
-        setMode('tree');
-        await show3D();
+        closePane();
+        drawTree();
         fetchArt();
-        if (view && data.mine) {
-          // a beat on the whole tree, then in to yours
-          setTimeout(() => view?.focus(data.mine.a, toLocal(data.mine.h)), reduce ? 0 : 900);
-          hint.textContent = 'Yours is the one with the pink glow. Drag to turn the tree and tap others to read their wishes.';
-        }
-        stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        // a beat on the whole tree, then in to yours
+        setTimeout(showMine, reduce ? 0 : 700);
         if (first) F?.offer(FESTIVAL, { game: 'wishtree', body: 'A Christmas gift for hanging a wish.', share: inviteInfo(), delay: 4500 });
       } catch (ex) {
         err.textContent = ex.message; err.hidden = false;
       } finally {
-        busy = false; btn.disabled = false; btn.textContent = 'Hang it on the tree';
+        busy = false; btn.disabled = false; btn.textContent = 'Hang it';
       }
     });
 
+    // ---------- Your own decoration ----------
+    function paintBall(cv, it) {
+      const c = cv.getContext('2d');
+      const img = it.mine ? mineImg() : imgs.get(keyOf(it));
+      if (img) drawBaubleScene(c, cv.width, cv.height, img);
+      else {
+        c.clearRect(0, 0, cv.width, cv.height);
+        const seed = it.mine ? 7 : it.id;
+        load3D().then((m) => drawBaubleScene(c, cv.width, cv.height, (cc, size) => m.doodle(cc, 0, 0, size, seed))).catch(() => {});
+      }
+    }
+    function fillMine() {
+      const m = data.mine;
+      $('[data-minewish]').textContent = `“${m.wish}”`;
+      $('[data-minefrom]').textContent = m.name ? `from ${m.name}` : 'Not signed';
+      $('[data-minehidden]').hidden = !m.hidden;
+      paintBall($('[data-mineball]'), { ...m, mine: true });
+    }
+    function openMine() {
+      if (!data?.mine) { startMaking(); return; }
+      openPane('mine', 'Your wish');
+      fillMine();
+    }
+    $('[data-act="mine"]').addEventListener('click', openMine);
+    $('[data-act="find"]').addEventListener('click', () => { if (matchMedia('(max-width: 899px)').matches) closePane(); showMine(); });
     $('[data-act="edit"]').addEventListener('click', () => {
       const m = data.mine;
       editing = true;
@@ -584,7 +754,7 @@
         img.onload = () => { draft.underlay = img; drawMaker(); };
         img.src = m.art;
       }
-      setMode('draw');
+      setStep('draw');
     });
     $('[data-act="remove"]').addEventListener('click', () => {
       openDialog(`
@@ -598,50 +768,59 @@
             data = await API.remove();
             Object.assign(draft, { strokes: [], underlay: null, wish: '' });
             editing = false;
-            setMode('draw');
+            closePane();
+            drawTree();
+            hint.textContent = 'Your decoration is down. Hang a new one any time.';
           } catch (ex) { hint.textContent = ex.message; }
         });
       });
     });
-    $('[data-act="find"]').addEventListener('click', () => {
-      if (view && data.mine) { view.focus(data.mine.a, toLocal(data.mine.h)); hint.textContent = 'Yours is the one with the pink glow.'; }
-    });
     const inviteInfo = () => ({
-      url: F ? F.shareUrl('#/play/wishtree', FESTIVAL) : `${location.href.split('#')[0]}#/play/wishtree`,
+      url: F ? F.shareUrl('#/tree', FESTIVAL) : `${location.href.split('#')[0]}#/tree`,
       title: 'The big wish tree',
-      text: 'I drew a decoration and hung my wish on the big Christmas tree. Make yours and hang it next to mine.',
+      text: data?.mine
+        ? 'I drew a decoration and hung my wish on the big Christmas tree. Make yours and hang it next to mine.'
+        : 'One big Christmas tree for everyone. Draw a decoration, write a wish and hang it.',
     });
     $('[data-act="invite"]').addEventListener('click', (e) => F?.share(FESTIVAL, inviteInfo(), e.currentTarget, 'wishtree'));
-    $('[data-act="retry"]').addEventListener('click', () => { setMode('loading'); refresh(true); });
+    $('[data-act="share"]').addEventListener('click', (e) => F?.share(FESTIVAL, inviteInfo(), e.currentTarget, 'wishtree'));
+    $('[data-act="make"]').addEventListener('click', startMaking);
+    $('[data-act="make2"]').addEventListener('click', startMaking);
+    $('[data-act="retry"]').addEventListener('click', () => { closePane(); $('[data-loading]').hidden = false; refresh(true); });
     root.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => view?.zoom(Number(b.dataset.z))));
 
     // ---------- Reading and reporting ----------
     function read(id) {
-      if (id === 'pending') return;
-      const it = id === 'mine' ? data.mine && { ...data.mine, mine: true } : (data.items || []).find((x) => x.id === id);
-      if (!it) return;
-      openDialog(`
-        <h3>${it.mine ? 'Your wish' : it.name ? `A wish from ${esc(it.name)}` : 'A wish'}</h3>
-        <div class="wt-read">
-          <canvas class="wt-readball" width="220" height="242" aria-hidden="true"></canvas>
-          <canvas class="wt-readtag" width="300" height="400" role="img" aria-label="${esc(it.wish)}"></canvas>
-        </div>
-        ${it.sample ? '<p>Sample wish, until the shared tree goes live.</p>' : ''}
-        ${!it.mine && !it.sample ? '<button type="button" class="xt-link" data-report>Report this wish</button>' : ''}
-        <button type="button" class="funnel-later" data-close>Close</button>`, 'A wish', (box) => {
-        const ball = box.querySelector('.wt-readball');
-        const img = it.mine ? mineImg() : imgs.get(keyOf(it));
-        const bc = ball.getContext('2d');
-        if (img) drawBaubleScene(bc, ball.width, ball.height, img);
-        else {
-          const seed = it.mine ? 7 : it.id;
-          load3D().then((m) => drawBaubleScene(bc, ball.width, ball.height, (c, size) => m.doodle(c, 0, 0, size, seed))).catch(() => {});
-        }
-        const tg = box.querySelector('.wt-readtag');
-        drawTag(tg.getContext('2d'), tg.width, tg.height, it.tag, it.wish, it.name);
-        box.querySelector('[data-report]')?.addEventListener('click', () => confirmReport(it));
-      });
+      if (id === 'pending' || !data) return;
+      const all = allWishes();
+      const i = all.findIndex((x) => x.id === id);
+      if (i < 0) return;
+      const it = all[i];
+      reading = it;
+      const title = it.mine ? 'Your wish' : it.name ? `A wish from ${it.name}` : 'A wish';
+      openPane('read', title);
+      $('[data-readh]').textContent = title;
+      $('[data-readwish]').textContent = `“${it.wish}”`;
+      $('[data-readfrom]').innerHTML = `${it.mine ? 'Your wish' : it.name ? `from <b>${esc(it.name)}</b>` : 'from someone'}${it.sample ? '<span class="wt-chip">Sample</span>' : ''}`;
+      $('[data-readpos]').textContent = `${i + 1} of ${fmt(all.length)}`;
+      $('[data-act="prev"]').disabled = i === 0;
+      $('[data-act="next"]').disabled = i === all.length - 1;
+      $('[data-act="make2"]').hidden = !!data.mine;
+      $('[data-act="report"]').hidden = it.mine || it.sample;
+      paintBall($('[data-readball]'), it);
     }
+    const step1 = (d) => {
+      const all = allWishes();
+      const i = all.findIndex((x) => x.id === reading?.id);
+      const it = all[i + d];
+      if (!it) return;
+      read(it.id);
+      // turn the tree to it, on wide screens where the panel leaves the tree in view
+      if (view && matchMedia('(min-width: 900px)').matches) view.focus(it.a, toLocal(it.h));
+    };
+    $('[data-act="prev"]').addEventListener('click', () => step1(-1));
+    $('[data-act="next"]').addEventListener('click', () => step1(1));
+    $('[data-act="report"]').addEventListener('click', () => reading && confirmReport(reading));
     function confirmReport(it) {
       openDialog(`
         <h3>Report this wish?</h3>
@@ -662,15 +841,24 @@
       });
     }
 
-    const onResize = () => { if (!root.isConnected) { window.removeEventListener('resize', onResize); return; } drawMaker(); };
+    const onResize = () => { if (!root.isConnected) return; drawMaker(); };
     window.addEventListener('resize', onResize);
+    // Leaving the tree: put Berry Burrow's header and footer back
+    const onLeave = () => {
+      if (location.hash.startsWith('#/tree')) return;
+      document.body.classList.remove('wt-full');
+      window.removeEventListener('hashchange', onLeave);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('keydown', onKey);
+      clearInterval(timer);
+    };
+    window.addEventListener('hashchange', onLeave);
 
     F?.track('start', FESTIVAL, { game: 'wishtree' });
-    load3D().catch(() => {}); // fetch the tree's code while they draw
     refresh(true);
     timer = setInterval(() => {
-      if (!root.isConnected || !$('.wt-game')) { clearInterval(timer); return; }
-      if (!document.hidden && mode === 'tree' && !busy) refresh();
+      if (!root.isConnected || !$('.wt-app')) { clearInterval(timer); return; }
+      if (!document.hidden && !busy && pane !== 'make') refresh();
     }, REFRESH);
   }
 
@@ -721,10 +909,13 @@
     if (key) load();
   }
 
+
   window.GAMES = Object.assign(window.GAMES || {}, {
-    wishtree: { title: 'The big wish tree', back: { href: '#/festive/christmas', label: 'Festive activities' }, mount },
+    // old links; app.js sends #/play/wishtree to #/tree before it gets here
+    wishtree: { title: 'The big wish tree', back: { href: '#/festive/christmas', label: 'Festive activities' }, mount: () => location.replace('#/tree') },
   });
   window.VIEWS = Object.assign(window.VIEWS || {}, {
+    tree: { title: 'The big wish tree', mount: (root) => mount(root) },
     wishreview: { title: 'Wish review', mount: review },
   });
 })();

@@ -1102,3 +1102,12 @@ body.room-mode #sub-view { max-width: none; padding: 0; margin: 0; }
 .xq-match canvas { width: 64px; height: 64px; flex: none; }
 .xq-match .panel-text { margin: 0; }
 .xq-compare { padding: 10px 12px; border-radius: 12px; background: var(--raised); color: var(--text); }
+
+/* Christmas: a banner on home for the big wish tree (#/tree), in the tree's own colours */
+.xmas-banner { display: grid; gap: 4px; margin: 8px 0 32px; padding: 20px 22px; border: 1.5px solid #c9a24a; border-radius: 20px; background: #f3e7d7; color: #3b2f2a; text-decoration: none; }
+.xmas-banner-meta { font-size: 13px; line-height: 18px; font-weight: 600; color: #85661c; }
+.xmas-banner-title { font-family: var(--serif); font-size: 28px; line-height: 1.2; color: #24463a; }
+.xmas-banner-text { font-size: 15px; line-height: 22px; }
+.xmas-banner-cta { justify-self: start; margin-top: 10px; padding: 12px 20px; border: 1.5px solid #c9a24a; border-radius: 14px; background: #8e1f2b; color: #fffaf0; font-weight: 600; }
+.xmas-banner:hover .xmas-banner-cta { background: #771a24; }
+.xmas-banner:focus-visible { outline: 2px solid #c9a24a; outline-offset: 3px; }
