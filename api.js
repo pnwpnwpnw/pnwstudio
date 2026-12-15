@@ -93,9 +93,10 @@
   function previewTree() {
     samples = samples || sampleItems();
     const p = loadPreview();
-    const mine = p.mine ? { ...p.mine, id: 1, mine: true } : null;
+    // Hopes on your own wish are samples too: one more every few minutes after hanging it, up to 9
+    const mine = p.mine ? { ...p.mine, id: 1, mine: true, hopes: Math.max(0, Math.min(9, Math.floor((Date.now() - (p.mine.v || Date.now())) / 180000))) } : null;
     const items = samples.filter((it) => !(p.reported || []).includes(it.id));
-    return { tree: 'christmas-2026', count: items.length + (mine ? 1 : 0), items: mine ? [mine, ...items] : items, mine, preview: true };
+    return { tree: 'christmas-2026', count: items.length + (mine ? 1 : 0), items: mine ? [mine, ...items] : items, mine, hoped: p.hoped || [], preview: true };
   }
 
   const TREE = 'christmas-2026';
@@ -131,6 +132,12 @@
     async report(id) {
       if (live()) return request('POST', `/api/tree/${TREE}/report/${id}`, null, { auth: true });
       const p = loadPreview(); p.reported = [...(p.reported || []), id]; savePreview(p);
+      return { ok: true };
+    },
+    // "I hope it comes true": one per wish per account, never on your own
+    async hope(id) {
+      if (live()) return request('POST', `/api/tree/${TREE}/hope/${id}`, null, { auth: true });
+      const p = loadPreview(); p.hoped = [...new Set([...(p.hoped || []), id])]; savePreview(p);
       return { ok: true };
     },
     admin: {

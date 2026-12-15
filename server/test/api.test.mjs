@@ -51,6 +51,14 @@ for (const bad of [{ kind: 'rocket', a: 0, h: 0.5, wish: 'x' }, { kind: 'red', a
 ok('checks kind, position and empty wish');
 
 const target = (await call('GET', `/api/tree/${T}`, { token: a })).data.mine.id;
+r = await call('POST', `/api/tree/${T}/hope/${target}`, { token: a });
+assert.equal(r.status, 400); ok('cannot hope on your own');
+for (const t of [b, b, c]) assert.equal((await call('POST', `/api/tree/${T}/hope/${target}`, { token: t })).status, 200);
+r = await call('GET', `/api/tree/${T}`, { token: a });
+assert.equal(r.data.mine.hopes, 2); ok('hopes count once per person');
+r = await call('GET', `/api/tree/${T}`, { token: b });
+assert.ok(r.data.hoped.includes(target)); ok('you can see which wishes you hoped for');
+assert.equal((await call('POST', `/api/tree/${T}/hope/999999`, { token: b })).status, 404); ok('hope on a missing wish');
 r = await call('POST', `/api/tree/${T}/report/${target}`, { token: a });
 assert.equal(r.status, 400); ok('cannot report your own');
 for (const t of [b, b, c, d]) assert.equal((await call('POST', `/api/tree/${T}/report/${target}`, { token: t })).status, 200);

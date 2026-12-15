@@ -583,6 +583,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
   function placeHoppers(now) {
     const t = now / 1000;
     hoppers.forEach((h) => {
+      if (h.busy) return;
       const k = t * h.sw + h.ph;
       const a = h.a0 + Math.sin(k) * 0.16;
       const hop = reduce ? 0 : Math.abs(Math.sin(t * h.sp + h.ph));
@@ -592,6 +593,71 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
     });
   }
   placeHoppers(0);
+
+  // Bunny delivery (pnw, Dec 15): one of the bunnies carries your bauble up the tree in a few hops and
+  // hangs it, then hops back down. The bauble rides on its back. art is a canvas with the drawing; done() runs as the bauble goes on.
+  let delivery = null;
+  function deliver(a, h, art, done) {
+    const b = hoppers[2] || hoppers[0];
+    if (reduce || !b || delivery) { done?.(); return; }
+    const tex = art ? new CanvasTexture(art) : null;
+    if (tex) tex.colorSpace = SRGBColorSpace;
+    const sc = b.g.scale.x;
+    const ball = new Mesh(new SphereGeometry(0.11 / sc, 24, 16), new MeshStandardMaterial({ map: tex, color: tex ? 0xffffff : 0xc8323f, roughness: 0.32, metalness: 0.08 }));
+    ball.position.set(0, 0.9, -0.7); // on its back, so you can see it from behind as it climbs
+    b.g.add(ball);
+    b.busy = true;
+    let to = -a;
+    while (to - tree.rotation.y > Math.PI) to -= Math.PI * 2;
+    while (to - tree.rotation.y < -Math.PI) to += Math.PI * 2;
+    focusAnim = null;
+    spinVel = 0;
+    delivery = { b, ball, a, h, done, start: 0, from: { r: tree.rotation.y, d: cam.d, y: cam.y }, to: { r: to, d: FAR, y: 2.55 }, ground: b.g.position.clone() };
+    dirty = true;
+  }
+  const hopTo = (g, from, to, t, hops, lift) => {
+    const k = Math.min(1, t);
+    const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    g.position.lerpVectors(from, to, e);
+    g.position.y += Math.abs(Math.sin(k * Math.PI * hops)) * lift;
+    const dx = to.x - from.x, dz = to.z - from.z;
+    if (Math.hypot(dx, dz) > 0.01) g.rotation.y = Math.atan2(dx, dz);
+    g.rotation.x = 0;
+  };
+  function stepDelivery(now) {
+    const d = delivery;
+    if (!d.start) d.start = now; // the first frame starts the clock, so it matches the frame times
+    const t = now - d.start;
+    // 1. turn the tree so the spot faces you, and step back to see the whole tree
+    if (t < 700) {
+      const e = 1 - (1 - t / 700) ** 3;
+      tree.rotation.y = d.from.r + (d.to.r - d.from.r) * e;
+      cam.d = d.from.d + (d.to.d - d.from.d) * e;
+      cam.y = d.from.y + (d.to.y - d.from.y) * e;
+      applyCam();
+      return;
+    }
+    if (!d.spot) {
+      tree.rotation.y = d.to.r;
+      tree.updateMatrixWorld(true);
+      const rr = surface(d.a, d.h) * 0.9 + 0.05;
+      const spot = tree.localToWorld(new Vector3(Math.sin(d.a) * rr, d.h, Math.cos(d.a) * rr));
+      const sc = d.b.g.scale.x;
+      // the bunny stands just in front of the spot, holding the bauble at its height
+      d.spot = new Vector3(spot.x, Math.max(0, spot.y - 1.05 * sc), spot.z + 0.95 * sc + 0.08);
+      d.ground = d.b.g.position.clone();
+      d.ground.y = 0;
+    }
+    // 2. hop up to it
+    if (t < 2700) { hopTo(d.b.g, d.ground, d.spot, (t - 700) / 2000, 4, 0.3); d.b.g.rotation.y = t > 2500 ? Math.PI : d.b.g.rotation.y; return; }
+    // 3. hang it
+    if (!d.hung) { d.hung = true; d.b.g.remove(d.ball); d.ball.geometry.dispose(); d.ball.material.map?.dispose(); d.ball.material.dispose(); d.done?.(); }
+    if (t < 3200) { d.b.g.rotation.y = Math.PI; return; }
+    // 4. hop back down
+    if (t < 4600) { hopTo(d.b.g, d.spot, d.ground, (t - 3200) / 1400, 3, 0.25); return; }
+    d.b.busy = false;
+    delivery = null;
+  }
 
   // Gifts under the tree, shown when it is finished
   [[0.55, 0.45, 0.26, 0xf2a3bd, 0xffffff], [-0.6, 0.38, 0.2, 0xe8b94a, 0xc74a5a], [0.25, 0.78, 0.18, 0x36457a, 0xf3d98b], [0.95, -0.1, 0.2, 0xc74a5a, 0xffffff]].forEach(([x, z, s, c, rib]) => {
@@ -994,6 +1060,7 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
       p.needsUpdate = true;
       if (topper?.userData.spin) topper.rotation.y = Math.sin(now / 1400) * 0.35;
       if (hoppers.length) placeHoppers(now);
+      if (delivery) stepDelivery(now);
       moving = true;
     }
     if (!down && Math.abs(spinVel) > 0.0004) { tree.rotation.y += spinVel; spinVel *= 0.92; moving = true; }
@@ -1062,5 +1129,5 @@ export function mount(host, { kinds, onTapTree, onTapOrn, reduce = false, shared
     renderer.dispose();
   }
 
-  return { update, setShared, zoom, focus, reveal, snapshot, dispose, canvas, scale: S, front: () => -tree.rotation.y };
+  return { update, setShared, zoom, focus, reveal, deliver, snapshot, dispose, canvas, scale: S, front: () => -tree.rotation.y };
 }

@@ -7,6 +7,7 @@
 //   PUT    /api/tree/:tree/mine            hang or change your one decoration + wish
 //   DELETE /api/tree/:tree/mine            take yours down
 //   POST   /api/tree/:tree/report/:id      report a wish (3 reports hide it)
+//   POST   /api/tree/:tree/hope/:id        "I hope it comes true" on someone's wish (once each)
 //   GET    /api/admin/reported             review list (X-Admin-Key header)
 //   POST   /api/admin/decorations/:id      { blocked: true|false } hide or show a wish
 //
@@ -101,17 +102,19 @@ const publicRow = (r, me) => ({
 
 async function getTree(env, tree, me) {
   const visible = 'tree = ? AND blocked = 0 AND reports < ?';
-  const [count, rows, mine] = await env.DB.batch([
+  const [count, rows, mine, hoped] = await env.DB.batch([
     env.DB.prepare(`SELECT COUNT(*) AS n FROM tree_decorations WHERE ${visible}`).bind(tree, HIDE_AT),
     env.DB.prepare(`SELECT id, account_id, kind, a, h, wish, name, tag, updated, art IS NOT NULL AS drawn FROM tree_decorations WHERE ${visible} ORDER BY id DESC LIMIT ?`).bind(tree, HIDE_AT, SHOW),
-    env.DB.prepare('SELECT id, account_id, kind, a, h, wish, name, tag, updated, art, art IS NOT NULL AS drawn, reports, blocked FROM tree_decorations WHERE tree = ? AND account_id = ?').bind(tree, me || ''),
+    env.DB.prepare('SELECT id, account_id, kind, a, h, wish, name, tag, updated, art, art IS NOT NULL AS drawn, reports, blocked, hopes FROM tree_decorations WHERE tree = ? AND account_id = ?').bind(tree, me || ''),
+    env.DB.prepare('SELECT decoration_id AS id FROM tree_hopes WHERE account_id = ? ORDER BY created DESC LIMIT 500').bind(me || ''),
   ]);
   const m = mine.results[0];
   return json({
     tree,
     count: count.results[0].n,
     items: rows.results.map((r) => publicRow(r, me)),
-    mine: m ? { ...publicRow(m, me), art: m.art, hidden: m.blocked === 1 || m.reports >= HIDE_AT } : null,
+    mine: m ? { ...publicRow(m, me), art: m.art, hidden: m.blocked === 1 || m.reports >= HIDE_AT, hopes: m.hopes } : null,
+    hoped: hoped.results.map((r) => r.id),
   }, 200, { 'cache-control': me ? 'private, no-store' : 'public, max-age=15' });
 }
 
@@ -162,6 +165,7 @@ async function deleteMine(env, tree, me) {
   if (old) {
     await env.DB.batch([
       env.DB.prepare('DELETE FROM tree_reports WHERE decoration_id = ?').bind(old.id),
+      env.DB.prepare('DELETE FROM tree_hopes WHERE decoration_id = ?').bind(old.id),
       env.DB.prepare('DELETE FROM tree_decorations WHERE id = ?').bind(old.id),
     ]);
   }
@@ -174,6 +178,16 @@ async function report(env, tree, id, me) {
   if (row.account_id === me) return fail(400, 'That one is yours.');
   const ins = await env.DB.prepare('INSERT OR IGNORE INTO tree_reports (decoration_id, account_id, created) VALUES (?, ?, ?)').bind(id, me, Date.now()).run();
   if (ins.meta.changes) await env.DB.prepare('UPDATE tree_decorations SET reports = reports + 1 WHERE id = ?').bind(id).run();
+  return json({ ok: true });
+}
+
+// A tiny sticker on someone else's wish. Hopes stay when the owner changes the wish (it is still their wish).
+async function hope(env, tree, id, me) {
+  const row = await env.DB.prepare('SELECT id, account_id FROM tree_decorations WHERE id = ? AND tree = ? AND blocked = 0 AND reports < ?').bind(id, tree, HIDE_AT).first();
+  if (!row) return fail(404, 'That wish is gone.');
+  if (row.account_id === me) return fail(400, 'That one is yours.');
+  const ins = await env.DB.prepare('INSERT OR IGNORE INTO tree_hopes (decoration_id, account_id, created) VALUES (?, ?, ?)').bind(id, me, Date.now()).run();
+  if (ins.meta.changes) await env.DB.prepare('UPDATE tree_decorations SET hopes = hopes + 1 WHERE id = ?').bind(id).run();
   return json({ ok: true });
 }
 
@@ -202,7 +216,7 @@ async function route(req, env) {
   const path = url.pathname.replace(/\/+$/, '');
   if (path === '/api/session' && req.method === 'POST') return newSession(req, env);
   if (path.startsWith('/api/admin/')) return admin(req, env, path);
-  const t = path.match(/^\/api\/tree\/([\w-]+)(\/mine|\/art|\/report\/(\d+))?$/);
+  const t = path.match(/^\/api\/tree\/([\w-]+)(\/mine|\/art|\/report\/(\d+)|\/hope\/(\d+))?$/);
   if (t) {
     const tree = t[1];
     if (!TREES.includes(tree)) return fail(404, 'No such tree.');
@@ -213,6 +227,7 @@ async function route(req, env) {
     if (t[2] === '/mine' && req.method === 'PUT') return putMine(req, env, tree, me);
     if (t[2] === '/mine' && req.method === 'DELETE') return deleteMine(env, tree, me);
     if (t[3] && req.method === 'POST') return report(env, tree, Number(t[3]), me);
+    if (t[4] && req.method === 'POST') return hope(env, tree, Number(t[4]), me);
   }
   if (path === '' || path === '/api') return json({ ok: true, service: 'cute-studio-api' });
   return fail(404, 'Not found.');

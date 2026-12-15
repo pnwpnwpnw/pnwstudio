@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS tree_decorations (
   updated INTEGER NOT NULL,
   reports INTEGER NOT NULL DEFAULT 0,
   blocked INTEGER NOT NULL DEFAULT 0, -- hidden by pnw on the review page; stays hidden after edits
+  hopes INTEGER NOT NULL DEFAULT 0,  -- "I hope it comes true" stickers from other people
   UNIQUE (tree, account_id)
 );
 CREATE INDEX IF NOT EXISTS tree_visible ON tree_decorations (tree, blocked, reports, id);
@@ -35,3 +36,12 @@ CREATE TABLE IF NOT EXISTS tree_reports (
   created INTEGER NOT NULL,
   PRIMARY KEY (decoration_id, account_id)
 );
+
+-- "I hope it comes true": one per person per wish.
+CREATE TABLE IF NOT EXISTS tree_hopes (
+  decoration_id INTEGER NOT NULL,
+  account_id TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  PRIMARY KEY (decoration_id, account_id)
+);
+CREATE INDEX IF NOT EXISTS tree_hopes_by ON tree_hopes (account_id, created);
