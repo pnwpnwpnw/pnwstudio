@@ -47,4 +47,4 @@ Not now. Once people come back on their own, options to consider are a support/t
 
 ## Not the goal (for now)
 
-Accounts, a backend, ads, or real-money purchases.
+Ads. Accounts, a backend and berry packs are now planned for after the games, in [docs/SYSTEM_PLAN.md](docs/SYSTEM_PLAN.md); they still never block playing.

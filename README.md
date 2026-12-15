@@ -32,6 +32,10 @@ Berries are play-only: earned in games and with a daily bonus, spent in the gift
 
 Berries are play-only: earned in games and with a daily bonus, spent in the gift shop. There is no real money and no server; the wallet lives in the browser's localStorage (`economy.js`). Gift prices and drawings are in `GIFTS` in `economy.js`. A sent gift is just a link that holds the gift, names and note, so copying it gives no berries away.
 
+## Plans
+
+[GOAL.md](GOAL.md) is what the site is for. [docs/SYSTEM_PLAN.md](docs/SYSTEM_PLAN.md) is the backend plan (one Cloudflare Worker, D1, R2, Stripe later), with the details in [docs/TECH_STACK.md](docs/TECH_STACK.md) and [docs/DATABASE_PLAN.md](docs/DATABASE_PLAN.md). [docs/MARKETING_PLAN.md](docs/MARKETING_PLAN.md) is the festival funnel.
+
 ## Run locally
 
 Open `index.html` in a browser. To make a single shareable file, run `python3 build-preview.py`. When `styles.css` or a script changes, bump the `?v=` tag on its link in `index.html`.
