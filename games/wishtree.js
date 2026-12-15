@@ -248,6 +248,25 @@
     .wt-pager button[disabled] { opacity: 0.4; cursor: default; }
     .wt-link { align-self: center; min-height: 44px; border: 0; background: none; font: inherit; font-size: 14px; color: #6f6458; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
+    /* A wish a bunny brought you, and hope stickers */
+    .wt-gift { margin: 0; padding-right: 52px; font-family: var(--serif); font-size: 22px; line-height: 1.3; color: var(--wt-green-ink); }
+    .wt-hope { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 18px; border: 1.5px solid var(--wt-gold); border-radius: 16px;
+      background: var(--wt-cream); color: var(--wt-red); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .wt-hope:hover { background: #fbf4e4; }
+    .wt-hope svg, .wt-hoped svg, .wt-hopes svg { flex: none; width: 20px; height: 20px; fill: var(--wt-gold); stroke: var(--wt-gold-ink); stroke-width: 1.2; stroke-linejoin: round; }
+    .wt-sheet [hidden] { display: none !important; }
+    .wt-gift-on .wt-hope { background: var(--wt-red); color: #fffaf0; }
+    .wt-gift-on .wt-hope:hover { background: var(--wt-red-hover); }
+    .wt-hoped, .wt-hopes { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin: 0; font-size: 15px; line-height: 20px; color: var(--wt-gold-ink); font-weight: 600; text-align: center; }
+    .wt-hopes { min-height: 0; font-weight: 400; color: #6f6458; }
+    .wt-hopes b { color: var(--wt-ink); font-weight: 600; }
+    .wt-sticker { position: absolute; top: -14px; right: -10px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--wt-red);
+      border: 2px solid var(--wt-gold); transform: rotate(12deg); box-shadow: 0 2px 6px rgba(80, 50, 30, 0.2); }
+    .wt-sticker svg { width: 24px; height: 24px; fill: #f3d98b; stroke: none; }
+    .wt-sticker.wt-pop { animation: wt-pop 420ms cubic-bezier(.2, 1.6, .4, 1); }
+    @keyframes wt-pop { from { transform: rotate(-20deg) scale(0.2); opacity: 0; } to { transform: rotate(12deg) scale(1); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .wt-sticker.wt-pop { animation: none; } }
+
     /* No 3D: the wishes as a list */
     .wt-list { position: absolute; inset: 0; overflow-y: auto; margin: 0; display: grid; gap: 8px; align-content: start; background: var(--wt-night);
       padding: calc(130px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom)); }
@@ -317,11 +336,12 @@
   }
 
   let module3d = null;
-  const load3D = () => (module3d = module3d || import(new URL('3d/tree.min.js?v=8', document.baseURI).href));
+  const load3D = () => (module3d = module3d || import(new URL('3d/tree.min.js?v=9', document.baseURI).href));
 
 
   const ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>';
   const ICON_DICE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="9" cy="9" r="1.2" /><circle cx="15" cy="15" r="1.2" /><circle cx="15" cy="9" r="1.2" /><circle cx="9" cy="15" r="1.2" /></svg>';
+  const ICON_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" /></svg>';
   const ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>';
 
   function mount(root) {
@@ -340,6 +360,10 @@
     const draft = { base: BASES[0][0], ink: INKS[0][0], size: 1, strokes: [], underlay: null, tag: 'kraft', wish: '', name: window.ACCOUNT?.profile().name || '' };
     let editing = false;
     let busy = false;
+    let hideMine = false;   // while a bunny carries yours up the tree
+    let offerLater = false; // the berries popup waits until you close the wish a bunny brought you
+    const hoped = new Set(); // wishes you left an "I hope it comes true" on
+    const syncHoped = () => (data?.hoped || []).forEach((id) => hoped.add(id));
     let timer = 0;
     const imgs = new Map(); // key -> loaded Image of a drawing
 
@@ -423,12 +447,20 @@
 
           <div class="wt-pane" data-pane="read" hidden>
             <h2 class="sr-only" data-readh></h2>
+            <p class="wt-gift" data-gift hidden>A bunny brought you a wish from someone on the tree.</p>
             <canvas class="wt-readball" width="300" height="330" aria-hidden="true" data-readball></canvas>
             <div class="wt-tagcard">
+              <span class="wt-sticker" data-sticker hidden aria-hidden="true">${ICON_STAR}</span>
               <p class="wt-wish" data-readwish></p>
               <p class="wt-from" data-readfrom></p>
             </div>
-            <div class="wt-pager">
+            <button type="button" class="wt-hope" data-act="hope">${ICON_STAR}I hope it comes true</button>
+            <p class="wt-hoped" data-hoped tabindex="-1" hidden>${ICON_STAR}You hoped for this one</p>
+            <div class="wt-row" data-giftrow hidden>
+              <button type="button" class="wt-quiet" data-act="random4">Another wish</button>
+              <button type="button" class="wt-quiet" data-act="close2">See the tree</button>
+            </div>
+            <div class="wt-pager" data-pager>
               <button type="button" data-act="prev" aria-label="Previous wish">&lsaquo; Prev</button>
               <button type="button" class="wt-rand" data-act="random3">${ICON_DICE}Random</button>
               <button type="button" data-act="next" aria-label="Next wish">Next &rsaquo;</button>
@@ -445,6 +477,7 @@
               <p class="wt-wish" data-minewish></p>
               <p class="wt-from" data-minefrom></p>
             </div>
+            <p class="wt-hopes" data-minehopes></p>
             <p class="wt-err" data-minehidden hidden>Hidden for now: people reported it, and it stays hidden until it has been checked. Change the wish to show it again.</p>
             <button type="button" class="wt-quiet wt-block" data-act="find">Find it on the tree</button>
             <div class="wt-row">
@@ -496,6 +529,7 @@
       step = '';
       delete app.dataset.sheet;
       if (opener?.isConnected) opener.focus({ preventScroll: true });
+      if (offerLater) { offerLater = false; offerNow(900); }
     }
     $('[data-act="close"]').addEventListener('click', closePane);
     const onKey = (e) => { if (e.key === 'Escape' && !dialog && root.isConnected) closePane(); };
@@ -579,9 +613,10 @@
     pad.addEventListener('pointerup', end);
     pad.addEventListener('pointercancel', end);
 
+    function artCanvas(px) { const cv = document.createElement('canvas'); cv.width = cv.height = px; paintBauble(cv.getContext('2d'), px, draft, { shine: false }); return cv; }
     function exportArt() {
-      const make = (px) => { const cv = document.createElement('canvas'); cv.width = cv.height = px; paintBauble(cv.getContext('2d'), px, draft, { shine: false }); return cv; };
-      const cv = make(ART_PX);
+      const cv = artCanvas(ART_PX);
+      const make = artCanvas;
       let url = cv.toDataURL('image/png');
       if (url.length > 15000) {
         const webp = cv.toDataURL('image/webp', 0.85);
@@ -634,7 +669,7 @@
       if (!data) return;
       drawDock();
       if (view) {
-        const m = data.mine;
+        const m = hideMine ? null : data.mine;
         const mine = m ? { key: `mine:${m.v || 0}`, seed: 7, img: mineImg(), tag: m.tag, a: m.a, h: toLocal(m.h) } : null;
         view.setShared(others().map(itemFor), { mine, cols: ['#ffd98a', '#f4b7a1', '#f7e3b0', '#e9a36f'] });
       } else if (flat) {
@@ -689,6 +724,7 @@
     async function refresh(first = false) {
       try {
         data = await API.get();
+        syncHoped();
         if (first) await show3D(); else drawTree();
         if (pane === 'mine' && data.mine) fillMine();
         fetchArt();
@@ -723,19 +759,99 @@
       btn.disabled = true; btn.textContent = 'Hanging it';
       const first = !data.mine;
       const spot = editing && data.mine ? { a: data.mine.a, h: data.mine.h } : spotForMe();
+      sound.wake(); // sound has to start from a tap
       try {
         data = await API.hang({ kind: 'drawn', art: exportArt(), tag: draft.tag, a: Math.round(spot.a * 1000) / 1000, h: Math.round(spot.h * 1000) / 1000, wish, name: draft.name.trim() });
+        syncHoped();
         editing = false;
         closePane();
-        drawTree();
         fetchArt();
-        // a beat on the whole tree, then in to yours
-        setTimeout(showMine, reduce ? 0 : 700);
-        if (first) F?.offer(FESTIVAL, { game: 'wishtree', body: 'A Christmas gift for hanging a wish.', share: inviteInfo(), delay: 4500 });
+        if (first && view && !reduce) {
+          // Bunny delivery (pnw, Dec 15): a bunny carries your bauble up the tree and hangs it
+          hideMine = true;
+          drawTree();
+          hint.textContent = 'A bunny is taking your decoration up the tree.';
+          sound.hops();
+          view.deliver(data.mine.a, toLocal(data.mine.h), artCanvas(128), () => {
+            hideMine = false;
+            drawTree();
+            sound.bell();
+            hint.textContent = 'Your wish is on the tree. Yours has the gold glow.';
+          });
+          setTimeout(giftWish, 5000);
+        } else {
+          drawTree();
+          sound.bell();
+          // a beat on the whole tree, then in to yours
+          setTimeout(showMine, reduce ? 0 : 700);
+          if (first) setTimeout(giftWish, reduce ? 600 : 1800);
+        }
       } catch (ex) {
         err.textContent = ex.message; err.hidden = false;
       } finally {
         busy = false; btn.disabled = false; btn.textContent = 'Hang it';
+      }
+    });
+
+    const offerNow = (delay) => F?.offer(FESTIVAL, { game: 'wishtree', body: 'A Christmas gift for hanging a wish.', share: inviteInfo(), delay });
+    // Wish reply (pnw, Dec 15): after you hang yours, a bunny brings you someone else's wish to read.
+    // The berries popup waits until you close it.
+    function giftWish() {
+      if (!root.isConnected) return;
+      const pool = others().filter((x) => !hoped.has(x.id));
+      const list = pool.length ? pool : others();
+      if (!list.length || (pane && pane !== 'read')) { offerNow(600); return; }
+      const it = list[Math.floor(Math.random() * list.length)];
+      $('[data-gift]').textContent = 'A bunny brought you a wish from someone on the tree.';
+      read(it.id, { gift: true });
+      offerLater = true;
+    }
+
+    // Soft sounds: little rising steps while the bunny hops, and a bell when it hangs yours. Quiet, and
+    // only after a tap.
+    const sound = (() => {
+      let ac = null;
+      const wake = () => {
+        try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { ac = null; }
+      };
+      const tone = (f, at, len, vol, type = 'sine') => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(vol, at + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+        o.connect(g).connect(ac.destination);
+        o.start(at); o.stop(at + len + 0.05);
+      };
+      return {
+        wake,
+        hops() { if (!ac) return; const t = ac.currentTime; [523.3, 587.3, 659.3, 784].forEach((f, i) => tone(f, t + 0.95 + i * 0.5, 0.18, 0.05, 'triangle')); },
+        bell() { if (!ac) return; const t = ac.currentTime; [[1318.5, 0], [1568, 0.11], [2093, 0.22]].forEach(([f, d]) => { tone(f, t + d, 1.4, 0.06); tone(f * 2.76, t + d, 0.5, 0.015); }); },
+        tick() { if (!ac) return; const t = ac.currentTime; tone(1568, t, 0.5, 0.05); tone(2093, t + 0.08, 0.7, 0.04); },
+      };
+    })();
+
+    function showHope(it, pop = false) {
+      const own = it.mine;
+      const did = !own && hoped.has(it.id);
+      $('[data-act="hope"]').hidden = own || did;
+      $('[data-hoped]').hidden = !did;
+      const st = $('[data-sticker]');
+      st.hidden = !did;
+      st.classList.toggle('wt-pop', did && pop);
+    }
+    $('[data-act="hope"]').addEventListener('click', async () => {
+      const it = reading;
+      if (!it || it.mine || hoped.has(it.id)) return;
+      sound.wake();
+      hoped.add(it.id);
+      showHope(it, true);
+      sound.tick();
+      $('[data-hoped]').focus?.();
+      try { await API.hope(it.id); } catch (ex) {
+        hoped.delete(it.id);
+        if (reading === it) showHope(it);
+        hint.textContent = ex.message;
       }
     });
 
@@ -755,6 +871,10 @@
       $('[data-minewish]').textContent = `“${m.wish}”`;
       $('[data-minefrom]').textContent = m.name ? `from ${m.name}` : 'Not signed';
       $('[data-minehidden]').hidden = !m.hidden;
+      const n = m.hopes || 0;
+      $('[data-minehopes]').innerHTML = n
+        ? `${ICON_STAR}<span><b>${fmt(n)} ${n === 1 ? 'person hopes' : 'people hope'}</b> it comes true${data.preview ? ' (samples for now)' : ''}</span>`
+        : 'No hopes on it yet. When people read your wish, they can leave an \u201cI hope it comes true\u201d.';
       paintBall($('[data-mineball]'), { ...m, mine: true });
     }
     function openMine() {
@@ -810,22 +930,29 @@
     root.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => view?.zoom(Number(b.dataset.z))));
 
     // ---------- Reading and reporting ----------
-    function read(id) {
+    function read(id, { gift = false } = {}) {
       if (id === 'pending' || !data) return;
       const all = allWishes();
       const i = all.findIndex((x) => x.id === id);
       if (i < 0) return;
       const it = all[i];
       reading = it;
-      const title = it.mine ? 'Your wish' : it.name ? `A wish from ${it.name}` : 'A wish';
+      const title = gift ? 'A bunny brought you a wish' : it.mine ? 'Your wish' : it.name ? `A wish from ${it.name}` : 'A wish';
       openPane('read', title);
+      const rp = $('[data-pane="read"]');
+      rp.classList.toggle('wt-gift-on', gift);
+      $('[data-gift]').hidden = !gift;
+      $('[data-giftrow]').hidden = !gift;
+      $('[data-pager]').hidden = gift;
+      $('[data-readpos]').hidden = gift;
+      showHope(it);
       $('[data-readh]').textContent = title;
       $('[data-readwish]').textContent = `“${it.wish}”`;
       $('[data-readfrom]').innerHTML = `${it.mine ? 'Your wish' : it.name ? `from <b>${esc(it.name)}</b>` : 'from someone'}${it.sample ? '<span class="wt-chip">Sample</span>' : ''}`;
       $('[data-readpos]').textContent = `${i + 1} of ${fmt(all.length)}`;
       $('[data-act="prev"]').disabled = i === 0;
       $('[data-act="next"]').disabled = i === all.length - 1;
-      $('[data-act="make2"]').hidden = !!data.mine;
+      $('[data-act="make2"]').hidden = !!data.mine || gift;
       $('[data-act="report"]').hidden = it.mine || it.sample;
       paintBall($('[data-readball]'), it);
     }
@@ -847,6 +974,13 @@
       if (view && matchMedia('(min-width: 900px)').matches) view.focus(it.a, toLocal(it.h));
     }
     ['random', 'random2', 'random3'].forEach((a) => $(`[data-act="${a}"]`).addEventListener('click', randomWish));
+    $('[data-act="random4"]').addEventListener('click', () => {
+      const pool = others().filter((x) => x.id !== reading?.id && !hoped.has(x.id));
+      const list = pool.length ? pool : others().filter((x) => x.id !== reading?.id);
+      if (list.length) read(list[Math.floor(Math.random() * list.length)].id, { gift: true });
+      $('[data-gift]').textContent = 'Another wish from the tree.';
+    });
+    $('[data-act="close2"]').addEventListener('click', closePane);
     $('[data-act="prev"]').addEventListener('click', () => step1(-1));
     $('[data-act="next"]').addEventListener('click', () => step1(1));
     $('[data-act="report"]').addEventListener('click', () => reading && confirmReport(reading));

@@ -12,6 +12,8 @@ shared Christmas wish tree (`#/play/wishtree`). It is the first piece of the bac
   handles and phone numbers. Each account can report a wish once, and 3 reports hide it.
 - Review page: `#/wishreview` on the site, with the `ADMIN_KEY` secret. Hide keeps a wish hidden even
   after it is edited. Show puts it back and clears its reports.
+- "I hope it comes true": `POST /api/tree/christmas-2026/hope/:id` leaves one sticker per person on someone
+  else's wish. Your own wish shows how many people hoped for it.
 
 Until `config.js` has the Worker's address, the site shows a preview with sample wishes, and your own
 decoration is kept on your device.
